@@ -17,15 +17,37 @@ public protocol PronunciationAssessing: Sendable {
     ) async throws -> DialogueTurnResponse
 }
 
-// MARK: - HTTP Client for Sprout FastAPI Gateway
+// MARK: - HTTP Client for Sprout FastAPI Relay Gateway (oci-main-sg)
 
+/// HTTP client targeting the mandatory `oci-main-sg` HTTPS FastAPI relay gateway.
+/// Because the iPad operates without VPN/proxy access to Google/GCP, all cloud requests
+/// flow `iPad -> HTTPS (oci-main-sg FastAPI gateway) -> GCP Vertex AI / Gemini`,
+/// and NO GCP credentials are ever shipped to or stored on the iPad.
 public struct BackendPronunciationClient: PronunciationAssessing {
+    /// Default SG relay gateway placeholder URL (override in Parental Gate settings).
+    public static let defaultGatewayBaseURL = URL(string: "https://sprout.oci-main-sg.example.com")!
+
     public let baseURL: URL
+    /// Optional relay gateway Bearer token (`SPROUT_GATEWAY_TOKEN` on `oci-main-sg`).
+    public let gatewayToken: String?
     private let session: URLSession
 
-    public init(baseURL: URL, session: URLSession = .shared) {
+    public init(
+        baseURL: URL = BackendPronunciationClient.defaultGatewayBaseURL,
+        gatewayToken: String? = nil,
+        session: URLSession = .shared
+    ) {
         self.baseURL = baseURL
+        let trimmedToken = gatewayToken?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.gatewayToken = (trimmedToken?.isEmpty == false) ? trimmedToken : nil
         self.session = session
+    }
+
+    private func applyGatewayHeaders(to request: inout URLRequest) {
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token = gatewayToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
     }
 
     public func assessPronunciation(
@@ -37,7 +59,7 @@ public struct BackendPronunciationClient: PronunciationAssessing {
         let endpoint = baseURL.appendingPathComponent("api/v1/assess-pronunciation")
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        applyGatewayHeaders(to: &request)
         request.timeoutInterval = 12
 
         let payload = AssessRequestPayload(
@@ -65,7 +87,7 @@ public struct BackendPronunciationClient: PronunciationAssessing {
         let endpoint = baseURL.appendingPathComponent("api/v1/dialogue/turn")
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        applyGatewayHeaders(to: &request)
         request.timeoutInterval = 12
 
         let payload = DialogueRequestPayload(

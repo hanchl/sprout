@@ -111,12 +111,15 @@ public struct ParentalGateView: View {
                 Label("当前口型追踪引擎：\(viewModel.activeTrackingMode.displayNameZh)", systemImage: "faceid")
             }
 
-            Section("AI 评测与对话网关配置") {
-                Toggle("连接局域网/云端 FastAPI 网关", isOn: $viewModel.useRemoteBackend)
-                TextField("网关地址 (例如 http://192.168.1.10:8000)", text: $viewModel.backendBaseURLString)
+            Section("SG 中转网关配置（iPad 无翻墙安全架构）") {
+                Toggle("启用 oci-main-sg HTTPS 中转网关", isOn: $viewModel.useRemoteBackend)
+                TextField("SG 网关地址 (例如 https://sprout.your-domain.com)", text: $viewModel.backendBaseURLString)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Text("关闭时自动使用零网络离线评测器，方便无网环境完整演示。")
+                SecureField("中转网关 Bearer Token（对应 SPROUT_GATEWAY_TOKEN，可选）", text: $viewModel.gatewayToken)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Text("iPad 不直连 Google/GCP 且不保存任何 GCP 密钥；所有云端请求均经 HTTPS 转发至 oci-main-sg 网关。关闭或网络不可达时自动降级为零费用离线评测器。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

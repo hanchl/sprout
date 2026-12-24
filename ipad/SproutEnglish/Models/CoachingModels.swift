@@ -175,6 +175,35 @@ public struct PronunciationAssessmentResponse: Codable, Equatable, Sendable {
     public let mouthTipZh: String
     public let mouthTipEn: String
     public let phonemeScores: [PhonemeScoreResult]
+    public let budgetFallback: Bool
+
+    public init(
+        provider: String,
+        targetWord: String,
+        recognizedText: String,
+        overallScore: Double,
+        stars: Int,
+        praiseZh: String,
+        praiseEn: String,
+        focusVisemeId: VisemeID,
+        mouthTipZh: String,
+        mouthTipEn: String,
+        phonemeScores: [PhonemeScoreResult],
+        budgetFallback: Bool = false
+    ) {
+        self.provider = provider
+        self.targetWord = targetWord
+        self.recognizedText = recognizedText
+        self.overallScore = overallScore
+        self.stars = stars
+        self.praiseZh = praiseZh
+        self.praiseEn = praiseEn
+        self.focusVisemeId = focusVisemeId
+        self.mouthTipZh = mouthTipZh
+        self.mouthTipEn = mouthTipEn
+        self.phonemeScores = phonemeScores
+        self.budgetFallback = budgetFallback
+    }
 
     enum CodingKeys: String, CodingKey {
         case provider
@@ -188,6 +217,23 @@ public struct PronunciationAssessmentResponse: Codable, Equatable, Sendable {
         case mouthTipZh = "mouth_tip_zh"
         case mouthTipEn = "mouth_tip_en"
         case phonemeScores = "phoneme_scores"
+        case budgetFallback = "budget_fallback"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.provider = try container.decode(String.self, forKey: .provider)
+        self.targetWord = try container.decode(String.self, forKey: .targetWord)
+        self.recognizedText = try container.decode(String.self, forKey: .recognizedText)
+        self.overallScore = try container.decode(Double.self, forKey: .overallScore)
+        self.stars = try container.decode(Int.self, forKey: .stars)
+        self.praiseZh = try container.decode(String.self, forKey: .praiseZh)
+        self.praiseEn = try container.decode(String.self, forKey: .praiseEn)
+        self.focusVisemeId = try container.decode(VisemeID.self, forKey: .focusVisemeId)
+        self.mouthTipZh = try container.decode(String.self, forKey: .mouthTipZh)
+        self.mouthTipEn = try container.decode(String.self, forKey: .mouthTipEn)
+        self.phonemeScores = try container.decode([PhonemeScoreResult].self, forKey: .phonemeScores)
+        self.budgetFallback = try container.decodeIfPresent(Bool.self, forKey: .budgetFallback) ?? false
     }
 }
 
@@ -220,6 +266,37 @@ public struct DialogueTurnResponse: Codable, Equatable, Sendable {
     public let focusVisemeId: VisemeID
     public let visemeTimeline: [VisemeTimelineCue]
     public let provider: String
+    public let budgetFallback: Bool
+
+    public init(
+        unitId: String,
+        turnIndex: Int,
+        nextTurnIndex: Int?,
+        isUnitComplete: Bool,
+        teacherReplyEn: String,
+        teacherReplyZh: String,
+        praiseEn: String,
+        praiseZh: String,
+        stars: Int,
+        focusVisemeId: VisemeID,
+        visemeTimeline: [VisemeTimelineCue],
+        provider: String,
+        budgetFallback: Bool = false
+    ) {
+        self.unitId = unitId
+        self.turnIndex = turnIndex
+        self.nextTurnIndex = nextTurnIndex
+        self.isUnitComplete = isUnitComplete
+        self.teacherReplyEn = teacherReplyEn
+        self.teacherReplyZh = teacherReplyZh
+        self.praiseEn = praiseEn
+        self.praiseZh = praiseZh
+        self.stars = stars
+        self.focusVisemeId = focusVisemeId
+        self.visemeTimeline = visemeTimeline
+        self.provider = provider
+        self.budgetFallback = budgetFallback
+    }
 
     enum CodingKeys: String, CodingKey {
         case unitId = "unit_id"
@@ -234,5 +311,23 @@ public struct DialogueTurnResponse: Codable, Equatable, Sendable {
         case focusVisemeId = "focus_viseme_id"
         case visemeTimeline = "viseme_timeline"
         case provider
+        case budgetFallback = "budget_fallback"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.unitId = try container.decode(String.self, forKey: .unitId)
+        self.turnIndex = try container.decode(Int.self, forKey: .turnIndex)
+        self.nextTurnIndex = try container.decodeIfPresent(Int.self, forKey: .nextTurnIndex)
+        self.isUnitComplete = try container.decode(Bool.self, forKey: .isUnitComplete)
+        self.teacherReplyEn = try container.decode(String.self, forKey: .teacherReplyEn)
+        self.teacherReplyZh = try container.decode(String.self, forKey: .teacherReplyZh)
+        self.praiseEn = try container.decode(String.self, forKey: .praiseEn)
+        self.praiseZh = try container.decode(String.self, forKey: .praiseZh)
+        self.stars = try container.decode(Int.self, forKey: .stars)
+        self.focusVisemeId = try container.decode(VisemeID.self, forKey: .focusVisemeId)
+        self.visemeTimeline = try container.decode([VisemeTimelineCue].self, forKey: .visemeTimeline)
+        self.provider = try container.decode(String.self, forKey: .provider)
+        self.budgetFallback = try container.decodeIfPresent(Bool.self, forKey: .budgetFallback) ?? false
     }
 }

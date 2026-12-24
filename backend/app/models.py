@@ -150,6 +150,7 @@ class PronunciationAssessResponse(BaseModel):
     mouth_tip_zh: str
     mouth_tip_en: str
     phoneme_scores: list[PhonemeScoreResult]
+    budget_fallback: bool = False
 
 
 class DialogueTurnRequest(BaseModel):
@@ -178,3 +179,4 @@ class DialogueTurnResponse(BaseModel):
     focus_viseme_id: VisemeID
     viseme_timeline: list[VisemeTimelineCue]
     provider: str
+    budget_fallback: bool = False

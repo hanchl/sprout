@@ -20,6 +20,7 @@ from app.models import (
     PronunciationAssessResponse,
     VisemeID,
 )
+from app.services.budget_guard import GCPBudgetGuard
 from app.services.gemini_client import (
     GeminiAuthMode,
     GeminiRESTClient,
@@ -137,8 +138,11 @@ def _strip_json_code_fence(raw_text: str) -> str:
 def _normalize_audio_base64(
     audio_base64: str | None,
     default_mime_type: str = "audio/wav",
-) -> tuple[str, str] | None:
-    """Validate and normalize Base64 audio (supports raw Base64 or data-URI prefix)."""
+) -> tuple[str, str, int] | None:
+    """Validate and normalize Base64 audio (supports raw Base64 or data-URI prefix).
+
+    Returns `(compact_base64, mime_type, decoded_byte_length)` or `None` if empty/invalid.
+    """
     if not audio_base64:
         return None
     raw = audio_base64.strip()
@@ -160,7 +164,7 @@ def _normalize_audio_base64(
         return None
     if not decoded:
         return None
-    return compact, mime_type
+    return compact, mime_type, len(decoded)
 
 
 def infer_viseme_for_unknown_word(word: str) -> VisemeID:
@@ -328,9 +332,11 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
         token_provider: TokenProvider | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         client: GeminiRESTClient | None = None,
+        budget_guard: GCPBudgetGuard | None = None,
     ) -> None:
         self.curriculum = curriculum
         self.fallback = fallback or HeuristicLocalAssessor(curriculum)
+        self.budget_guard = budget_guard or GCPBudgetGuard.from_env()
         self.client = client or GeminiRESTClient(
             project_id=project_id,
             location=location,
@@ -460,7 +466,15 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
         if normalized_audio is None:
             return await self.fallback.assess(request)
 
-        audio_b64, mime_type = normalized_audio
+        audio_b64, mime_type, audio_bytes_len = normalized_audio
+        if not self.budget_guard.is_audio_within_limit(audio_bytes_len):
+            fallback_res = await self.fallback.assess(request)
+            return fallback_res.model_copy(update={"budget_fallback": True})
+
+        if not self.budget_guard.try_consume_call():
+            fallback_res = await self.fallback.assess(request)
+            return fallback_res.model_copy(update={"budget_fallback": True})
+
         payload = self.build_multimodal_payload(request, audio_b64, mime_type=mime_type)
 
         try:
@@ -715,7 +729,10 @@ class AzureSpeechAssessor(PronunciationAssessor):
         )
 
 
-def build_pronunciation_assessor(curriculum: CurriculumStore) -> PronunciationAssessor:
+def build_pronunciation_assessor(
+    curriculum: CurriculumStore,
+    budget_guard: GCPBudgetGuard | None = None,
+) -> PronunciationAssessor:
     """Resolve active pronunciation assessor by priority:
 
     1. Explicit `SPROUT_PRONUNCIATION_PROVIDER` (`vertex` / `gemini` / `gemini_api` / `azure` / `local`)
@@ -729,23 +746,43 @@ def build_pronunciation_assessor(curriculum: CurriculumStore) -> PronunciationAs
         if explicit in ("local", "heuristic", "heuristic_local"):
             return HeuristicLocalAssessor(curriculum=curriculum)
         if explicit in ("vertex", "gcp", "gemini_vertex", "vertex_ai"):
-            vertex_assessor = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="vertex")
+            vertex_assessor = GeminiAudioPronunciationAssessor(
+                curriculum=curriculum,
+                auth_mode="vertex",
+                budget_guard=budget_guard,
+            )
             return vertex_assessor if vertex_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
         if explicit in ("gemini_api", "ai_studio", "aistudio"):
-            api_assessor = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="api_key")
+            api_assessor = GeminiAudioPronunciationAssessor(
+                curriculum=curriculum,
+                auth_mode="api_key",
+                budget_guard=budget_guard,
+            )
             return api_assessor if api_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
         if explicit == "gemini":
-            gemini_assessor = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="auto")
+            gemini_assessor = GeminiAudioPronunciationAssessor(
+                curriculum=curriculum,
+                auth_mode="auto",
+                budget_guard=budget_guard,
+            )
             return gemini_assessor if gemini_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
         if explicit in ("azure", "azure_speech"):
             azure_assessor = AzureSpeechAssessor(curriculum=curriculum)
             return azure_assessor if azure_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
 
-    gemini_vertex = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="vertex")
+    gemini_vertex = GeminiAudioPronunciationAssessor(
+        curriculum=curriculum,
+        auth_mode="vertex",
+        budget_guard=budget_guard,
+    )
     if gemini_vertex.is_configured:
         return gemini_vertex
 
-    gemini_api = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="api_key")
+    gemini_api = GeminiAudioPronunciationAssessor(
+        curriculum=curriculum,
+        auth_mode="api_key",
+        budget_guard=budget_guard,
+    )
     if gemini_api.is_configured:
         return gemini_api
 

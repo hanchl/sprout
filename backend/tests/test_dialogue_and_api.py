@@ -21,6 +21,9 @@ from app.services.dialogue import (
 
 def _clear_dialogue_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in (
+        "SPROUT_GATEWAY_TOKEN",
+        "SPROUT_GCP_DAILY_CALL_LIMIT",
+        "SPROUT_MAX_AUDIO_BYTES",
         "SPROUT_DIALOGUE_PROVIDER",
         "GOOGLE_CLOUD_PROJECT",
         "GOOGLE_CLOUD_LOCATION",

@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import hmac
+import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.curriculum import CurriculumStore
 from app.models import (
@@ -15,26 +18,76 @@ from app.models import (
     PronunciationAssessRequest,
     PronunciationAssessResponse,
 )
+from app.services.budget_guard import GCPBudgetGuard
 from app.services.dialogue import ChildSafeDialogueService, build_dialogue_service
 from app.services.pronunciation import PronunciationAssessor, build_pronunciation_assessor
 
 STATIC_PREVIEW_HTML = Path(__file__).resolve().parent / "static" / "ipad-preview" / "index.html"
+DEFAULT_ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
+
+
+def _resolve_assets_dir(assets_dir: Path | None) -> Path:
+    if assets_dir is not None:
+        return assets_dir
+    env_assets = os.getenv("SPROUT_ASSETS_DIR", "").strip()
+    if env_assets:
+        return Path(env_assets)
+    return DEFAULT_ASSETS_DIR
+
+
+def _is_valid_bearer_token(auth_header: str, expected_token: str) -> bool:
+    scheme, _, credentials = auth_header.strip().partition(" ")
+    if scheme.lower() != "bearer":
+        return False
+    provided = credentials.strip()
+    if not provided:
+        return False
+    return hmac.compare_digest(provided, expected_token)
 
 
 def create_app(
     curriculum: CurriculumStore | None = None,
     assessor: PronunciationAssessor | None = None,
     dialogue_service: ChildSafeDialogueService | None = None,
+    budget_guard: GCPBudgetGuard | None = None,
+    gateway_token: str | None = None,
+    assets_dir: Path | None = None,
 ) -> FastAPI:
     store = curriculum or CurriculumStore()
-    pron_assessor = assessor or build_pronunciation_assessor(store)
-    dlg_service = dialogue_service or build_dialogue_service(store)
+    guard = budget_guard or GCPBudgetGuard.from_env()
+    pron_assessor = assessor or build_pronunciation_assessor(store, budget_guard=guard)
+    dlg_service = dialogue_service or build_dialogue_service(store, budget_guard=guard)
+
+    resolved_gateway_token = (
+        os.getenv("SPROUT_GATEWAY_TOKEN", "") if gateway_token is None else gateway_token
+    ).strip()
 
     app = FastAPI(
         title="Sprout English AI Gateway",
         version="0.1.0",
-        description="iPad 6yo English enlightenment pronunciation & child-safe dialogue API.",
+        description=(
+            "iPad 6yo English enlightenment pronunciation & child-safe dialogue API "
+            "(oci-main-sg HTTPS relay gateway with offline-first assets & GCP budget guard)."
+        ),
     )
+
+    # Register Bearer token protection BEFORE CORSMiddleware so CORSMiddleware remains
+    # outermost and attaches CORS headers cleanly (and handles OPTIONS preflight).
+    @app.middleware("http")
+    async def gateway_bearer_auth_middleware(request: Request, call_next):
+        if (
+            resolved_gateway_token
+            and request.method != "OPTIONS"
+            and request.url.path.startswith("/api/v1/")
+        ):
+            auth_header = request.headers.get("authorization", "")
+            if not _is_valid_bearer_token(auth_header, resolved_gateway_token):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Unauthorized: valid gateway bearer token required"},
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+        return await call_next(request)
 
     app.add_middleware(
         CORSMiddleware,
@@ -43,6 +96,11 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    resolved_assets_dir = _resolve_assets_dir(assets_dir)
+    assets_mounted = resolved_assets_dir.is_dir()
+    if assets_mounted:
+        app.mount("/assets", StaticFiles(directory=str(resolved_assets_dir)), name="assets")
 
     @app.get("/health")
     async def health() -> dict[str, object]:
@@ -54,6 +112,9 @@ def create_app(
             "pronunciation_provider": getattr(pron_assessor, "provider_name", "unknown"),
             "dialogue_provider": dlg_service.active_provider_name,
             "privacy_policy": "camera_strictly_on_device",
+            "gateway_auth_enabled": bool(resolved_gateway_token),
+            "assets_mounted": assets_mounted,
+            "gcp_budget": guard.snapshot(),
         }
 
     @app.get("/api/v1/phonemes", response_model=PhonemeVisemeCatalog)

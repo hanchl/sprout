@@ -39,8 +39,11 @@ public final class LessonSessionViewModel: ObservableObject {
     @Published public var activeTrackingMode: MouthTrackingMode = .simulated
 
     @Published public var isEvaluating: Bool = false
-    @Published public var backendBaseURLString: String = "http://localhost:8000"
-    @Published public var useRemoteBackend: Bool = false
+    /// Mandatory SG HTTPS relay gateway URL (`oci-main-sg` FastAPI gateway; iPad never connects to GCP directly).
+    @Published public var backendBaseURLString: String = BackendPronunciationClient.defaultGatewayBaseURL.absoluteString
+    /// Optional Bearer token matching `SPROUT_GATEWAY_TOKEN` on the `oci-main-sg` relay gateway.
+    @Published public var gatewayToken: String = ""
+    @Published public var useRemoteBackend: Bool = true
 
     // Eye-care protection (10-minute gentle break reminder)
     @Published public var elapsedActiveSeconds: Int = 0
@@ -299,8 +302,8 @@ public final class LessonSessionViewModel: ObservableObject {
     // MARK: - Helpers
 
     private func activeAssessor() -> any PronunciationAssessing {
-        if useRemoteBackend, let url = URL(string: backendBaseURLString) {
-            return BackendPronunciationClient(baseURL: url)
+        if useRemoteBackend, let url = URL(string: backendBaseURLString.trimmingCharacters(in: .whitespacesAndNewlines)) {
+            return BackendPronunciationClient(baseURL: url, gatewayToken: gatewayToken)
         }
         return localAssessor
     }

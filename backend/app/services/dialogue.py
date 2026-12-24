@@ -15,6 +15,7 @@ from app.models import (
     VisemeID,
     VisemeTimelineCue,
 )
+from app.services.budget_guard import GCPBudgetGuard
 from app.services.gemini_client import (
     GeminiAuthMode,
     GeminiRESTClient,
@@ -132,6 +133,8 @@ class GeminiDialogueProvider:
     `GOOGLE_CLOUD_LOCATION`, `VERTEX_ACCESS_TOKEN`/ADC, `GEMINI_API_KEY`, `SPROUT_GEMINI_MODEL`).
     NEVER borrows or reuses `agy` Antigravity OAuth credentials.
     """
+
+    uses_gcp_budget: bool = True
 
     def __init__(
         self,
@@ -294,9 +297,11 @@ class ChildSafeDialogueService:
         self,
         curriculum: CurriculumStore,
         external_provider: ExternalDialogueProvider | None = None,
+        budget_guard: GCPBudgetGuard | None = None,
     ) -> None:
         self.curriculum = curriculum
         self.external_provider = external_provider
+        self.budget_guard = budget_guard or GCPBudgetGuard.from_env()
 
     @property
     def active_provider_name(self) -> str:
@@ -319,20 +324,35 @@ class ChildSafeDialogueService:
         reply_zh = script.praise_zh if matched_keyword else script.gentle_recast_zh
         provider_name = "curriculum_local"
         reply_en = default_reply_en
+        budget_fallback = False
 
         if self.external_provider is not None:
-            try:
-                llm_reply = await self.external_provider.generate_reply(unit, script, request.child_utterance)
-                if llm_reply:
-                    normalized_llm = " ".join(llm_reply.strip().split())
-                    safe_reply = enforce_child_safe_reply(llm_reply, fallback_en=default_reply_en)
-                    if safe_reply == normalized_llm:
-                        provider_name = str(
-                            getattr(self.external_provider, "provider_name", "external_llm_safe")
+            provider_configured = bool(getattr(self.external_provider, "is_configured", True))
+            uses_gcp_budget = bool(getattr(self.external_provider, "uses_gcp_budget", False))
+            if provider_configured:
+                if uses_gcp_budget and not self.budget_guard.try_consume_call():
+                    budget_fallback = True
+                else:
+                    try:
+                        llm_reply = await self.external_provider.generate_reply(
+                            unit, script, request.child_utterance
                         )
-                    reply_en = safe_reply
-            except Exception:
-                reply_en = default_reply_en
+                        if llm_reply:
+                            normalized_llm = " ".join(llm_reply.strip().split())
+                            safe_reply = enforce_child_safe_reply(
+                                llm_reply, fallback_en=default_reply_en
+                            )
+                            if safe_reply == normalized_llm:
+                                provider_name = str(
+                                    getattr(
+                                        self.external_provider,
+                                        "provider_name",
+                                        "external_llm_safe",
+                                    )
+                                )
+                            reply_en = safe_reply
+                    except Exception:
+                        reply_en = default_reply_en
 
         reply_en = enforce_child_safe_reply(reply_en, fallback_en=default_reply_en)
         next_turn = request.turn_index + 1 if request.turn_index < len(unit.dialogue_turns) else None
@@ -354,10 +374,14 @@ class ChildSafeDialogueService:
             focus_viseme_id=script.target_viseme_id,
             viseme_timeline=timeline,
             provider=provider_name,
+            budget_fallback=budget_fallback,
         )
 
 
-def build_dialogue_service(curriculum: CurriculumStore) -> ChildSafeDialogueService:
+def build_dialogue_service(
+    curriculum: CurriculumStore,
+    budget_guard: GCPBudgetGuard | None = None,
+) -> ChildSafeDialogueService:
     """Resolve active child-safe dialogue provider by priority:
 
     1. Explicit `SPROUT_DIALOGUE_PROVIDER` (`vertex` / `gemini` / `gemini_api` / `openai` / `local`)
@@ -369,42 +393,53 @@ def build_dialogue_service(curriculum: CurriculumStore) -> ChildSafeDialogueServ
     explicit = os.getenv("SPROUT_DIALOGUE_PROVIDER", "").strip().lower()
     if explicit:
         if explicit in ("local", "curriculum", "curriculum_local"):
-            return ChildSafeDialogueService(curriculum=curriculum, external_provider=None)
+            return ChildSafeDialogueService(
+                curriculum=curriculum, external_provider=None, budget_guard=budget_guard
+            )
         if explicit in ("vertex", "gcp", "gemini_vertex", "vertex_ai"):
             vertex_dlg = GeminiDialogueProvider(auth_mode="vertex")
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=vertex_dlg if vertex_dlg.is_configured else None,
+                budget_guard=budget_guard,
             )
         if explicit in ("gemini_api", "ai_studio", "aistudio"):
             api_dlg = GeminiDialogueProvider(auth_mode="api_key")
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=api_dlg if api_dlg.is_configured else None,
+                budget_guard=budget_guard,
             )
         if explicit == "gemini":
             gemini_dlg = GeminiDialogueProvider(auth_mode="auto")
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=gemini_dlg if gemini_dlg.is_configured else None,
+                budget_guard=budget_guard,
             )
         if explicit in ("openai", "openai_compatible", "external_llm"):
             openai_dlg = OpenAICompatibleDialogueProvider()
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=openai_dlg if openai_dlg.is_configured else None,
+                budget_guard=budget_guard,
             )
 
     gemini_vertex = GeminiDialogueProvider(auth_mode="vertex")
     if gemini_vertex.is_configured:
-        return ChildSafeDialogueService(curriculum=curriculum, external_provider=gemini_vertex)
+        return ChildSafeDialogueService(
+            curriculum=curriculum, external_provider=gemini_vertex, budget_guard=budget_guard
+        )
 
     gemini_api = GeminiDialogueProvider(auth_mode="api_key")
     if gemini_api.is_configured:
-        return ChildSafeDialogueService(curriculum=curriculum, external_provider=gemini_api)
+        return ChildSafeDialogueService(
+            curriculum=curriculum, external_provider=gemini_api, budget_guard=budget_guard
+        )
 
     llm = OpenAICompatibleDialogueProvider()
     return ChildSafeDialogueService(
         curriculum=curriculum,
         external_provider=llm if llm.is_configured else None,
+        budget_guard=budget_guard,
     )

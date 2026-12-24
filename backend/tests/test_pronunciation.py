@@ -22,6 +22,8 @@ SAMPLE_WAV_B64 = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00
 
 def _clear_provider_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in (
+        "SPROUT_GCP_DAILY_CALL_LIMIT",
+        "SPROUT_MAX_AUDIO_BYTES",
         "SPROUT_PRONUNCIATION_PROVIDER",
         "GOOGLE_CLOUD_PROJECT",
         "GOOGLE_CLOUD_LOCATION",
