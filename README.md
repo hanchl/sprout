@@ -1,0 +1,108 @@
+# Sprout 🌱 — iPad 英语启蒙 AI 伙伴
+
+面向 **6 岁儿童** 的 iPad 英语启蒙应用骨架，聚焦 **音素级发音矫正（Phonics / Articulation）**、**端侧实时口型引导（ARKit 52 BlendShapes + Vision 降级）** 与 **日常词汇情景微对话**。
+
+---
+
+## 核心特性
+
+1. **虚拟老师与口型放大镜（Virtual Teacher & Mouth Magnifier）**
+   - 卡通虚拟老师支持眨眼、倾听、鼓励与庆祝状态，内置矢量口型放大视图（`MouthArticulationView`），支持慢放演示 10 个中国儿童高频易错音素（如 `/θ/` 轻咬舌尖、`/f/` 上齿轻碰下唇、`/æ/` 张大嘴吃苹果等）。
+2. **隐私优先的端侧口型矫正（On-Device Mouth Coaching）**
+   - 摄像头画面 **100% 端侧处理，绝不上传或留存**。
+   - 配备 TrueDepth 的 iPad 优先使用 ARKit `ARFaceAnchor.blendShapes`；无 TrueDepth 机型自动降级至 Apple Vision 2D 人脸关键点，统一由纯 Swift `MouthRuleEvaluator` 输出游戏化口型小贴士。
+3. **端云协同发音评估（Pluggable Pronunciation Assessment）**
+   - 预留 Azure AI Speech Pronunciation Assessment（音素级 IPA）适配器，同时内置零 Key 的 `HeuristicLocalAssessor` 以便离线验证完整闭环。
+   - 严格正向激励：永远不出现红叉，每次跟读给出 **1–3 颗星** 与温和中英双语口型引导，并把误读音素直接映射回对应 Viseme 放大演示。
+4. **5–8 分钟生活单元微课堂 + 护眼守卫**
+   - 遵循「听示范 → 看口型放大跟读 → 发音+口型双反馈 → 3 轮情景微对话 → 集星庆祝」闭环，内置 10 分钟护眼休息提醒与乘法家长门控（`ParentalGateView`）。
+
+---
+
+## 目录结构
+
+```text
+sprout/
+├── AGENTS.md                         # 儿童隐私、正向教育与工程规范
+├── README.md                         # 项目总览与启动指南
+├── docs/
+│   ├── architecture.md               # 端云数据流、ARKit/Vision 降级与评测架构
+│   └── phoneme_viseme_map.md         # 10 个核心音素 → Viseme → BlendShape 阈值对照表
+├── curriculum/
+│   ├── phoneme_visemes.json          # 10 个核心音素/Viseme 共享定义
+│   └── units.json                    # 3 个启蒙单元、15 个高频词与 3 轮情景对话
+├── ipad/
+│   ├── project.yml                   # XcodeGen 工程描述（iPadOS 17+, Landscape）
+│   └── SproutEnglish/                # 原生 SwiftUI 客户端源码
+│       ├── App/                      # 应用入口
+│       ├── Models/                   # 课程与评估模型（与 curriculum JSON 对齐）
+│       ├── Avatar/                   # 虚拟老师与口型放大镜动画视图
+│       ├── MouthCoaching/            # BlendShape 采样、纯 Swift 规则引擎、ARKit/Vision 分析器
+│       ├── Pronunciation/            # AVAudioEngine 16kHz 录音与端云评测客户端
+│       ├── Dialogue/                 # 课堂状态机与 10 分钟护眼计时器
+│       └── Views/                    # 横屏儿童双栏主舞台与家长门控
+└── backend/
+    ├── pyproject.toml                # uv 依赖配置
+    ├── app/
+    │   ├── main.py                   # FastAPI 网关与静态原型挂载
+    │   ├── models.py                 # Pydantic v2 请求/响应模型
+    │   ├── curriculum.py             # curriculum/*.json 加载与索引
+    │   ├── services/
+    │   │   ├── pronunciation.py      # 可插拔发音评测（Azure + 本地启发式）
+    │   │   └── dialogue.py           # 6 岁安全对话引擎与 Viseme 时间轴生成
+    │   └── static/ipad-preview/
+    │       └── index.html            # 零构建 iPad 横屏交互原型页
+    └── tests/                        # pytest 完整测试套件
+```
+
+---
+
+## 快速开始（Linux / macOS 均可运行后端与 iPad 交互原型）
+
+### 1. 安装依赖并运行测试
+```bash
+cd backend
+uv sync
+uv run pytest -v
+```
+
+### 2. 启动后端服务并打开 iPad 交互原型
+```bash
+cd backend
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+启动后在浏览器访问：
+- **iPad 横屏交互原型**：`http://localhost:8000/`
+- **API 文档（Swagger UI）**：`http://localhost:8000/docs`
+- **健康检查**：`http://localhost:8000/health`
+
+### 3. 可选：启用真实语音评测 / 大模型对话
+后端默认使用零 Key 本地引擎，配置以下环境变量即可无缝切换至云端 Provider（切勿提交 `.env`）：
+```bash
+export AZURE_SPEECH_KEY="your-azure-speech-key"
+export AZURE_SPEECH_REGION="eastasia"
+
+# 可选：自定义兼容 OpenAI Chat Completions 的儿童安全 LLM 网关
+export SPROUT_LLM_API_KEY="your-llm-key"
+export SPROUT_LLM_BASE_URL="https://api.openai.com/v1"
+export SPROUT_LLM_MODEL="gpt-4o-mini"
+```
+
+---
+
+## 在 Mac 上生成并编译到 iPad（XcodeGen）
+
+1. 在 macOS 上安装 [XcodeGen](https://github.com/yonaskolb/XcodeGen)（需要 Xcode 15+）：
+   ```bash
+   brew install xcodegen
+   ```
+2. 在 `ipad/` 目录生成 Xcode 工程：
+   ```bash
+   cd ipad
+   xcodegen generate
+   open SproutEnglish.xcodeproj
+   ```
+3. 在 Xcode 中：
+   - 选择 **Signing & Capabilities**，填入你的 Apple Developer Team ID。
+   - 连接真机 iPad（iPadOS 17+，推荐带 Face ID / TrueDepth 摄像头的 iPad Pro；其他 iPad 将自动降级为 Vision 2D 关键点模式）。
+   - 在家长门控设置中或 `BackendPronunciationClient` 中配置局域网后端地址（例如 `http://<Mac-LAN-IP>:8000`），点击 **Run** 即可体验。

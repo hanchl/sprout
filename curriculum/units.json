@@ -1,0 +1,335 @@
+{
+  "schema_version": "1.0.0",
+  "target_age": 6,
+  "recommended_session_minutes": 6,
+  "eye_care_break_minutes": 10,
+  "units": [
+    {
+      "unit_id": "unit_1_hello_feelings",
+      "unit_number": 1,
+      "title_en": "Hello & Feelings",
+      "title_zh": "你好与心情",
+      "theme_color_hex": "#FFB703",
+      "icon_emoji": "👋",
+      "summary_zh": "学会微笑打招呼、表达开心或难过，并练好 /θ/ 轻咬舌尖与 /æ/ 大开口音。",
+      "words": [
+        {
+          "word_id": "u1_hello",
+          "word": "hello",
+          "zh_meaning": "你好",
+          "emoji": "👋",
+          "ipa": "/həˈloʊ/",
+          "phonics_chunks": ["he", "llo"],
+          "primary_viseme_id": "L_TIP_UP",
+          "viseme_sequence": ["AE_BIG_OPEN", "L_TIP_UP", "OO_ROUND_LIPS"],
+          "example_sentence": "Hello, Sprout! Nice to see you!",
+          "example_sentence_zh": "你好，小芽！很高兴见到你！"
+        },
+        {
+          "word_id": "u1_happy",
+          "word": "happy",
+          "zh_meaning": "开心的",
+          "emoji": "😄",
+          "ipa": "/ˈhæpi/",
+          "phonics_chunks": ["h", "a", "pp", "y"],
+          "primary_viseme_id": "AE_BIG_OPEN",
+          "viseme_sequence": ["AE_BIG_OPEN", "M_B_P_CLOSED", "EE_WIDE_SMILE"],
+          "example_sentence": "I am happy today!",
+          "example_sentence_zh": "我今天很开心！"
+        },
+        {
+          "word_id": "u1_thanks",
+          "word": "thanks",
+          "zh_meaning": "谢谢",
+          "emoji": "🙏",
+          "ipa": "/θæŋks/",
+          "phonics_chunks": ["th", "a", "nk", "s"],
+          "primary_viseme_id": "TH_TONGUE",
+          "viseme_sequence": ["TH_TONGUE", "AE_BIG_OPEN", "S_Z_TEETH"],
+          "example_sentence": "Thanks, my friend!",
+          "example_sentence_zh": "谢谢你，我的朋友！"
+        },
+        {
+          "word_id": "u1_sad",
+          "word": "sad",
+          "zh_meaning": "难过的",
+          "emoji": "😢",
+          "ipa": "/sæd/",
+          "phonics_chunks": ["s", "a", "d"],
+          "primary_viseme_id": "S_Z_TEETH",
+          "viseme_sequence": ["S_Z_TEETH", "AE_BIG_OPEN"],
+          "example_sentence": "Do not be sad, here is a hug!",
+          "example_sentence_zh": "别难过，给你一个抱抱！"
+        },
+        {
+          "word_id": "u1_fine",
+          "word": "fine",
+          "zh_meaning": "很好的",
+          "emoji": "🌟",
+          "ipa": "/faɪn/",
+          "phonics_chunks": ["f", "i", "ne"],
+          "primary_viseme_id": "F_V_BITE",
+          "viseme_sequence": ["F_V_BITE", "AE_BIG_OPEN", "EE_WIDE_SMILE"],
+          "example_sentence": "I am fine, thank you!",
+          "example_sentence_zh": "我很好，谢谢你！"
+        }
+      ],
+      "dialogue_turns": [
+        {
+          "turn_index": 1,
+          "teacher_prompt_en": "Hello, little star! Can you wave and say hello?",
+          "teacher_prompt_zh": "你好呀小星星！能挥挥手说一声 hello 吗？",
+          "expected_keywords": ["hello", "hi"],
+          "target_viseme_id": "L_TIP_UP",
+          "sample_child_replies": ["Hello!", "Hello, teacher!"],
+          "gentle_recast_en": "Yay! Hello! Tap your tongue up for hello!",
+          "gentle_recast_zh": "太棒啦！舌尖轻轻顶上去说 hello！",
+          "praise_en": "Super friendly hello! You get a shiny star!",
+          "praise_zh": "超有礼貌的 hello！送你一颗闪亮星星！"
+        },
+        {
+          "turn_index": 2,
+          "teacher_prompt_en": "How are you today? Are you happy or fine?",
+          "teacher_prompt_zh": "你今天感觉怎么样呀？是 happy 还是 fine？",
+          "expected_keywords": ["happy", "fine", "good", "sad"],
+          "target_viseme_id": "AE_BIG_OPEN",
+          "sample_child_replies": ["I am happy!", "I am fine!"],
+          "gentle_recast_en": "Ooh, I am happy too! Open big for happy!",
+          "gentle_recast_zh": "哇，我也好开心！张大嘴巴说 happy！",
+          "praise_en": "What a bright smile! You said that so clearly!",
+          "praise_zh": "笑容真灿烂！你说得清清楚楚！"
+        },
+        {
+          "turn_index": 3,
+          "teacher_prompt_en": "Here is a magic star sticker for you! What do we say?",
+          "teacher_prompt_zh": "送你一张魔法星星贴纸！我们要说什么呢？",
+          "expected_keywords": ["thanks", "thank"],
+          "target_viseme_id": "TH_TONGUE",
+          "sample_child_replies": ["Thanks!", "Thank you!"],
+          "gentle_recast_en": "Aww, thanks! Show a tiny tongue tip for thanks!",
+          "gentle_recast_zh": "哈哈不客气！小舌头轻轻探出来说 thanks！",
+          "praise_en": "Wonderful thanks! You finished Unit 1!",
+          "praise_zh": "超级棒的 thanks！你完成了第一单元挑战！"
+        }
+      ]
+    },
+    {
+      "unit_id": "unit_2_yummy_fruits",
+      "unit_number": 2,
+      "title_en": "Yummy Fruits",
+      "title_zh": "美味水果店",
+      "theme_color_hex": "#FB8500",
+      "icon_emoji": "🍎",
+      "summary_zh": "逛逛水果小摊，在点餐游戏里练好大开口 /æ/、咧嘴笑 /iː/ 和嘟圆嘴 /uː/。",
+      "words": [
+        {
+          "word_id": "u2_apple",
+          "word": "apple",
+          "zh_meaning": "苹果",
+          "emoji": "🍎",
+          "ipa": "/ˈæpəl/",
+          "phonics_chunks": ["a", "pp", "le"],
+          "primary_viseme_id": "AE_BIG_OPEN",
+          "viseme_sequence": ["AE_BIG_OPEN", "M_B_P_CLOSED", "L_TIP_UP"],
+          "example_sentence": "I like a red apple!",
+          "example_sentence_zh": "我喜欢红苹果！"
+        },
+        {
+          "word_id": "u2_banana",
+          "word": "banana",
+          "zh_meaning": "香蕉",
+          "emoji": "🍌",
+          "ipa": "/bəˈnænə/",
+          "phonics_chunks": ["ba", "na", "na"],
+          "primary_viseme_id": "M_B_P_CLOSED",
+          "viseme_sequence": ["M_B_P_CLOSED", "AE_BIG_OPEN"],
+          "example_sentence": "This yellow banana is sweet.",
+          "example_sentence_zh": "这根黄香蕉甜甜的。"
+        },
+        {
+          "word_id": "u2_peach",
+          "word": "peach",
+          "zh_meaning": "桃子",
+          "emoji": "🍑",
+          "ipa": "/piːtʃ/",
+          "phonics_chunks": ["p", "ea", "ch"],
+          "primary_viseme_id": "EE_WIDE_SMILE",
+          "viseme_sequence": ["M_B_P_CLOSED", "EE_WIDE_SMILE", "SH_CH_FUNNEL"],
+          "example_sentence": "A pink peach is yummy!",
+          "example_sentence_zh": "粉粉的桃子真好吃！"
+        },
+        {
+          "word_id": "u2_grape",
+          "word": "grape",
+          "zh_meaning": "葡萄",
+          "emoji": "🍇",
+          "ipa": "/ɡreɪp/",
+          "phonics_chunks": ["g", "r", "a", "pe"],
+          "primary_viseme_id": "R_CURL",
+          "viseme_sequence": ["R_CURL", "EE_WIDE_SMILE", "M_B_P_CLOSED"],
+          "example_sentence": "One little purple grape, please!",
+          "example_sentence_zh": "请给我一颗紫色小葡萄！"
+        },
+        {
+          "word_id": "u2_juice",
+          "word": "juice",
+          "zh_meaning": "果汁",
+          "emoji": "🧃",
+          "ipa": "/dʒuːs/",
+          "phonics_chunks": ["j", "ui", "ce"],
+          "primary_viseme_id": "OO_ROUND_LIPS",
+          "viseme_sequence": ["SH_CH_FUNNEL", "OO_ROUND_LIPS", "S_Z_TEETH"],
+          "example_sentence": "I want apple juice!",
+          "example_sentence_zh": "我想喝苹果汁！"
+        }
+      ],
+      "dialogue_turns": [
+        {
+          "turn_index": 1,
+          "teacher_prompt_en": "Welcome to my fruit shop! Do you want an apple or a banana?",
+          "teacher_prompt_zh": "欢迎来到水果店！你想要 apple 还是 banana 呀？",
+          "expected_keywords": ["apple", "banana", "peach", "grape"],
+          "target_viseme_id": "AE_BIG_OPEN",
+          "sample_child_replies": ["Apple, please!", "I want a banana!"],
+          "gentle_recast_en": "Yummy choice! One sweet apple for you!",
+          "gentle_recast_zh": "真会挑！给你一个甜甜的 apple！",
+          "praise_en": "Yummy! Your mouth opened big like biting an apple!",
+          "praise_zh": "真棒！你的嘴巴张得像咬大苹果一样圆润！"
+        },
+        {
+          "turn_index": 2,
+          "teacher_prompt_en": "Look at this pink peach! Can you smile wide and say peach?",
+          "teacher_prompt_zh": "看这颗粉粉的桃子！能咧嘴微笑说一声 peach 吗？",
+          "expected_keywords": ["peach"],
+          "target_viseme_id": "EE_WIDE_SMILE",
+          "sample_child_replies": ["Peach!", "Pink peach!"],
+          "gentle_recast_en": "Nice try! Smile wide like cheese: peach!",
+          "gentle_recast_zh": "很接近啦！像拍照片喊茄子一样咧嘴说：peach！",
+          "praise_en": "Sweetest peach ever! Amazing smile sound!",
+          "praise_zh": "最甜的 peach！这个微笑长音太好听啦！"
+        },
+        {
+          "turn_index": 3,
+          "teacher_prompt_en": "Thirsty now? Make round lips and ask for juice!",
+          "teacher_prompt_zh": "口渴了吗？把小嘴嘟圆圆，点一杯 juice 吧！",
+          "expected_keywords": ["juice", "please"],
+          "target_viseme_id": "OO_ROUND_LIPS",
+          "sample_child_replies": ["Juice, please!", "Apple juice!"],
+          "gentle_recast_en": "Here comes yummy juice! Round lips for juice!",
+          "gentle_recast_zh": "好喝的果汁来啦！小嘴嘟圆说 juice！",
+          "praise_en": "Cheers! You are a Fruit Shop Star!",
+          "praise_zh": "干杯！你是今天的水果店小明星！"
+        }
+      ]
+    },
+    {
+      "unit_id": "unit_3_cute_animals",
+      "unit_number": 3,
+      "title_en": "Cute Animals",
+      "title_zh": "可爱动物园",
+      "theme_color_hex": "#2A9D8F",
+      "icon_emoji": "🐰",
+      "summary_zh": "认识动物好朋友，攻克 /f/ 兔牙碰下唇、/ʃ/ 翘唇嘘声与 /r/ 卷舌音。",
+      "words": [
+        {
+          "word_id": "u3_fish",
+          "word": "fish",
+          "zh_meaning": "小鱼",
+          "emoji": "🐟",
+          "ipa": "/fɪʃ/",
+          "phonics_chunks": ["f", "i", "sh"],
+          "primary_viseme_id": "F_V_BITE",
+          "viseme_sequence": ["F_V_BITE", "EE_WIDE_SMILE", "SH_CH_FUNNEL"],
+          "example_sentence": "The little fish can swim!",
+          "example_sentence_zh": "小鱼会游泳！"
+        },
+        {
+          "word_id": "u3_sheep",
+          "word": "sheep",
+          "zh_meaning": "绵羊",
+          "emoji": "🐑",
+          "ipa": "/ʃiːp/",
+          "phonics_chunks": ["sh", "ee", "p"],
+          "primary_viseme_id": "SH_CH_FUNNEL",
+          "viseme_sequence": ["SH_CH_FUNNEL", "EE_WIDE_SMILE", "M_B_P_CLOSED"],
+          "example_sentence": "The white sheep is soft.",
+          "example_sentence_zh": "白色的小绵羊软绵绵的。"
+        },
+        {
+          "word_id": "u3_rabbit",
+          "word": "rabbit",
+          "zh_meaning": "小兔子",
+          "emoji": "🐰",
+          "ipa": "/ˈræbɪt/",
+          "phonics_chunks": ["r", "a", "bb", "it"],
+          "primary_viseme_id": "R_CURL",
+          "viseme_sequence": ["R_CURL", "AE_BIG_OPEN", "M_B_P_CLOSED"],
+          "example_sentence": "Hop, hop, little rabbit!",
+          "example_sentence_zh": "跳呀跳，小兔子！"
+        },
+        {
+          "word_id": "u3_lion",
+          "word": "lion",
+          "zh_meaning": "狮子",
+          "emoji": "🦁",
+          "ipa": "/ˈlaɪən/",
+          "phonics_chunks": ["l", "i", "on"],
+          "primary_viseme_id": "L_TIP_UP",
+          "viseme_sequence": ["L_TIP_UP", "AE_BIG_OPEN"],
+          "example_sentence": "The big lion says roar!",
+          "example_sentence_zh": "大狮子会嗷呜叫！"
+        },
+        {
+          "word_id": "u3_monkey",
+          "word": "monkey",
+          "zh_meaning": "小猴子",
+          "emoji": "🐵",
+          "ipa": "/ˈmʌŋki/",
+          "phonics_chunks": ["m", "on", "k", "ey"],
+          "primary_viseme_id": "M_B_P_CLOSED",
+          "viseme_sequence": ["M_B_P_CLOSED", "AE_BIG_OPEN", "EE_WIDE_SMILE"],
+          "example_sentence": "The funny monkey loves bananas!",
+          "example_sentence_zh": "调皮的小猴子最爱吃香蕉！"
+        }
+      ],
+      "dialogue_turns": [
+        {
+          "turn_index": 1,
+          "teacher_prompt_en": "Look in the blue pond! What swims there? A fish!",
+          "teacher_prompt_zh": "快看蓝色的小池塘！谁在里面游泳呀？是一条 fish！",
+          "expected_keywords": ["fish"],
+          "target_viseme_id": "F_V_BITE",
+          "sample_child_replies": ["A fish!", "Blue fish!"],
+          "gentle_recast_en": "Splash! Bunny teeth on your lip: fish!",
+          "gentle_recast_zh": "扑通！小白兔门牙轻碰下嘴唇说：fish！",
+          "praise_en": "Splashy job! The little fish is cheering for you!",
+          "praise_zh": "太棒啦！小鱼儿在水里为你鼓掌呢！"
+        },
+        {
+          "turn_index": 2,
+          "teacher_prompt_en": "Shh! A fluffy white sheep is sleeping. Can you say sheep?",
+          "teacher_prompt_zh": "嘘！一只软绵绵的小绵羊在睡觉，能轻轻说 sheep 吗？",
+          "expected_keywords": ["sheep"],
+          "target_viseme_id": "SH_CH_FUNNEL",
+          "sample_child_replies": ["Sheep!", "White sheep!"],
+          "gentle_recast_en": "Soft and sweet! Trumpet lips for sheep!",
+          "gentle_recast_zh": "真温柔！嘴唇像小喇叭翘起来说 sheep！",
+          "praise_en": "Baa! That trumpet sh-sound was awesome!",
+          "praise_zh": "咩咩！你的小喇叭 sh 口型超级棒！"
+        },
+        {
+          "turn_index": 3,
+          "teacher_prompt_en": "Who hops fast with long ears? Is it a rabbit or a monkey?",
+          "teacher_prompt_zh": "谁长着长耳朵跳得最快呀？是 rabbit 还是 monkey？",
+          "expected_keywords": ["rabbit", "monkey", "lion"],
+          "target_viseme_id": "R_CURL",
+          "sample_child_replies": ["A rabbit!", "Rabbit!"],
+          "gentle_recast_en": "Hop, hop! Curl your tongue for rabbit!",
+          "gentle_recast_zh": "蹦蹦跳跳！舌尖卷成小滑梯说 rabbit！",
+          "praise_en": "Hop-tastic! You are our Zoo Explorer Champion!",
+          "praise_zh": "跳得太高啦！你是动物园探险小冠军！"
+        }
+      ]
+    }
+  ]
+}

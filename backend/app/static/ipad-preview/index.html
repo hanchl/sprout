@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprout 小芽英语 · iPad 横屏交互原型</title>
+  <style>
+    :root {
+      --bg-mint: #eefbf4;
+      --bg-cream: #fff9eb;
+      --card: #ffffff;
+      --ink: #1e3a32;
+      --muted: #5a746c;
+      --teal: #219e84;
+      --teal-soft: #dff6ef;
+      --gold: #ffb703;
+      --gold-soft: #fff3cc;
+      --coral: #e75a6b;
+      --shadow: 0 12px 28px rgba(30, 58, 50, 0.08);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: linear-gradient(135deg, var(--bg-mint), var(--bg-cream));
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .ipad-frame {
+      width: min(1240px, 100%);
+      background: rgba(255, 255, 255, 0.72);
+      border: 8px solid #243330;
+      border-radius: 36px;
+      box-shadow: 0 24px 60px rgba(20, 42, 36, 0.18);
+      padding: 18px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .privacy-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .star-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gold-soft);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: #6b4500;
+    }
+
+    .star-track {
+      width: 120px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 183, 3, 0.28);
+      overflow: hidden;
+    }
+
+    .star-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #ffb703, #fb8500);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Landscape 2-column stage */
+    .stage {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Left Teacher & Magnifier */
+    .teacher-panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f5fdf9 100%);
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: 310px;
+      height: 230px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .magnifier-wrap {
+      position: absolute;
+      right: 0;
+      bottom: 4px;
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      background: #fff6ee;
+      border: 6px solid var(--teal);
+      box-shadow: 0 10px 22px rgba(33, 158, 132, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .magnifier-ipa {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    .magnifier-tag {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cue-card {
+      width: 100%;
+      background: var(--teal-soft);
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .cue-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    .cue-zh {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .cue-en {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .viseme-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .viseme-chip {
+      border: 2px solid #d9efe8;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .viseme-chip.active, .viseme-chip:hover {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-gold { background: var(--gold); color: #472c00; }
+    .btn-soft { background: var(--teal-soft); color: var(--ink); }
+
+    /* Right Workspace */
+    .unit-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .unit-tab {
+      flex: 1;
+      min-width: 150px;
+      border: 2px solid #e6f0ec;
+      background: #f9fcfb;
+      border-radius: 18px;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .unit-tab.active {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      box-shadow: 0 6px 14px rgba(33, 158, 132, 0.12);
+    }
+
+    .unit-tab strong { display: block; font-size: 14px; }
+    .unit-tab span { font-size: 12px; color: var(--muted); }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      background: #f1f7f5;
+      padding: 5px;
+      border-radius: 16px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .word-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .word-pill {
+      border: 2px solid #e7efec;
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .word-pill.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .hero-word-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(135deg, #fffdf6, #f4fbf8);
+      border: 2px solid #e6f4ef;
+      border-radius: 22px;
+      padding: 16px 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-left { display: flex; align-items: center; gap: 16px; }
+    .hero-emoji { font-size: 56px; }
+    .hero-word { font-size: 36px; font-weight: 900; margin: 0; line-height: 1.1; }
+    .hero-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    .phonics-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .phonics-chunk {
+      background: var(--gold-soft);
+      color: #6b4500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      background: #f9fcfb;
+      padding: 14px;
+      border-radius: 18px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    .sim-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 180px;
+      border: 2px solid #dcebe6;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .feedback-box {
+      border-radius: 20px;
+      padding: 14px 18px;
+      background: #fff9e6;
+      border: 2px solid #ffe08a;
+      display: none;
+    }
+
+    .feedback-box.visible { display: block; }
+    .stars-big { font-size: 28px; letter-spacing: 4px; }
+
+    /* Dialogue area */
+    .dialogue-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .teacher-bubble {
+      background: var(--gold-soft);
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+
+    .teacher-bubble h3 { margin: 0 0 6px; font-size: 20px; }
+    .teacher-bubble p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .reply-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reply-chip {
+      border: 2px solid var(--teal);
+      background: var(--teal-soft);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="ipad-frame">
+    <header class="topbar">
+      <div class="brand">🌱 Sprout 小芽英语 <span class="privacy-pill">端侧口型隐私保护 · 摄像头画面绝不上传</span></div>
+      <div class="star-bar">
+        <span>⭐️ <span id="starCount">0</span> 颗星</span>
+        <div class="star-track"><div class="star-fill" id="starFill"></div></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- Left Column: Virtual Teacher & Mouth Magnifier -->
+      <section class="panel teacher-panel">
+        <div class="avatar-stage">
+          <!-- Cute SVG Virtual Teacher -->
+          <svg id="teacherSvg" viewBox="0 0 220 220" width="215" height="215" aria-label="Virtual Teacher Miss Sprout">
+            <defs>
+              <linearGradient id="haloGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff4c4" />
+                <stop offset="100%" stop-color="#d7f6e6" />
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="116" r="96" fill="url(#haloGrad)" />
+            <!-- Sprout leaves -->
+            <ellipse cx="96" cy="24" rx="18" ry="10" transform="rotate(-25 96 24)" fill="#4ec26f" />
+            <ellipse cx="124" cy="24" rx="18" ry="10" transform="rotate(25 124 24)" fill="#67d47f" />
+            <!-- Hair -->
+            <circle cx="110" cy="112" r="78" fill="#5c3d2e" />
+            <!-- Face -->
+            <circle cx="110" cy="120" r="66" fill="#ffe3c8" />
+            <!-- Bangs -->
+            <rect x="52" y="54" width="116" height="30" rx="15" fill="#5c3d2e" />
+            <!-- Eyes -->
+            <g id="eyesOpen">
+              <circle cx="86" cy="108" r="8" fill="#2b211f" />
+              <circle cx="83" cy="105" r="2.8" fill="#ffffff" />
+              <circle cx="134" cy="108" r="8" fill="#2b211f" />
+              <circle cx="131" cy="105" r="2.8" fill="#ffffff" />
+            </g>
+            <g id="eyesBlink" style="display:none">
+              <line x1="77" y1="108" x2="95" y2="108" stroke="#2b211f" stroke-width="4" stroke-linecap="round" />
+              <line x1="125" y1="108" x2="143" y2="108" stroke="#2b211f" stroke-width="4" stroke-linecap="round" />
+            </g>
+            <!-- Rosy cheeks -->
+            <ellipse cx="70" cy="126" rx="11" ry="7" fill="#ff8fab" opacity="0.45" />
+            <ellipse cx="150" cy="126" rx="11" ry="7" fill="#ff8fab" opacity="0.45" />
+            <!-- Embedded teacher mouth (synced with active viseme) -->
+            <g id="teacherMouthGroup" transform="translate(70, 128) scale(0.8)"></g>
+          </svg>
+
+          <!-- Mouth Magnifier -->
+          <div class="magnifier-wrap">
+            <div class="magnifier-ipa" id="magIpa">/θ/</div>
+            <svg viewBox="0 0 100 68" width="108" height="72" aria-label="Mouth Magnifier">
+              <g id="magnifierMouthGroup"></g>
+            </svg>
+            <div class="magnifier-tag" id="magLabel">口型放大镜</div>
+          </div>
+        </div>
+
+        <div class="cue-card">
+          <div class="cue-title" id="cueTitle">TH_TONGUE · 轻咬舌尖音</div>
+          <p class="cue-zh" id="cueZh">小舌头轻轻探出门，牙齿轻轻碰一碰</p>
+          <p class="cue-en" id="cueEn">Show a tiny tongue tip gently between your teeth!</p>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn btn-gold" id="slowMoBtn">🐢 慢放示范：开</button>
+          <button class="btn btn-soft" id="speakWordBtn">🔊 听老师慢读</button>
+        </div>
+
+        <div class="viseme-chips" id="visemeChips"></div>
+      </section>
+
+      <!-- Right Column: Units, Words + Mouth Coach & Dialogue -->
+      <section class="panel">
+        <div class="unit-tabs" id="unitTabs"></div>
+
+        <div class="mode-switch">
+          <button class="mode-btn active" id="tabWords">🎯 单词跟读 & 口型矫正</button>
+          <button class="mode-btn" id="tabDialogue">💬 3 轮生活情景微对话</button>
+        </div>
+
+        <!-- Mode 1: Words & Pronunciation/Mouth Challenge -->
+        <div id="wordsPane" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="word-strip" id="wordStrip"></div>
+
+          <div class="hero-word-card">
+            <div class="hero-left">
+              <div class="hero-emoji" id="heroEmoji">🙏</div>
+              <div>
+                <h2 class="hero-word" id="heroWord">thanks</h2>
+                <div class="hero-meta" id="heroMeta">/θæŋks/ · 谢谢</div>
+                <div class="phonics-row" id="phonicsRow"></div>
+              </div>
+            </div>
+            <button class="btn btn-soft" id="speakSentenceBtn">🗣️ 听例句</button>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13px;">ARKit 52 BlendShapes 端侧口型模拟滑块（实测后端评分）</strong>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-soft" style="padding:6px 10px; font-size:12px;" id="presetIdealBtn">✨ 填入标准口型</button>
+                <button class="btn btn-soft" style="padding:6px 10px; font-size:12px;" id="presetMistakeBtn">😅 模拟易错读法</button>
+              </div>
+            </div>
+            <div class="sliders-grid" id="slidersGrid"></div>
+          </div>
+
+          <div class="sim-row">
+            <input class="text-input" id="spokenInput" type="text" placeholder="模拟孩子读出的英文（如 thanks 或 sanks）" />
+            <button class="btn btn-primary" id="assessBtn">🎤 提交发音 + 口型测评</button>
+          </div>
+
+          <div class="feedback-box" id="assessFeedback">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="stars-big" id="fbStars">⭐️⭐️⭐️</div>
+              <span style="font-size:12px; font-weight:800; color:var(--teal);" id="fbScore">得分 95</span>
+            </div>
+            <p style="margin:6px 0 2px; font-weight:800;" id="fbPraiseZh"></p>
+            <p style="margin:0 0 8px; font-size:13px; color:var(--muted);" id="fbPraiseEn"></p>
+            <div style="font-size:13px; background:#fff; padding:8px 12px; border-radius:12px;">
+              <strong>🔍 口型联动提示（<span id="fbViseme"></span>）：</strong>
+              <span id="fbTipZh"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2: 3-Turn Micro-Dialogue -->
+        <div id="dialoguePane" class="dialogue-box hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong id="dlgTurnBadge" style="color:var(--teal);">第 1 / 3 轮情景微对话</strong>
+            <button class="btn btn-soft" style="padding:6px 12px; font-size:12px;" id="resetDlgBtn">🔄 重新开始对话</button>
+          </div>
+
+          <div class="teacher-bubble">
+            <h3 id="dlgPromptEn">Hello, little star!</h3>
+            <p id="dlgPromptZh">你好呀小星星！</p>
+          </div>
+
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:8px;">点击儿童回复卡片或输入回复，观察左侧虚拟老师口型时间轴同步动画：</div>
+            <div class="reply-chips" id="dlgReplyChips"></div>
+          </div>
+
+          <div class="sim-row">
+            <input class="text-input" id="dlgInput" type="text" placeholder="输入孩子说的英文短句…" />
+            <button class="btn btn-primary" id="dlgSendBtn">💬 发送给小芽老师</button>
+          </div>
+
+          <div class="feedback-box" id="dlgFeedback">
+            <div class="stars-big" id="dlgStars">⭐️⭐️⭐️</div>
+            <p style="margin:6px 0 2px; font-weight:800; font-size:17px;" id="dlgReplyEn"></p>
+            <p style="margin:0 0 10px; font-size:13px; color:var(--muted);" id="dlgReplyZh"></p>
+            <button class="btn btn-gold" id="dlgNextBtn">➡️ 下一轮对话</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SLIDER_KEYS = [
+      { key: "jawOpen", label: "jawOpen (张嘴幅度)" },
+      { key: "tongueOut", label: "tongueOut (伸舌尖)" },
+      { key: "mouthSmile", label: "mouthSmile (咧嘴笑)" },
+      { key: "mouthPucker", label: "mouthPucker (嘟圆嘴)" },
+      { key: "mouthFunnel", label: "mouthFunnel (翘唇喇叭)" },
+      { key: "mouthClose", label: "mouthClose (双唇抿紧)" },
+      { key: "mouthRollLower", label: "mouthRollLower (咬下唇)" }
+    ];
+
+    const IDEAL_METRICS = {
+      TH_TONGUE: { jawOpen: 0.25, tongueOut: 0.65, mouthSmile: 0.2, mouthPucker: 0.05, mouthFunnel: 0.05, mouthClose: 0.0, mouthRollLower: 0.0 },
+      F_V_BITE: { jawOpen: 0.16, tongueOut: 0.0, mouthSmile: 0.15, mouthPucker: 0.05, mouthFunnel: 0.1, mouthClose: 0.1, mouthRollLower: 0.62 },
+      AE_BIG_OPEN: { jawOpen: 0.78, tongueOut: 0.0, mouthSmile: 0.48, mouthPucker: 0.0, mouthFunnel: 0.05, mouthClose: 0.0, mouthRollLower: 0.0 },
+      EE_WIDE_SMILE: { jawOpen: 0.18, tongueOut: 0.0, mouthSmile: 0.82, mouthPucker: 0.0, mouthFunnel: 0.0, mouthClose: 0.0, mouthRollLower: 0.0 },
+      OO_ROUND_LIPS: { jawOpen: 0.15, tongueOut: 0.0, mouthSmile: 0.0, mouthPucker: 0.80, mouthFunnel: 0.62, mouthClose: 0.0, mouthRollLower: 0.0 },
+      R_CURL: { jawOpen: 0.26, tongueOut: 0.0, mouthSmile: 0.05, mouthPucker: 0.48, mouthFunnel: 0.60, mouthClose: 0.0, mouthRollLower: 0.0 },
+      L_TIP_UP: { jawOpen: 0.38, tongueOut: 0.08, mouthSmile: 0.35, mouthPucker: 0.0, mouthFunnel: 0.05, mouthClose: 0.0, mouthRollLower: 0.0 },
+      S_Z_TEETH: { jawOpen: 0.12, tongueOut: 0.02, mouthSmile: 0.55, mouthPucker: 0.0, mouthFunnel: 0.0, mouthClose: 0.1, mouthRollLower: 0.0 },
+      M_B_P_CLOSED: { jawOpen: 0.03, tongueOut: 0.0, mouthSmile: 0.1, mouthPucker: 0.1, mouthFunnel: 0.0, mouthClose: 0.85, mouthRollLower: 0.0 },
+      SH_CH_FUNNEL: { jawOpen: 0.20, tongueOut: 0.0, mouthSmile: 0.0, mouthPucker: 0.55, mouthFunnel: 0.75, mouthClose: 0.0, mouthRollLower: 0.0 }
+    };
+
+    const MISTAKE_EXAMPLES = {
+      thanks: "sanks",
+      fish: "pish",
+      sheep: "seep",
+      rabbit: "labbit",
+      grape: "glape",
+      apple: "epple",
+      peach: "pitch",
+      juice: "jice"
+    };
+
+    const state = {
+      visemes: [],
+      visemeMap: {},
+      units: [],
+      unitIdx: 0,
+      wordIdx: 0,
+      activeViseme: "TH_TONGUE",
+      slowMo: true,
+      stars: 0,
+      dlgTurnIndex: 1,
+      dlgNextTurn: null,
+      metrics: { ...IDEAL_METRICS.TH_TONGUE }
+    };
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function buildMouthSvgMarkup(viseme, p) {
+      const profiles = {
+        TH_TONGUE: { w: lerp(48, 58, p), h: lerp(14, 24, p), rx: 12, upperTeeth: true, lowerTeeth: false, tongue: "between", lipW: 5 },
+        F_V_BITE: { w: lerp(50, 62, p), h: lerp(12, 16, p), rx: 9, upperTeeth: true, lowerTeeth: false, tongue: "none", bunny: true, lipW: 5.5 },
+        AE_BIG_OPEN: { w: lerp(48, 66, p), h: lerp(14, 48, p), rx: 18, upperTeeth: true, lowerTeeth: true, tongue: "low", lipW: 5.5 },
+        EE_WIDE_SMILE: { w: lerp(50, 78, p), h: lerp(12, 18, p), rx: 9, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5 },
+        OO_ROUND_LIPS: { w: lerp(46, 28, p), h: lerp(16, 30, p), rx: 15, upperTeeth: false, lowerTeeth: false, tongue: "none", lipW: 7 },
+        R_CURL: { w: lerp(46, 38, p), h: lerp(14, 28, p), rx: 13, upperTeeth: false, lowerTeeth: false, tongue: "curl", lipW: 6.5 },
+        L_TIP_UP: { w: lerp(48, 58, p), h: lerp(14, 30, p), rx: 13, upperTeeth: true, lowerTeeth: false, tongue: "up", lipW: 5 },
+        S_Z_TEETH: { w: lerp(48, 68, p), h: lerp(12, 15, p), rx: 8, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5 },
+        M_B_P_CLOSED: { w: lerp(48, 58, p), h: lerp(12, 3, p), rx: 6, upperTeeth: false, lowerTeeth: false, tongue: "none", closed: p > 0.55, lipW: 6.5 },
+        SH_CH_FUNNEL: { w: lerp(46, 40, p), h: lerp(14, 26, p), rx: 12, upperTeeth: true, lowerTeeth: false, tongue: "none", lipW: 7 }
+      };
+      const cfg = profiles[viseme] || profiles.AE_BIG_OPEN;
+      const cx = 50, cy = 34;
+      const x = cx - cfg.w / 2, y = cy - cfg.h / 2;
+
+      if (cfg.closed) {
+        return `<path d="M ${cx - cfg.w / 2} ${cy} Q ${cx} ${cy + 5} ${cx + cfg.w / 2} ${cy}" fill="none" stroke="#e75a6b" stroke-width="7" stroke-linecap="round" />`;
+      }
+
+      let html = `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="#6e1b26" />`;
+      if (cfg.upperTeeth) {
+        const th = Math.max(5, cfg.h * 0.28);
+        html += `<rect x="${x + cfg.w * 0.14}" y="${y + 1}" width="${cfg.w * 0.72}" height="${th}" rx="3" fill="#ffffff" />`;
+      }
+      if (cfg.lowerTeeth) {
+        const th = Math.max(4, cfg.h * 0.24);
+        html += `<rect x="${x + cfg.w * 0.16}" y="${y + cfg.h - th - 1}" width="${cfg.w * 0.68}" height="${th}" rx="3" fill="#ffffff" />`;
+      }
+      if (cfg.tongue === "between") {
+        const tw = cfg.w * 0.52, th = Math.max(9, cfg.h * 0.54 * p);
+        html += `<rect x="${cx - tw / 2}" y="${cy - th * 0.22}" width="${tw}" height="${th}" rx="${th / 2}" fill="#f98290" stroke="#cc4757" stroke-width="1.4" />`;
+      } else if (cfg.tongue === "curl") {
+        html += `<path d="M ${cx - cfg.w * 0.28} ${y + cfg.h - 3} Q ${cx} ${cy - cfg.h * 0.28 * p} ${cx + cfg.w * 0.28} ${y + cfg.h - 3} Z" fill="#f98290" />`;
+      } else if (cfg.tongue === "up") {
+        html += `<ellipse cx="${cx}" cy="${y + cfg.h * 0.38}" rx="${cfg.w * 0.2}" ry="${cfg.h * 0.28 * p}" fill="#f98290" />`;
+      } else if (cfg.tongue === "low") {
+        html += `<ellipse cx="${cx}" cy="${y + cfg.h - 7}" rx="${cfg.w * 0.3}" ry="${cfg.h * 0.16}" fill="#f98290" />`;
+      }
+
+      html += `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="none" stroke="#e75a6b" stroke-width="${cfg.lipW}" />`;
+
+      if (cfg.bunny && p > 0.3) {
+        const bw = cfg.w * 0.46;
+        html += `<rect x="${cx - bw / 2}" y="${cy - 4}" width="${bw}" height="${9 * p}" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />`;
+      }
+      return html;
+    }
+
+    function renderMouth(progress) {
+      const svg = buildMouthSvgMarkup(state.activeViseme, progress);
+      document.getElementById("magnifierMouthGroup").innerHTML = svg;
+      document.getElementById("teacherMouthGroup").innerHTML = svg;
+    }
+
+    function selectViseme(visemeId) {
+      state.activeViseme = visemeId;
+      const spec = state.visemeMap[visemeId];
+      if (spec) {
+        document.getElementById("magIpa").textContent = spec.ipa;
+        document.getElementById("cueTitle").textContent = `${spec.viseme_id} · ${spec.display_name_zh}`;
+        document.getElementById("cueZh").textContent = spec.kid_cue_zh;
+        document.getElementById("cueEn").textContent = spec.kid_cue_en;
+      }
+      document.querySelectorAll(".viseme-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.viseme === visemeId);
+      });
+      renderMouth(1.0);
+    }
+
+    function speakEnglish(text, slow = false) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = slow ? 0.65 : 0.88;
+      u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+    }
+
+    function addStars(count) {
+      state.stars += count;
+      document.getElementById("starCount").textContent = state.stars;
+      const pct = Math.min(100, Math.max(10, (state.stars / 24) * 100));
+      document.getElementById("starFill").style.width = `${pct}%`;
+    }
+
+    function renderSliders() {
+      const grid = document.getElementById("slidersGrid");
+      grid.innerHTML = "";
+      SLIDER_KEYS.forEach(({ key, label }) => {
+        const val = state.metrics[key] ?? 0;
+        const div = document.createElement("div");
+        div.className = "slider-item";
+        div.innerHTML = `
+          <label><span>${label}</span><span id="val_${key}">${val.toFixed(2)}</span></label>
+          <input type="range" min="0" max="1" step="0.02" value="${val}" data-key="${key}" />
+        `;
+        div.querySelector("input").addEventListener("input", (e) => {
+          const v = parseFloat(e.target.value);
+          state.metrics[key] = v;
+          document.getElementById(`val_${key}`).textContent = v.toFixed(2);
+        });
+        grid.appendChild(div);
+      });
+    }
+
+    function currentUnit() { return state.units[state.unitIdx]; }
+    function currentWord() { return currentUnit().words[state.wordIdx]; }
+
+    function renderUnitAndWord() {
+      const unit = currentUnit();
+      const word = currentWord();
+
+      document.querySelectorAll(".unit-tab").forEach((el, idx) => {
+        el.classList.toggle("active", idx === state.unitIdx);
+      });
+
+      const strip = document.getElementById("wordStrip");
+      strip.innerHTML = "";
+      unit.words.forEach((w, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `word-pill ${idx === state.wordIdx ? "active" : ""}`;
+        btn.textContent = `${w.emoji} ${w.word}`;
+        btn.onclick = () => {
+          state.wordIdx = idx;
+          renderUnitAndWord();
+        };
+        strip.appendChild(btn);
+      });
+
+      document.getElementById("heroEmoji").textContent = word.emoji;
+      document.getElementById("heroWord").textContent = word.word;
+      document.getElementById("heroMeta").textContent = `${word.ipa} · ${word.zh_meaning} · ${word.example_sentence}`;
+      document.getElementById("phonicsRow").innerHTML = word.phonics_chunks
+        .map(c => `<span class="phonics-chunk">${c}</span>`)
+        .join("");
+
+      document.getElementById("spokenInput").value = word.word;
+      state.metrics = { ...(IDEAL_METRICS[word.primary_viseme_id] || IDEAL_METRICS.AE_BIG_OPEN) };
+      renderSliders();
+      selectViseme(word.primary_viseme_id);
+      document.getElementById("assessFeedback").classList.remove("visible");
+
+      renderDialogueTurn();
+    }
+
+    function renderDialogueTurn() {
+      const unit = currentUnit();
+      const idx = Math.max(0, Math.min(state.dlgTurnIndex - 1, unit.dialogue_turns.length - 1));
+      const script = unit.dialogue_turns[idx];
+      document.getElementById("dlgTurnBadge").textContent = `第 ${script.turn_index} / ${unit.dialogue_turns.length} 轮情景微对话 · ${unit.title_zh}`;
+      document.getElementById("dlgPromptEn").textContent = script.teacher_prompt_en;
+      document.getElementById("dlgPromptZh").textContent = script.teacher_prompt_zh;
+      document.getElementById("dlgFeedback").classList.remove("visible");
+      document.getElementById("dlgInput").value = "";
+
+      const chips = document.getElementById("dlgReplyChips");
+      chips.innerHTML = "";
+      script.sample_child_replies.forEach(reply => {
+        const btn = document.createElement("button");
+        btn.className = "reply-chip";
+        btn.textContent = `💬 ${reply}`;
+        btn.onclick = () => submitDialogue(reply);
+        chips.appendChild(btn);
+      });
+    }
+
+    async function runPronunciationAssessment() {
+      const word = currentWord();
+      const spoken = document.getElementById("spokenInput").value.trim() || word.word;
+      const res = await fetch("/api/v1/assess-pronunciation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          target_word: word.word,
+          unit_id: currentUnit().unit_id,
+          primary_viseme_id: word.primary_viseme_id,
+          recognized_text: spoken,
+          mouth_metrics: { ...state.metrics, tracking_mode: "arkit_truedepth" }
+        })
+      });
+      const data = await res.json();
+      addStars(data.stars);
+      selectViseme(data.focus_viseme_id);
+
+      document.getElementById("fbStars").textContent = "⭐️".repeat(data.stars);
+      document.getElementById("fbScore").textContent = `综合得分 ${data.overall_score} (${data.provider})`;
+      document.getElementById("fbPraiseZh").textContent = data.praise_zh;
+      document.getElementById("fbPraiseEn").textContent = data.praise_en;
+      document.getElementById("fbViseme").textContent = data.focus_viseme_id;
+      document.getElementById("fbTipZh").textContent = `${data.mouth_tip_zh} (${data.mouth_tip_en})`;
+      document.getElementById("assessFeedback").classList.add("visible");
+      speakEnglish(data.praise_en, false);
+    }
+
+    async function submitDialogue(text) {
+      const unit = currentUnit();
+      const res = await fetch("/api/v1/dialogue/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          unit_id: unit.unit_id,
+          turn_index: state.dlgTurnIndex,
+          child_utterance: text
+        })
+      });
+      const data = await res.json();
+      addStars(data.stars);
+      state.dlgNextTurn = data.next_turn_index;
+
+      document.getElementById("dlgStars").textContent = "⭐️".repeat(data.stars);
+      document.getElementById("dlgReplyEn").textContent = data.teacher_reply_en;
+      document.getElementById("dlgReplyZh").textContent = data.teacher_reply_zh;
+      document.getElementById("dlgNextBtn").textContent = data.is_unit_complete ? "🏆 完成本单元对话！重新体验" : "➡️ 进入下一轮对话";
+      document.getElementById("dlgFeedback").classList.add("visible");
+
+      speakEnglish(data.teacher_reply_en, false);
+      // Play returned Viseme timeline on avatar mouth
+      (data.viseme_timeline || []).forEach(cue => {
+        setTimeout(() => selectViseme(cue.viseme_id), cue.start_ms);
+      });
+    }
+
+    async function bootstrap() {
+      const [phonemesRes, lessonsRes] = await Promise.all([
+        fetch("/api/v1/phonemes"),
+        fetch("/api/v1/lessons")
+      ]);
+      const phonemesData = await phonemesRes.json();
+      const lessonsData = await lessonsRes.json();
+
+      state.visemes = phonemesData.visemes;
+      state.visemes.forEach(v => { state.visemeMap[v.viseme_id] = v; });
+      state.units = lessonsData.units;
+
+      const chipsEl = document.getElementById("visemeChips");
+      state.visemes.forEach(v => {
+        const btn = document.createElement("button");
+        btn.className = "viseme-chip";
+        btn.dataset.viseme = v.viseme_id;
+        btn.textContent = `${v.ipa} ${v.display_name_zh}`;
+        btn.onclick = () => {
+          selectViseme(v.viseme_id);
+          speakEnglish(v.example_words[0] || "", true);
+        };
+        chipsEl.appendChild(btn);
+      });
+
+      const tabsEl = document.getElementById("unitTabs");
+      state.units.forEach((u, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "unit-tab";
+        btn.innerHTML = `<strong>${u.icon_emoji} Unit ${u.unit_number} · ${u.title_en}</strong><span>${u.title_zh} (${u.words.length}词)</span>`;
+        btn.onclick = () => {
+          state.unitIdx = idx;
+          state.wordIdx = 0;
+          state.dlgTurnIndex = 1;
+          renderUnitAndWord();
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      renderUnitAndWord();
+
+      // Animation loop for slow-motion mouth magnifier
+      function tick(ts) {
+        if (state.slowMo) {
+          const p = 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(ts * 0.0022));
+          renderMouth(p);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // Gentle teacher eye blink every 3.4s
+      setInterval(() => {
+        document.getElementById("eyesOpen").style.display = "none";
+        document.getElementById("eyesBlink").style.display = "inline";
+        setTimeout(() => {
+          document.getElementById("eyesOpen").style.display = "inline";
+          document.getElementById("eyesBlink").style.display = "none";
+        }, 150);
+      }, 3400);
+    }
+
+    // Event wiring
+    document.getElementById("slowMoBtn").onclick = () => {
+      state.slowMo = !state.slowMo;
+      document.getElementById("slowMoBtn").textContent = state.slowMo ? "🐢 慢放示范：开" : "🐢 慢放示范：关";
+      if (!state.slowMo) renderMouth(1.0);
+    };
+    document.getElementById("speakWordBtn").onclick = () => speakEnglish(currentWord().word, true);
+    document.getElementById("speakSentenceBtn").onclick = () => speakEnglish(currentWord().example_sentence, false);
+    document.getElementById("assessBtn").onclick = runPronunciationAssessment;
+
+    document.getElementById("presetIdealBtn").onclick = () => {
+      const w = currentWord();
+      state.metrics = { ...(IDEAL_METRICS[w.primary_viseme_id] || IDEAL_METRICS.AE_BIG_OPEN) };
+      document.getElementById("spokenInput").value = w.word;
+      renderSliders();
+    };
+
+    document.getElementById("presetMistakeBtn").onclick = () => {
+      const w = currentWord();
+      state.metrics = { jawOpen: 0.12, tongueOut: 0.0, mouthSmile: 0.25, mouthPucker: 0.05, mouthFunnel: 0.05, mouthClose: 0.2, mouthRollLower: 0.0 };
+      document.getElementById("spokenInput").value = MISTAKE_EXAMPLES[w.word] || w.word.slice(1);
+      renderSliders();
+    };
+
+    document.getElementById("tabWords").onclick = () => {
+      document.getElementById("tabWords").classList.add("active");
+      document.getElementById("tabDialogue").classList.remove("active");
+      document.getElementById("wordsPane").classList.remove("hidden");
+      document.getElementById("dialoguePane").classList.add("hidden");
+    };
+
+    document.getElementById("tabDialogue").onclick = () => {
+      document.getElementById("tabDialogue").classList.add("active");
+      document.getElementById("tabWords").classList.remove("active");
+      document.getElementById("dialoguePane").classList.remove("hidden");
+      document.getElementById("wordsPane").classList.add("hidden");
+      renderDialogueTurn();
+    };
+
+    document.getElementById("dlgSendBtn").onclick = () => {
+      const text = document.getElementById("dlgInput").value.trim();
+      submitDialogue(text);
+    };
+
+    document.getElementById("dlgNextBtn").onclick = () => {
+      state.dlgTurnIndex = state.dlgNextTurn || 1;
+      renderDialogueTurn();
+    };
+
+    document.getElementById("resetDlgBtn").onclick = () => {
+      state.dlgTurnIndex = 1;
+      renderDialogueTurn();
+    };
+
+    bootstrap();
+  </script>
+</body>
+</html>

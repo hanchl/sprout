@@ -1,0 +1,246 @@
+from __future__ import annotations
+
+import os
+import re
+from typing import Protocol
+
+import httpx
+
+from app.curriculum import CurriculumStore
+from app.models import (
+    DialogueTurnRequest,
+    DialogueTurnResponse,
+    DialogueTurnScript,
+    LessonUnit,
+    VisemeID,
+    VisemeTimelineCue,
+)
+
+# Strictly enforced blocklist to ensure child-safe 6-year-old responses even if an external LLM is enabled.
+UNSAFE_WORDS: frozenset[str] = frozenset(
+    {
+        "stupid",
+        "dumb",
+        "idiot",
+        "hate",
+        "kill",
+        "wrong",
+        "fail",
+        "bad",
+        "terrible",
+        "ugly",
+        "shut up",
+    }
+)
+
+
+def build_viseme_timeline(text: str, focus_viseme: VisemeID) -> list[VisemeTimelineCue]:
+    """Generates a lightweight millisecond Viseme animation timeline for the virtual teacher."""
+    cleaned = re.sub(r"[^a-zA-Z\s]", " ", text.lower()).strip()
+    if not cleaned:
+        return [
+            VisemeTimelineCue(start_ms=0, duration_ms=260, viseme_id=focus_viseme, intensity=0.95),
+            VisemeTimelineCue(start_ms=260, duration_ms=200, viseme_id="EE_WIDE_SMILE", intensity=0.75),
+        ]
+
+    tokens = [tok for tok in cleaned.split() if tok]
+    cues: list[VisemeTimelineCue] = []
+    cursor_ms = 0
+
+    for word in tokens[:14]:
+        viseme = _word_to_primary_viseme(word, default=focus_viseme)
+        duration = max(140, min(320, 110 + len(word) * 28))
+        cues.append(
+            VisemeTimelineCue(
+                start_ms=cursor_ms,
+                duration_ms=duration,
+                viseme_id=viseme,
+                intensity=1.0 if viseme == focus_viseme else 0.82,
+            )
+        )
+        cursor_ms += duration + 40
+
+    # End with a warm teacher smile
+    cues.append(
+        VisemeTimelineCue(
+            start_ms=cursor_ms,
+            duration_ms=240,
+            viseme_id="EE_WIDE_SMILE",
+            intensity=0.85,
+        )
+    )
+    return cues
+
+
+def _word_to_primary_viseme(word: str, default: VisemeID) -> VisemeID:
+    if "th" in word:
+        return "TH_TONGUE"
+    if "sh" in word or "ch" in word:
+        return "SH_CH_FUNNEL"
+    if word.startswith(("f", "v")) or "f" in word:
+        return "F_V_BITE"
+    if "oo" in word or "ui" in word or word in ("you", "to", "too", "blue", "zoo"):
+        return "OO_ROUND_LIPS"
+    if "ee" in word or "ea" in word or word in ("me", "we", "see", "please", "sweet"):
+        return "EE_WIDE_SMILE"
+    if word.startswith("r") or "gr" in word:
+        return "R_CURL"
+    if word.startswith("l") or "ll" in word:
+        return "L_TIP_UP"
+    if word.startswith(("m", "b", "p")):
+        return "M_B_P_CLOSED"
+    if word.startswith(("s", "z")):
+        return "S_Z_TEETH"
+    if "a" in word:
+        return "AE_BIG_OPEN"
+    return default
+
+
+def enforce_child_safe_reply(candidate_en: str, fallback_en: str) -> str:
+    """Guarantees short, warm, age-appropriate English (<= 14 words, zero harsh wording)."""
+    normalized = " ".join(candidate_en.strip().split())
+    if not normalized:
+        return fallback_en
+    lower = normalized.lower()
+    if any(bad in lower for bad in UNSAFE_WORDS):
+        return fallback_en
+    words = normalized.split()
+    if len(words) > 14:
+        return fallback_en
+    return normalized
+
+
+class ExternalDialogueProvider(Protocol):
+    async def generate_reply(
+        self,
+        unit: LessonUnit,
+        script: DialogueTurnScript,
+        child_utterance: str,
+    ) -> str | None:
+        ...
+
+
+class OpenAICompatibleDialogueProvider:
+    """Optional external LLM adapter (disabled unless SPROUT_LLM_API_KEY is set)."""
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        model: str | None = None,
+    ) -> None:
+        self.api_key = api_key or os.getenv("SPROUT_LLM_API_KEY", "")
+        self.base_url = (base_url or os.getenv("SPROUT_LLM_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
+        self.model = model or os.getenv("SPROUT_LLM_MODEL", "gpt-4o-mini")
+
+    @property
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    async def generate_reply(
+        self,
+        unit: LessonUnit,
+        script: DialogueTurnScript,
+        child_utterance: str,
+    ) -> str | None:
+        if not self.is_configured:
+            return None
+
+        system_prompt = (
+            "You are Miss Sprout, a warm English teacher for a 6-year-old Chinese beginner. "
+            "Reply in 1-2 super short, cheerful English sentences (max 12 words total). "
+            "Use simple A0 vocabulary only. Never say wrong, fail, or no. "
+            "If the child missed the target word, gently recast it in a fun sentence."
+        )
+        user_prompt = (
+            f"Unit: {unit.title_en}. Teacher asked: '{script.teacher_prompt_en}'. "
+            f"Expected keywords: {script.expected_keywords}. "
+            f"Child said: '{child_utterance or '(quiet smile)'}'."
+        )
+
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.post(
+                f"{self.base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={
+                    "model": self.model,
+                    "temperature": 0.4,
+                    "max_tokens": 48,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            return data["choices"][0]["message"]["content"]
+
+
+class ChildSafeDialogueService:
+    """Curriculum-anchored dialogue engine for 6-year-olds with Viseme timeline synthesis."""
+
+    def __init__(
+        self,
+        curriculum: CurriculumStore,
+        external_provider: ExternalDialogueProvider | None = None,
+    ) -> None:
+        self.curriculum = curriculum
+        self.external_provider = external_provider
+
+    async def handle_turn(self, request: DialogueTurnRequest) -> DialogueTurnResponse:
+        unit = self.curriculum.get_unit(request.unit_id)
+        if unit is None:
+            raise ValueError(f"Unknown unit_id: {request.unit_id}")
+
+        idx = max(0, min(request.turn_index - 1, len(unit.dialogue_turns) - 1))
+        script = unit.dialogue_turns[idx]
+
+        utterance_clean = request.child_utterance.strip().lower()
+        matched_keyword = any(kw.lower() in utterance_clean for kw in script.expected_keywords)
+
+        default_reply_en = script.praise_en if matched_keyword else script.gentle_recast_en
+        reply_zh = script.praise_zh if matched_keyword else script.gentle_recast_zh
+        provider_name = "curriculum_local"
+        reply_en = default_reply_en
+
+        if self.external_provider is not None:
+            try:
+                llm_reply = await self.external_provider.generate_reply(unit, script, request.child_utterance)
+                if llm_reply:
+                    safe_reply = enforce_child_safe_reply(llm_reply, fallback_en=default_reply_en)
+                    if safe_reply == " ".join(llm_reply.strip().split()):
+                        provider_name = "external_llm_safe"
+                    reply_en = safe_reply
+            except Exception:
+                reply_en = default_reply_en
+
+        reply_en = enforce_child_safe_reply(reply_en, fallback_en=default_reply_en)
+        next_turn = request.turn_index + 1 if request.turn_index < len(unit.dialogue_turns) else None
+        is_complete = next_turn is None
+        stars = 3 if matched_keyword else 2
+
+        timeline = build_viseme_timeline(reply_en, focus_viseme=script.target_viseme_id)
+
+        return DialogueTurnResponse(
+            unit_id=unit.unit_id,
+            turn_index=script.turn_index,
+            next_turn_index=next_turn,
+            is_unit_complete=is_complete,
+            teacher_reply_en=reply_en,
+            teacher_reply_zh=reply_zh,
+            praise_en=script.praise_en,
+            praise_zh=script.praise_zh,
+            stars=stars,
+            focus_viseme_id=script.target_viseme_id,
+            viseme_timeline=timeline,
+            provider=provider_name,
+        )
+
+
+def build_dialogue_service(curriculum: CurriculumStore) -> ChildSafeDialogueService:
+    llm = OpenAICompatibleDialogueProvider()
+    return ChildSafeDialogueService(
+        curriculum=curriculum,
+        external_provider=llm if llm.is_configured else None,
+    )

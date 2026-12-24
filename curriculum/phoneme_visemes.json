@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "visemes": [
+    {
+      "viseme_id": "TH_TONGUE",
+      "ipa": "/θ/",
+      "ipa_variants": ["/θ/", "/ð/"],
+      "display_name_en": "Tiny Tongue Tip",
+      "display_name_zh": "轻咬舌尖音",
+      "example_words": ["thanks", "three", "this"],
+      "kid_cue_zh": "小舌头轻轻探出门，牙齿轻轻碰一碰",
+      "kid_cue_en": "Show a tiny tongue tip gently between your teeth!",
+      "common_cn_pitfall_zh": "容易用 /s/ 替代，忘记把舌尖轻轻探出上下牙之间。",
+      "visual_focus": "tongue_between_teeth",
+      "blendshape_targets": {
+        "tongueOut": { "min": 0.35, "max": 1.0, "weight": 0.65 },
+        "jawOpen": { "min": 0.12, "max": 0.42, "weight": 0.35 }
+      }
+    },
+    {
+      "viseme_id": "F_V_BITE",
+      "ipa": "/f/",
+      "ipa_variants": ["/f/", "/v/"],
+      "display_name_en": "Bunny Teeth Lip",
+      "display_name_zh": "上齿轻碰下唇音",
+      "example_words": ["fine", "fish", "five"],
+      "kid_cue_zh": "小白兔门牙，轻轻咬住下嘴唇吹风",
+      "kid_cue_en": "Bunny teeth gently touch your bottom lip and blow!",
+      "common_cn_pitfall_zh": "容易发成双唇吹气，上牙没有轻轻搭在下唇上。",
+      "visual_focus": "upper_teeth_lower_lip",
+      "blendshape_targets": {
+        "mouthRollLower": { "min": 0.3, "max": 0.9, "weight": 0.65 },
+        "jawOpen": { "min": 0.05, "max": 0.28, "weight": 0.35 }
+      }
+    },
+    {
+      "viseme_id": "AE_BIG_OPEN",
+      "ipa": "/æ/",
+      "ipa_variants": ["/æ/"],
+      "display_name_en": "Big Apple Bite",
+      "display_name_zh": "大口吃苹果音",
+      "example_words": ["apple", "happy", "cat"],
+      "kid_cue_zh": "张大嘴巴，像咬一口大红苹果",
+      "kid_cue_en": "Open wide like biting a big crunchy apple!",
+      "common_cn_pitfall_zh": "下巴张开幅度不够，听起来容易像 /e/。",
+      "visual_focus": "wide_open_jaw",
+      "blendshape_targets": {
+        "jawOpen": { "min": 0.55, "max": 1.0, "weight": 0.7 },
+        "mouthSmile": { "min": 0.25, "max": 0.85, "weight": 0.3 }
+      }
+    },
+    {
+      "viseme_id": "EE_WIDE_SMILE",
+      "ipa": "/iː/",
+      "ipa_variants": ["/iː/"],
+      "display_name_en": "Big Cheesy Smile",
+      "display_name_zh": "咧嘴微笑长音",
+      "example_words": ["peach", "sheep", "eat"],
+      "kid_cue_zh": "嘴角向两边咧开，像拍照片喊茄子",
+      "kid_cue_en": "Make a big cheesy smile from ear to ear!",
+      "common_cn_pitfall_zh": "嘴角拉得不够宽，发音时间偏短。",
+      "visual_focus": "wide_smile_teeth",
+      "blendshape_targets": {
+        "mouthSmile": { "min": 0.5, "max": 1.0, "weight": 0.7 },
+        "jawOpen": { "min": 0.08, "max": 0.32, "weight": 0.3 }
+      }
+    },
+    {
+      "viseme_id": "OO_ROUND_LIPS",
+      "ipa": "/uː/",
+      "ipa_variants": ["/uː/"],
+      "display_name_en": "Bubble Round Lips",
+      "display_name_zh": "嘟圆小嘴吹泡泡音",
+      "example_words": ["juice", "blue", "zoo"],
+      "kid_cue_zh": "小嘴巴嘟圆圆，像吹泡泡或学猫头鹰",
+      "kid_cue_en": "Make a tiny round O like blowing a bubble!",
+      "common_cn_pitfall_zh": "双唇不够聚拢前突，嘴型偏扁。",
+      "visual_focus": "small_round_pucker",
+      "blendshape_targets": {
+        "mouthPucker": { "min": 0.55, "max": 1.0, "weight": 0.65 },
+        "mouthFunnel": { "min": 0.35, "max": 0.9, "weight": 0.35 }
+      }
+    },
+    {
+      "viseme_id": "R_CURL",
+      "ipa": "/r/",
+      "ipa_variants": ["/r/", "/ɹ/"],
+      "display_name_en": "Curly Slide Tongue",
+      "display_name_zh": "圆唇卷舌音",
+      "example_words": ["rabbit", "grape", "red"],
+      "kid_cue_zh": "嘴唇微微向前嘟，舌尖向里卷成小滑梯",
+      "kid_cue_en": "Round your lips a little and curl your tongue back!",
+      "common_cn_pitfall_zh": "容易读成汉语声母 r 或与 /l/ 混淆。",
+      "visual_focus": "rounded_lips_curled_tongue",
+      "blendshape_targets": {
+        "mouthFunnel": { "min": 0.35, "max": 0.85, "weight": 0.45 },
+        "mouthPucker": { "min": 0.25, "max": 0.75, "weight": 0.35 },
+        "jawOpen": { "min": 0.15, "max": 0.42, "weight": 0.2 }
+      }
+    },
+    {
+      "viseme_id": "L_TIP_UP",
+      "ipa": "/l/",
+      "ipa_variants": ["/l/"],
+      "display_name_en": "Rocket Tongue Tip",
+      "display_name_zh": "舌尖顶上牙龈音",
+      "example_words": ["hello", "lion", "lemon"],
+      "kid_cue_zh": "嘴巴微张，舌尖像小火箭顶住上牙根",
+      "kid_cue_en": "Open a bit and tap your tongue tip behind your top teeth!",
+      "common_cn_pitfall_zh": "舌尖顶的位置偏后或发得太重。",
+      "visual_focus": "tongue_tip_up",
+      "blendshape_targets": {
+        "jawOpen": { "min": 0.25, "max": 0.58, "weight": 0.5 },
+        "mouthSmile": { "min": 0.15, "max": 0.65, "weight": 0.25 },
+        "tongueOut": { "min": 0.0, "max": 0.25, "weight": 0.25 }
+      }
+    },
+    {
+      "viseme_id": "S_Z_TEETH",
+      "ipa": "/s/",
+      "ipa_variants": ["/s/", "/z/"],
+      "display_name_en": "Little Snake Teeth",
+      "display_name_zh": "合齿微笑嘶嘶音",
+      "example_words": ["sad", "sun", "zebra"],
+      "kid_cue_zh": "牙齿轻轻合拢微笑，舌头藏里面吹出小嘶嘶",
+      "kid_cue_en": "Keep teeth close, smile gently, and hiss like a little snake!",
+      "common_cn_pitfall_zh": "容易与 /θ/ 互相混淆，注意此时舌尖不伸出牙外。",
+      "visual_focus": "closed_teeth_smile",
+      "blendshape_targets": {
+        "mouthSmile": { "min": 0.3, "max": 0.8, "weight": 0.45 },
+        "jawOpen": { "min": 0.04, "max": 0.22, "weight": 0.3 },
+        "tongueOut": { "min": 0.0, "max": 0.15, "weight": 0.25 }
+      }
+    },
+    {
+      "viseme_id": "M_B_P_CLOSED",
+      "ipa": "/m/",
+      "ipa_variants": ["/m/", "/b/", "/p/"],
+      "display_name_en": "Lip Kiss Pop",
+      "display_name_zh": "双唇紧闭轻爆音",
+      "example_words": ["banana", "monkey", "panda"],
+      "kid_cue_zh": "上下嘴唇先紧紧亲一口，再轻轻爆开",
+      "kid_cue_en": "Press your lips together for a kiss, then pop!",
+      "common_cn_pitfall_zh": "发音前双唇未完全合拢，爆破不够干脆。",
+      "visual_focus": "lips_pressed_closed",
+      "blendshape_targets": {
+        "mouthClose": { "min": 0.55, "max": 1.0, "weight": 0.7 },
+        "jawOpen": { "min": 0.0, "max": 0.15, "weight": 0.3 }
+      }
+    },
+    {
+      "viseme_id": "SH_CH_FUNNEL",
+      "ipa": "/ʃ/",
+      "ipa_variants": ["/ʃ/", "/tʃ/"],
+      "display_name_en": "Quiet Trumpet Lips",
+      "display_name_zh": "翘唇小喇叭音",
+      "example_words": ["sheep", "fish", "peach"],
+      "kid_cue_zh": "嘴唇像小喇叭向前翘起来，轻轻说嘘",
+      "kid_cue_en": "Push your lips forward like a little trumpet and say shh!",
+      "common_cn_pitfall_zh": "容易把嘴唇拉平读成汉语 x 音，缺少前翘圆唇动作。",
+      "visual_focus": "trumpet_funnel_lips",
+      "blendshape_targets": {
+        "mouthFunnel": { "min": 0.48, "max": 1.0, "weight": 0.55 },
+        "mouthPucker": { "min": 0.3, "max": 0.85, "weight": 0.3 },
+        "jawOpen": { "min": 0.1, "max": 0.35, "weight": 0.15 }
+      }
+    }
+  ]
+}
