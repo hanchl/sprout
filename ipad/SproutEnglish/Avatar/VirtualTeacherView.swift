@@ -1,7 +1,99 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
-/// Friendly cartoon virtual English teacher ("Miss Sprout" / 小芽老师)
-/// with periodic blinking, mood expressions, and real-time Viseme mouth animation.
+/// Resolves offline garden cartoon PNG artwork packaged as folder resources
+/// (`assets/teacher`, `assets/cards`) inside the iPad app bundle, returning `nil`
+/// cleanly when invoked outside an app bundle so views fall back to vectors/emoji.
+public enum SproutBundleArtwork {
+    public static func loadPNG(
+        named resourceName: String,
+        subdirectory: String? = nil,
+        bundle: Bundle = .main
+    ) -> Image? {
+        let candidateURLs: [URL?] = [
+            subdirectory.flatMap { bundle.url(forResource: resourceName, withExtension: "png", subdirectory: $0) },
+            subdirectory.flatMap { bundle.resourceURL?.appendingPathComponent("\($0)/\(resourceName).png") },
+            bundle.url(forResource: resourceName, withExtension: "png"),
+        ]
+
+        for candidate in candidateURLs {
+            guard let url = candidate, FileManager.default.fileExists(atPath: url.path) else {
+                continue
+            }
+            #if canImport(UIKit)
+            if let uiImage = UIImage(contentsOfFile: url.path) {
+                return Image(uiImage: uiImage)
+            }
+            #elseif canImport(AppKit)
+            if let nsImage = NSImage(contentsOf: url) {
+                return Image(nsImage: nsImage)
+            }
+            #endif
+        }
+        return nil
+    }
+
+    public static func teacherImage(
+        mood: TeacherMood,
+        activeViseme: VisemeID,
+        isSpeaking: Bool,
+        isSlowMotionDemo: Bool,
+        bundle: Bundle = .main
+    ) -> Image? {
+        switch mood {
+        case .listening:
+            if let img = loadPNG(named: "listening", subdirectory: "teacher/expressions", bundle: bundle) {
+                return img
+            }
+        case .celebrating:
+            if let img = loadPNG(named: "cheering", subdirectory: "teacher/expressions", bundle: bundle) {
+                return img
+            }
+        case .demonstrating:
+            if let visemeImg = teacherVisemeExpression(for: activeViseme, bundle: bundle) {
+                return visemeImg
+            }
+        case .welcoming, .encouraging, .resting:
+            if (isSpeaking || isSlowMotionDemo),
+               let visemeImg = teacherVisemeExpression(for: activeViseme, bundle: bundle) {
+                return visemeImg
+            }
+        }
+
+        if let hero = loadPNG(named: "teacher_sunny_sprout", subdirectory: "teacher", bundle: bundle) {
+            return hero
+        }
+        return loadPNG(named: "idle", subdirectory: "teacher/expressions", bundle: bundle)
+    }
+
+    public static func wordCardImage(wordId: String, bundle: Bundle = .main) -> Image? {
+        loadPNG(named: wordId, subdirectory: "cards", bundle: bundle)
+    }
+
+    private static func teacherVisemeExpression(for viseme: VisemeID, bundle: Bundle) -> Image? {
+        let name: String?
+        switch viseme {
+        case .thTongue:
+            name = "viseme_th"
+        case .aeBigOpen:
+            name = "viseme_ae"
+        case .fVBite:
+            name = "viseme_f"
+        default:
+            name = nil
+        }
+        guard let name else { return nil }
+        return loadPNG(named: name, subdirectory: "teacher/expressions", bundle: bundle)
+    }
+}
+
+/// Friendly cartoon virtual English teacher ("Miss Sprout" / 向日葵小芽老师)
+/// preferring bundled sunny-garden artwork with smooth expression sync and
+/// vector fallback, paired with a real-time Viseme Mouth Magnifier.
 public struct VirtualTeacherView: View {
     public let activeViseme: VisemeID
     public let mood: TeacherMood
@@ -11,6 +103,7 @@ public struct VirtualTeacherView: View {
     public let visemeSpec: PhonemeVisemeSpec?
 
     @State private var isBlinking = false
+    @State private var swayToggle = false
 
     public init(
         activeViseme: VisemeID,
@@ -49,6 +142,11 @@ public struct VirtualTeacherView: View {
 
             moodBadge
         }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
+                swayToggle = true
+            }
+        }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3.2))
@@ -63,7 +161,50 @@ public struct VirtualTeacherView: View {
         }
     }
 
+    @ViewBuilder
     private var avatarFace: some View {
+        if let artwork = SproutBundleArtwork.teacherImage(
+            mood: mood,
+            activeViseme: activeViseme,
+            isSpeaking: isSpeaking,
+            isSlowMotionDemo: isSlowMotionDemo
+        ) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                Color.white,
+                                Color(red: 0.95, green: 0.98, blue: 0.90),
+                                Color(red: 0.89, green: 0.96, blue: 0.78),
+                            ],
+                            center: .center,
+                            startRadius: 12,
+                            endRadius: 150
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 30, style: .continuous)
+                            .stroke(Color(red: 0.21, green: 0.14, blue: 0.06), lineWidth: 4)
+                    )
+                    .shadow(color: .black.opacity(0.10), radius: 12, y: 6)
+
+                artwork
+                    .resizable()
+                    .scaledToFit()
+                    .padding(10)
+                    .rotationEffect(.degrees(swayToggle ? 1.8 : -1.8), anchor: .bottom)
+                    .offset(y: mood == .celebrating ? -5 : (swayToggle ? -2 : 1))
+                    .scaleEffect(isSpeaking ? 1.03 : 1.0)
+                    .animation(.easeInOut(duration: 0.24), value: mood)
+                    .animation(.easeInOut(duration: 0.24), value: activeViseme)
+            }
+        } else {
+            vectorFallbackFace
+        }
+    }
+
+    private var vectorFallbackFace: some View {
         ZStack {
             // Soft sunny halo
             Circle()

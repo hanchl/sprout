@@ -225,6 +225,42 @@ public struct LessonStageView: View {
         .padding(24)
     }
 
+    @ViewBuilder
+    private func wordCardArtwork(for word: WordItem, size: CGFloat) -> some View {
+        if let cardImage = SproutBundleArtwork.wordCardImage(wordId: word.wordId) {
+            cardImage
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.18, style: .continuous))
+                .padding(6)
+                .background(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.88, green: 0.63, blue: 0.33),
+                            Color(red: 0.70, green: 0.43, blue: 0.16),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    in: RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                        .stroke(Color(red: 0.21, green: 0.14, blue: 0.06), lineWidth: 3.5)
+                )
+                .shadow(color: .black.opacity(0.14), radius: 8, y: 4)
+        } else {
+            Text(word.emoji)
+                .font(.system(size: size * 0.62))
+                .frame(width: size, height: size)
+                .background(
+                    Color(red: 1.0, green: 0.96, blue: 0.80),
+                    in: RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                )
+        }
+    }
+
     private var wordDemoStage: some View {
         let word = viewModel.currentWord
         return VStack(spacing: 22) {
@@ -232,8 +268,7 @@ public struct LessonStageView: View {
                 .font(.headline)
                 .foregroundStyle(.secondary)
 
-            Text(word.emoji)
-                .font(.system(size: 96))
+            wordCardArtwork(for: word, size: 156)
 
             Text(word.word)
                 .font(.system(size: 56, weight: .heavy, design: .rounded))
@@ -289,7 +324,7 @@ public struct LessonStageView: View {
                 .foregroundStyle(Color(red: 0.16, green: 0.45, blue: 0.38))
 
             HStack(spacing: 16) {
-                Text(word.emoji).font(.system(size: 64))
+                wordCardArtwork(for: word, size: 92)
                 VStack(alignment: .leading) {
                     Text(word.word)
                         .font(.system(size: 46, weight: .heavy, design: .rounded))
