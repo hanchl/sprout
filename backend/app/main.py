@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import os
 from pathlib import Path
 
@@ -178,6 +179,22 @@ def create_app(
     @app.get("/api/v1/lessons", response_model=CurriculumCatalog)
     async def list_lessons() -> CurriculumCatalog:
         return store.curriculum_catalog
+
+    @app.get("/api/v1/audio-manifest")
+    async def get_audio_manifest() -> dict[str, object]:
+        manifest_path = resolved_assets_dir / "audio" / "manifest.json"
+        if not manifest_path.is_file():
+            raise HTTPException(
+                status_code=404,
+                detail="Offline audio manifest not found. Run scripts/generate_lesson_audio.py first.",
+            )
+        try:
+            return json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise HTTPException(
+                status_code=500,
+                detail="Offline audio manifest is malformed.",
+            ) from exc
 
     @app.post("/api/v1/assess-pronunciation", response_model=PronunciationAssessResponse)
     async def assess_pronunciation(

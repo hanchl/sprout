@@ -51,16 +51,13 @@ public final class LessonSessionViewModel: ObservableObject {
     public let eyeCareLimitSeconds: Int
 
     public let recorder = AudioRecorderService()
+    public let audioPlayer = LessonAudioPlayer()
     private let mouthEvaluator = MouthRuleEvaluator()
     private let localAssessor: LocalPreviewAssessor
     private var mouthAnalyzer: (any MouthShapeAnalyzer)?
 
     private var eyeCareTimerTask: Task<Void, Never>?
     private var visemeTimelineTask: Task<Void, Never>?
-
-    #if canImport(AVFoundation)
-    private let speechSynthesizer = AVSpeechSynthesizer()
-    #endif
 
     public init(
         unitsCatalog: CurriculumCatalog = CurriculumLoader.loadUnits(),
@@ -71,7 +68,17 @@ public final class LessonSessionViewModel: ObservableObject {
         self.currentUnit = unitsCatalog.units.first ?? CurriculumLoader.fallbackCurriculumCatalog.units[0]
         self.eyeCareLimitSeconds = max(60, unitsCatalog.eyeCareBreakMinutes * 60)
         self.localAssessor = LocalPreviewAssessor(visemeCatalog: visemeCatalog)
+
+        audioPlayer.onVisemeChange = { [weak self] viseme in
+            self?.activeViseme = viseme
+        }
+        audioPlayer.onPlaybackStateChange = { [weak self] playing in
+            self?.isTeacherSpeaking = playing
+        }
         startEyeCareTimer()
+        Task { [weak self] in
+            await self?.syncAudioPlayerGatewayAndManifest()
+        }
     }
 
     public var currentWord: WordItem {
@@ -110,10 +117,11 @@ public final class LessonSessionViewModel: ObservableObject {
         activeViseme = currentWord.primaryVisemeId
         showMouthMagnifier = true
         isSlowMotionDemo = true
-        speakTeacherPrompt(currentWord.word, slowRate: true)
+        playCurrentWord(slow: true)
     }
 
     public func enterMouthPractice() {
+        audioPlayer.stop()
         stage = .mouthPractice
         teacherMood = .listening
         activeViseme = currentWord.primaryVisemeId
@@ -124,12 +132,23 @@ public final class LessonSessionViewModel: ObservableObject {
 
     public func toggleSlowMotionDemo() {
         isSlowMotionDemo.toggle()
-        if isSlowMotionDemo {
-            speakTeacherPrompt(currentWord.word, slowRate: true)
-        }
+        playCurrentWord(slow: isSlowMotionDemo)
+    }
+
+    public func playCurrentWord(slow: Bool) {
+        configureAudioPlayerGateway()
+        visemeTimelineTask?.cancel()
+        audioPlayer.playWord(currentWord, slow: slow)
+    }
+
+    public func playCurrentExampleSentence() {
+        configureAudioPlayerGateway()
+        visemeTimelineTask?.cancel()
+        audioPlayer.playSentence(for: currentWord)
     }
 
     public func startHoldToSpeak() {
+        audioPlayer.stop()
         isSlowMotionDemo = false
         teacherMood = .listening
         do {
@@ -189,7 +208,7 @@ public final class LessonSessionViewModel: ObservableObject {
         if let firstTurn = currentDialogueScript {
             activeViseme = firstTurn.targetVisemeId
             showMouthMagnifier = false
-            speakTeacherPrompt(firstTurn.teacherPromptEn, slowRate: false)
+            playDialoguePrompt(firstTurn)
         }
     }
 
@@ -223,7 +242,7 @@ public final class LessonSessionViewModel: ObservableObject {
             if let script = currentDialogueScript {
                 activeViseme = script.targetVisemeId
                 teacherMood = .welcoming
-                speakTeacherPrompt(script.teacherPromptEn, slowRate: false)
+                playDialoguePrompt(script)
             }
         } else {
             stage = .celebration
@@ -235,6 +254,7 @@ public final class LessonSessionViewModel: ObservableObject {
     }
 
     public func returnToUnitPicker() {
+        audioPlayer.stop()
         stopMouthTracking()
         stage = .unitPicker
         teacherMood = .welcoming
@@ -349,15 +369,33 @@ public final class LessonSessionViewModel: ObservableObject {
         }
     }
 
+    public func playDialoguePrompt(_ script: DialogueTurnScript) {
+        configureAudioPlayerGateway()
+        visemeTimelineTask?.cancel()
+        audioPlayer.playDialoguePrompt(
+            unitId: currentUnit.unitId,
+            turnIndex: script.turnIndex,
+            fallbackText: script.teacherPromptEn,
+            focusViseme: script.targetVisemeId
+        )
+    }
+
     public func speakTeacherPrompt(_ text: String, slowRate: Bool) {
-        #if canImport(AVFoundation)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = slowRate ? 0.36 : 0.44
-        utterance.pitchMultiplier = 1.12
-        speechSynthesizer.stopSpeaking(at: .immediate)
-        speechSynthesizer.speak(utterance)
-        #endif
+        audioPlayer.speakWithSystemTTS(text, slowRate: slowRate)
+    }
+
+    private func configureAudioPlayerGateway() {
+        let trimmed = backendBaseURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let url = URL(string: trimmed) {
+            audioPlayer.configureGateway(baseURL: url)
+        }
+    }
+
+    private func syncAudioPlayerGatewayAndManifest() async {
+        configureAudioPlayerGateway()
+        if useRemoteBackend {
+            await audioPlayer.refreshManifestFromGateway()
+        }
     }
 
     deinit {

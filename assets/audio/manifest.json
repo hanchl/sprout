@@ -1,0 +1,4875 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "edge",
+  "voice": "en-US-AnaNeural",
+  "generated_at": "2026-12-24T08:02:03Z",
+  "track_count": 54,
+  "total_size_bytes": 1022976,
+  "items": {
+    "word:u1_hello:normal": {
+      "audio_id": "word:u1_hello:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "hello",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "5d5b5c3ecdac334f",
+      "relative_path": "words/u1_hello_normal.mp3",
+      "url": "/assets/audio/words/u1_hello_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "hello",
+          "start_ms": 107,
+          "duration_ms": 597
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 199,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 306,
+          "duration_ms": 199,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 505,
+          "duration_ms": 199,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_hello",
+      "word": "hello"
+    },
+    "word:u1_hello:slow": {
+      "audio_id": "word:u1_hello:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "hello",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "18cc2bdbac6c2c06",
+      "relative_path": "words/u1_hello_slow.mp3",
+      "url": "/assets/audio/words/u1_hello_slow.mp3",
+      "file_size_bytes": 13536,
+      "duration_ms": 2256,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "hello",
+          "start_ms": 127,
+          "duration_ms": 808
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 269,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 396,
+          "duration_ms": 269,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 665,
+          "duration_ms": 270,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_hello",
+      "word": "hello"
+    },
+    "sentence:u1_hello": {
+      "audio_id": "sentence:u1_hello",
+      "kind": "word_sentence",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "Hello, Sprout! Nice to see you!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "b60a01855c9695ef",
+      "relative_path": "sentences/u1_hello_sentence.mp3",
+      "url": "/assets/audio/sentences/u1_hello_sentence.mp3",
+      "file_size_bytes": 30240,
+      "duration_ms": 5040,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "Hello",
+          "start_ms": 109,
+          "duration_ms": 588
+        },
+        {
+          "text": "Sprout",
+          "start_ms": 1006,
+          "duration_ms": 676
+        },
+        {
+          "text": "Nice",
+          "start_ms": 2706,
+          "duration_ms": 441
+        },
+        {
+          "text": "to",
+          "start_ms": 3162,
+          "duration_ms": 147
+        },
+        {
+          "text": "see",
+          "start_ms": 3324,
+          "duration_ms": 294
+        },
+        {
+          "text": "you",
+          "start_ms": 3632,
+          "duration_ms": 397
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 196,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 305,
+          "duration_ms": 196,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 501,
+          "duration_ms": 196,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1006,
+          "duration_ms": 225,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1231,
+          "duration_ms": 225,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1456,
+          "duration_ms": 226,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2706,
+          "duration_ms": 441,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3162,
+          "duration_ms": 147,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3324,
+          "duration_ms": 147,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3471,
+          "duration_ms": 147,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3632,
+          "duration_ms": 397,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_hello",
+      "word": "hello"
+    },
+    "word:u1_happy:normal": {
+      "audio_id": "word:u1_happy:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "happy",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "986958e9b314f456",
+      "relative_path": "words/u1_happy_normal.mp3",
+      "url": "/assets/audio/words/u1_happy_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "happy",
+          "start_ms": 107,
+          "duration_ms": 625
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 208,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 315,
+          "duration_ms": 208,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 523,
+          "duration_ms": 209,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_happy",
+      "word": "happy"
+    },
+    "word:u1_happy:slow": {
+      "audio_id": "word:u1_happy:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "happy",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "c39f6e02252410eb",
+      "relative_path": "words/u1_happy_slow.mp3",
+      "url": "/assets/audio/words/u1_happy_slow.mp3",
+      "file_size_bytes": 13824,
+      "duration_ms": 2304,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "happy",
+          "start_ms": 127,
+          "duration_ms": 846
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 282,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 409,
+          "duration_ms": 282,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 691,
+          "duration_ms": 282,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_happy",
+      "word": "happy"
+    },
+    "sentence:u1_happy": {
+      "audio_id": "sentence:u1_happy",
+      "kind": "word_sentence",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "I am happy today!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "0360a10d95eb651d",
+      "relative_path": "sentences/u1_happy_sentence.mp3",
+      "url": "/assets/audio/sentences/u1_happy_sentence.mp3",
+      "file_size_bytes": 15840,
+      "duration_ms": 2640,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "I",
+          "start_ms": 109,
+          "duration_ms": 235
+        },
+        {
+          "text": "am",
+          "start_ms": 359,
+          "duration_ms": 191
+        },
+        {
+          "text": "happy",
+          "start_ms": 565,
+          "duration_ms": 500
+        },
+        {
+          "text": "today",
+          "start_ms": 1079,
+          "duration_ms": 544
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 117,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 226,
+          "duration_ms": 118,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 359,
+          "duration_ms": 95,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 454,
+          "duration_ms": 96,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 565,
+          "duration_ms": 166,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 731,
+          "duration_ms": 166,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 897,
+          "duration_ms": 168,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1079,
+          "duration_ms": 272,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1351,
+          "duration_ms": 272,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_happy",
+      "word": "happy"
+    },
+    "word:u1_thanks:normal": {
+      "audio_id": "word:u1_thanks:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "thanks",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "da5f0d868dd9221e",
+      "relative_path": "words/u1_thanks_normal.mp3",
+      "url": "/assets/audio/words/u1_thanks_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "TH_TONGUE",
+      "word_boundaries": [
+        {
+          "text": "thanks",
+          "start_ms": 107,
+          "duration_ms": 710
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 236,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 343,
+          "duration_ms": 236,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 579,
+          "duration_ms": 238,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_thanks",
+      "word": "thanks"
+    },
+    "word:u1_thanks:slow": {
+      "audio_id": "word:u1_thanks:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "thanks",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "6c65159c5d7b03b0",
+      "relative_path": "words/u1_thanks_slow.mp3",
+      "url": "/assets/audio/words/u1_thanks_slow.mp3",
+      "file_size_bytes": 14400,
+      "duration_ms": 2400,
+      "focus_viseme_id": "TH_TONGUE",
+      "word_boundaries": [
+        {
+          "text": "thanks",
+          "start_ms": 127,
+          "duration_ms": 962
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 320,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 447,
+          "duration_ms": 320,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 767,
+          "duration_ms": 322,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_thanks",
+      "word": "thanks"
+    },
+    "sentence:u1_thanks": {
+      "audio_id": "sentence:u1_thanks",
+      "kind": "word_sentence",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "Thanks, my friend!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "cd265743a89df273",
+      "relative_path": "sentences/u1_thanks_sentence.mp3",
+      "url": "/assets/audio/sentences/u1_thanks_sentence.mp3",
+      "file_size_bytes": 17856,
+      "duration_ms": 2976,
+      "focus_viseme_id": "TH_TONGUE",
+      "word_boundaries": [
+        {
+          "text": "Thanks",
+          "start_ms": 109,
+          "duration_ms": 632
+        },
+        {
+          "text": "my",
+          "start_ms": 1035,
+          "duration_ms": 250
+        },
+        {
+          "text": "friend",
+          "start_ms": 1300,
+          "duration_ms": 647
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 210,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 319,
+          "duration_ms": 210,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 529,
+          "duration_ms": 212,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1035,
+          "duration_ms": 125,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1160,
+          "duration_ms": 125,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1300,
+          "duration_ms": 323,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1623,
+          "duration_ms": 324,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_thanks",
+      "word": "thanks"
+    },
+    "word:u1_sad:normal": {
+      "audio_id": "word:u1_sad:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "sad",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "83b4fab9d5fe40b5",
+      "relative_path": "words/u1_sad_normal.mp3",
+      "url": "/assets/audio/words/u1_sad_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "S_Z_TEETH",
+      "word_boundaries": [
+        {
+          "text": "sad",
+          "start_ms": 107,
+          "duration_ms": 625
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 312,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 419,
+          "duration_ms": 313,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_sad",
+      "word": "sad"
+    },
+    "word:u1_sad:slow": {
+      "audio_id": "word:u1_sad:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "sad",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "c235b7c73f7b5f58",
+      "relative_path": "words/u1_sad_slow.mp3",
+      "url": "/assets/audio/words/u1_sad_slow.mp3",
+      "file_size_bytes": 13824,
+      "duration_ms": 2304,
+      "focus_viseme_id": "S_Z_TEETH",
+      "word_boundaries": [
+        {
+          "text": "sad",
+          "start_ms": 127,
+          "duration_ms": 846
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 423,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 550,
+          "duration_ms": 423,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_sad",
+      "word": "sad"
+    },
+    "sentence:u1_sad": {
+      "audio_id": "sentence:u1_sad",
+      "kind": "word_sentence",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "Do not be sad, here is a hug!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "5b402ebf3c66fc7e",
+      "relative_path": "sentences/u1_sad_sentence.mp3",
+      "url": "/assets/audio/sentences/u1_sad_sentence.mp3",
+      "file_size_bytes": 23616,
+      "duration_ms": 3936,
+      "focus_viseme_id": "S_Z_TEETH",
+      "word_boundaries": [
+        {
+          "text": "Do",
+          "start_ms": 109,
+          "duration_ms": 206
+        },
+        {
+          "text": "not",
+          "start_ms": 329,
+          "duration_ms": 338
+        },
+        {
+          "text": "be",
+          "start_ms": 682,
+          "duration_ms": 176
+        },
+        {
+          "text": "sad",
+          "start_ms": 874,
+          "duration_ms": 544
+        },
+        {
+          "text": "here",
+          "start_ms": 1785,
+          "duration_ms": 279
+        },
+        {
+          "text": "is",
+          "start_ms": 2079,
+          "duration_ms": 191
+        },
+        {
+          "text": "a",
+          "start_ms": 2285,
+          "duration_ms": 74
+        },
+        {
+          "text": "hug",
+          "start_ms": 2374,
+          "duration_ms": 515
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 206,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 329,
+          "duration_ms": 338,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 682,
+          "duration_ms": 88,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 770,
+          "duration_ms": 88,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 874,
+          "duration_ms": 272,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1146,
+          "duration_ms": 272,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1785,
+          "duration_ms": 93,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1878,
+          "duration_ms": 93,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1971,
+          "duration_ms": 93,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2079,
+          "duration_ms": 95,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2174,
+          "duration_ms": 96,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2285,
+          "duration_ms": 74,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2374,
+          "duration_ms": 515,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_sad",
+      "word": "sad"
+    },
+    "word:u1_fine:normal": {
+      "audio_id": "word:u1_fine:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "fine",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "2417be943414d4bb",
+      "relative_path": "words/u1_fine_normal.mp3",
+      "url": "/assets/audio/words/u1_fine_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "fine",
+          "start_ms": 105,
+          "duration_ms": 611
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 105,
+          "duration_ms": 203,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 308,
+          "duration_ms": 203,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 511,
+          "duration_ms": 205,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_fine",
+      "word": "fine"
+    },
+    "word:u1_fine:slow": {
+      "audio_id": "word:u1_fine:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "fine",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "eb3e4c59c1aa8a9d",
+      "relative_path": "words/u1_fine_slow.mp3",
+      "url": "/assets/audio/words/u1_fine_slow.mp3",
+      "file_size_bytes": 13680,
+      "duration_ms": 2280,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "fine",
+          "start_ms": 120,
+          "duration_ms": 827
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 120,
+          "duration_ms": 275,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 395,
+          "duration_ms": 275,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 670,
+          "duration_ms": 277,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_fine",
+      "word": "fine"
+    },
+    "sentence:u1_fine": {
+      "audio_id": "sentence:u1_fine",
+      "kind": "word_sentence",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "I am fine, thank you!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "949ae9ebbbc2a26d",
+      "relative_path": "sentences/u1_fine_sentence.mp3",
+      "url": "/assets/audio/sentences/u1_fine_sentence.mp3",
+      "file_size_bytes": 19440,
+      "duration_ms": 3240,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "I",
+          "start_ms": 109,
+          "duration_ms": 235
+        },
+        {
+          "text": "am",
+          "start_ms": 359,
+          "duration_ms": 250
+        },
+        {
+          "text": "fine",
+          "start_ms": 624,
+          "duration_ms": 529
+        },
+        {
+          "text": "thank",
+          "start_ms": 1462,
+          "duration_ms": 353
+        },
+        {
+          "text": "you",
+          "start_ms": 1829,
+          "duration_ms": 382
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 117,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 226,
+          "duration_ms": 118,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 359,
+          "duration_ms": 125,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 484,
+          "duration_ms": 125,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 624,
+          "duration_ms": 176,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 800,
+          "duration_ms": 176,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 976,
+          "duration_ms": 177,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1462,
+          "duration_ms": 176,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1638,
+          "duration_ms": 177,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1829,
+          "duration_ms": 382,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u1_fine",
+      "word": "fine"
+    },
+    "dialogue:unit_1_hello_feelings:turn_1": {
+      "audio_id": "dialogue:unit_1_hello_feelings:turn_1",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "Hello, little star! Can you wave and say hello?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "f7c40d29eed8190b",
+      "relative_path": "dialogues/unit_1_hello_feelings_turn_1_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_1_hello_feelings_turn_1_prompt.mp3",
+      "file_size_bytes": 36432,
+      "duration_ms": 6072,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "Hello",
+          "start_ms": 109,
+          "duration_ms": 574
+        },
+        {
+          "text": "little",
+          "start_ms": 1006,
+          "duration_ms": 353
+        },
+        {
+          "text": "star",
+          "start_ms": 1374,
+          "duration_ms": 647
+        },
+        {
+          "text": "Can",
+          "start_ms": 3044,
+          "duration_ms": 221
+        },
+        {
+          "text": "you",
+          "start_ms": 3279,
+          "duration_ms": 176
+        },
+        {
+          "text": "wave",
+          "start_ms": 3471,
+          "duration_ms": 441
+        },
+        {
+          "text": "and",
+          "start_ms": 3926,
+          "duration_ms": 221
+        },
+        {
+          "text": "say",
+          "start_ms": 4162,
+          "duration_ms": 279
+        },
+        {
+          "text": "hello",
+          "start_ms": 4456,
+          "duration_ms": 588
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 191,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 300,
+          "duration_ms": 191,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 491,
+          "duration_ms": 192,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1006,
+          "duration_ms": 117,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1123,
+          "duration_ms": 117,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1240,
+          "duration_ms": 119,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1374,
+          "duration_ms": 215,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1589,
+          "duration_ms": 215,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1804,
+          "duration_ms": 217,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3044,
+          "duration_ms": 221,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3279,
+          "duration_ms": 176,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3471,
+          "duration_ms": 147,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3618,
+          "duration_ms": 147,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3765,
+          "duration_ms": 147,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3926,
+          "duration_ms": 221,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4162,
+          "duration_ms": 139,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4301,
+          "duration_ms": 140,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4456,
+          "duration_ms": 196,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4652,
+          "duration_ms": 196,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4848,
+          "duration_ms": 196,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 1
+    },
+    "dialogue:unit_1_hello_feelings:turn_2": {
+      "audio_id": "dialogue:unit_1_hello_feelings:turn_2",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "How are you today? Are you happy or fine?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "3366a17cb51d7196",
+      "relative_path": "dialogues/unit_1_hello_feelings_turn_2_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_1_hello_feelings_turn_2_prompt.mp3",
+      "file_size_bytes": 29808,
+      "duration_ms": 4968,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "How",
+          "start_ms": 109,
+          "duration_ms": 250
+        },
+        {
+          "text": "are",
+          "start_ms": 374,
+          "duration_ms": 147
+        },
+        {
+          "text": "you",
+          "start_ms": 535,
+          "duration_ms": 176
+        },
+        {
+          "text": "today",
+          "start_ms": 726,
+          "duration_ms": 515
+        },
+        {
+          "text": "Are",
+          "start_ms": 2265,
+          "duration_ms": 191
+        },
+        {
+          "text": "you",
+          "start_ms": 2471,
+          "duration_ms": 162
+        },
+        {
+          "text": "happy",
+          "start_ms": 2647,
+          "duration_ms": 529
+        },
+        {
+          "text": "or",
+          "start_ms": 3191,
+          "duration_ms": 191
+        },
+        {
+          "text": "fine",
+          "start_ms": 3397,
+          "duration_ms": 559
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 125,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 234,
+          "duration_ms": 125,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 374,
+          "duration_ms": 49,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 423,
+          "duration_ms": 49,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 472,
+          "duration_ms": 49,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 535,
+          "duration_ms": 176,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 726,
+          "duration_ms": 257,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 983,
+          "duration_ms": 258,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2265,
+          "duration_ms": 63,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2328,
+          "duration_ms": 63,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2391,
+          "duration_ms": 65,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2471,
+          "duration_ms": 162,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2647,
+          "duration_ms": 176,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2823,
+          "duration_ms": 176,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2999,
+          "duration_ms": 177,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3191,
+          "duration_ms": 95,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 3286,
+          "duration_ms": 96,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3397,
+          "duration_ms": 186,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3583,
+          "duration_ms": 186,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 3769,
+          "duration_ms": 187,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 2
+    },
+    "dialogue:unit_1_hello_feelings:turn_3": {
+      "audio_id": "dialogue:unit_1_hello_feelings:turn_3",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_1_hello_feelings",
+      "text": "Here is a magic star sticker for you! What do we say?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "2ceff046d77bc831",
+      "relative_path": "dialogues/unit_1_hello_feelings_turn_3_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_1_hello_feelings_turn_3_prompt.mp3",
+      "file_size_bytes": 36864,
+      "duration_ms": 6144,
+      "focus_viseme_id": "TH_TONGUE",
+      "word_boundaries": [
+        {
+          "text": "Here",
+          "start_ms": 109,
+          "duration_ms": 353
+        },
+        {
+          "text": "is",
+          "start_ms": 476,
+          "duration_ms": 176
+        },
+        {
+          "text": "a",
+          "start_ms": 668,
+          "duration_ms": 88
+        },
+        {
+          "text": "magic",
+          "start_ms": 771,
+          "duration_ms": 574
+        },
+        {
+          "text": "star",
+          "start_ms": 1359,
+          "duration_ms": 471
+        },
+        {
+          "text": "sticker",
+          "start_ms": 1844,
+          "duration_ms": 544
+        },
+        {
+          "text": "for",
+          "start_ms": 2403,
+          "duration_ms": 294
+        },
+        {
+          "text": "you",
+          "start_ms": 2712,
+          "duration_ms": 338
+        },
+        {
+          "text": "What",
+          "start_ms": 4074,
+          "duration_ms": 265
+        },
+        {
+          "text": "do",
+          "start_ms": 4353,
+          "duration_ms": 118
+        },
+        {
+          "text": "we",
+          "start_ms": 4485,
+          "duration_ms": 162
+        },
+        {
+          "text": "say",
+          "start_ms": 4662,
+          "duration_ms": 456
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 117,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 226,
+          "duration_ms": 117,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 343,
+          "duration_ms": 119,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 476,
+          "duration_ms": 88,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 564,
+          "duration_ms": 88,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 668,
+          "duration_ms": 88,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 771,
+          "duration_ms": 191,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 962,
+          "duration_ms": 191,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1153,
+          "duration_ms": 192,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1359,
+          "duration_ms": 157,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1516,
+          "duration_ms": 157,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1673,
+          "duration_ms": 157,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1844,
+          "duration_ms": 181,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2025,
+          "duration_ms": 181,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2206,
+          "duration_ms": 182,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2403,
+          "duration_ms": 147,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2550,
+          "duration_ms": 147,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2712,
+          "duration_ms": 338,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4074,
+          "duration_ms": 132,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4206,
+          "duration_ms": 133,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4353,
+          "duration_ms": 118,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4485,
+          "duration_ms": 81,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4566,
+          "duration_ms": 81,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4662,
+          "duration_ms": 228,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4890,
+          "duration_ms": 228,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 3
+    },
+    "word:u2_apple:normal": {
+      "audio_id": "word:u2_apple:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "apple",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "972eca052395a3e8",
+      "relative_path": "words/u2_apple_normal.mp3",
+      "url": "/assets/audio/words/u2_apple_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "apple",
+          "start_ms": 107,
+          "duration_ms": 611
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 203,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 310,
+          "duration_ms": 203,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 513,
+          "duration_ms": 205,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_apple",
+      "word": "apple"
+    },
+    "word:u2_apple:slow": {
+      "audio_id": "word:u2_apple:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "apple",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "3ef9a47e2ef85d9c",
+      "relative_path": "words/u2_apple_slow.mp3",
+      "url": "/assets/audio/words/u2_apple_slow.mp3",
+      "file_size_bytes": 13680,
+      "duration_ms": 2280,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "apple",
+          "start_ms": 127,
+          "duration_ms": 827
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 275,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 402,
+          "duration_ms": 275,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 677,
+          "duration_ms": 277,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_apple",
+      "word": "apple"
+    },
+    "sentence:u2_apple": {
+      "audio_id": "sentence:u2_apple",
+      "kind": "word_sentence",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "I like a red apple!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "8e3d16f46055de95",
+      "relative_path": "sentences/u2_apple_sentence.mp3",
+      "url": "/assets/audio/sentences/u2_apple_sentence.mp3",
+      "file_size_bytes": 16560,
+      "duration_ms": 2760,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "I",
+          "start_ms": 109,
+          "duration_ms": 191
+        },
+        {
+          "text": "like",
+          "start_ms": 315,
+          "duration_ms": 338
+        },
+        {
+          "text": "a",
+          "start_ms": 668,
+          "duration_ms": 74
+        },
+        {
+          "text": "red",
+          "start_ms": 756,
+          "duration_ms": 382
+        },
+        {
+          "text": "apple",
+          "start_ms": 1153,
+          "duration_ms": 588
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 95,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 204,
+          "duration_ms": 96,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 315,
+          "duration_ms": 169,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 484,
+          "duration_ms": 169,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 668,
+          "duration_ms": 74,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 756,
+          "duration_ms": 191,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 947,
+          "duration_ms": 191,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1153,
+          "duration_ms": 196,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1349,
+          "duration_ms": 196,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1545,
+          "duration_ms": 196,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_apple",
+      "word": "apple"
+    },
+    "word:u2_banana:normal": {
+      "audio_id": "word:u2_banana:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "banana",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "3f5c55ed675961d3",
+      "relative_path": "words/u2_banana_normal.mp3",
+      "url": "/assets/audio/words/u2_banana_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "M_B_P_CLOSED",
+      "word_boundaries": [
+        {
+          "text": "banana",
+          "start_ms": 107,
+          "duration_ms": 795
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 397,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 504,
+          "duration_ms": 398,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_banana",
+      "word": "banana"
+    },
+    "word:u2_banana:slow": {
+      "audio_id": "word:u2_banana:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "banana",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "392a1c23bf18f3b5",
+      "relative_path": "words/u2_banana_slow.mp3",
+      "url": "/assets/audio/words/u2_banana_slow.mp3",
+      "file_size_bytes": 15120,
+      "duration_ms": 2520,
+      "focus_viseme_id": "M_B_P_CLOSED",
+      "word_boundaries": [
+        {
+          "text": "banana",
+          "start_ms": 127,
+          "duration_ms": 1077
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 538,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 665,
+          "duration_ms": 539,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_banana",
+      "word": "banana"
+    },
+    "sentence:u2_banana": {
+      "audio_id": "sentence:u2_banana",
+      "kind": "word_sentence",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "This yellow banana is sweet.",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "7a54f0309c2bab6d",
+      "relative_path": "sentences/u2_banana_sentence.mp3",
+      "url": "/assets/audio/sentences/u2_banana_sentence.mp3",
+      "file_size_bytes": 21456,
+      "duration_ms": 3576,
+      "focus_viseme_id": "M_B_P_CLOSED",
+      "word_boundaries": [
+        {
+          "text": "This",
+          "start_ms": 109,
+          "duration_ms": 368
+        },
+        {
+          "text": "yellow",
+          "start_ms": 491,
+          "duration_ms": 500
+        },
+        {
+          "text": "banana",
+          "start_ms": 1006,
+          "duration_ms": 721
+        },
+        {
+          "text": "is",
+          "start_ms": 1741,
+          "duration_ms": 250
+        },
+        {
+          "text": "sweet",
+          "start_ms": 2006,
+          "duration_ms": 544
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 122,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 231,
+          "duration_ms": 122,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 353,
+          "duration_ms": 124,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 491,
+          "duration_ms": 166,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 657,
+          "duration_ms": 166,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 823,
+          "duration_ms": 168,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1006,
+          "duration_ms": 360,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1366,
+          "duration_ms": 361,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1741,
+          "duration_ms": 125,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1866,
+          "duration_ms": 125,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2006,
+          "duration_ms": 272,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2278,
+          "duration_ms": 272,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_banana",
+      "word": "banana"
+    },
+    "word:u2_peach:normal": {
+      "audio_id": "word:u2_peach:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "peach",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "16893d0e76363557",
+      "relative_path": "words/u2_peach_normal.mp3",
+      "url": "/assets/audio/words/u2_peach_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "EE_WIDE_SMILE",
+      "word_boundaries": [
+        {
+          "text": "peach",
+          "start_ms": 107,
+          "duration_ms": 597
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 199,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 306,
+          "duration_ms": 199,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 505,
+          "duration_ms": 199,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_peach",
+      "word": "peach"
+    },
+    "word:u2_peach:slow": {
+      "audio_id": "word:u2_peach:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "peach",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "05ab9ffc52db1fb5",
+      "relative_path": "words/u2_peach_slow.mp3",
+      "url": "/assets/audio/words/u2_peach_slow.mp3",
+      "file_size_bytes": 13536,
+      "duration_ms": 2256,
+      "focus_viseme_id": "EE_WIDE_SMILE",
+      "word_boundaries": [
+        {
+          "text": "peach",
+          "start_ms": 127,
+          "duration_ms": 808
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 269,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 396,
+          "duration_ms": 269,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 665,
+          "duration_ms": 270,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_peach",
+      "word": "peach"
+    },
+    "sentence:u2_peach": {
+      "audio_id": "sentence:u2_peach",
+      "kind": "word_sentence",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "A pink peach is yummy!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "ad42c451666e6d03",
+      "relative_path": "sentences/u2_peach_sentence.mp3",
+      "url": "/assets/audio/sentences/u2_peach_sentence.mp3",
+      "file_size_bytes": 18000,
+      "duration_ms": 3000,
+      "focus_viseme_id": "EE_WIDE_SMILE",
+      "word_boundaries": [
+        {
+          "text": "A",
+          "start_ms": 109,
+          "duration_ms": 147
+        },
+        {
+          "text": "pink",
+          "start_ms": 271,
+          "duration_ms": 485
+        },
+        {
+          "text": "peach",
+          "start_ms": 771,
+          "duration_ms": 397
+        },
+        {
+          "text": "is",
+          "start_ms": 1182,
+          "duration_ms": 191
+        },
+        {
+          "text": "yummy",
+          "start_ms": 1388,
+          "duration_ms": 588
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 147,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 271,
+          "duration_ms": 242,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 513,
+          "duration_ms": 243,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 771,
+          "duration_ms": 132,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 903,
+          "duration_ms": 132,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1035,
+          "duration_ms": 133,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1182,
+          "duration_ms": 95,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1277,
+          "duration_ms": 96,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1388,
+          "duration_ms": 196,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1584,
+          "duration_ms": 196,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1780,
+          "duration_ms": 196,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        }
+      ],
+      "word_id": "u2_peach",
+      "word": "peach"
+    },
+    "word:u2_grape:normal": {
+      "audio_id": "word:u2_grape:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "grape",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "b77508f5f213ba45",
+      "relative_path": "words/u2_grape_normal.mp3",
+      "url": "/assets/audio/words/u2_grape_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "grape",
+          "start_ms": 107,
+          "duration_ms": 540
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 180,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 287,
+          "duration_ms": 180,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 467,
+          "duration_ms": 180,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_grape",
+      "word": "grape"
+    },
+    "word:u2_grape:slow": {
+      "audio_id": "word:u2_grape:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "grape",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "d9cd4d996b98bd25",
+      "relative_path": "words/u2_grape_slow.mp3",
+      "url": "/assets/audio/words/u2_grape_slow.mp3",
+      "file_size_bytes": 13104,
+      "duration_ms": 2184,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "grape",
+          "start_ms": 127,
+          "duration_ms": 731
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 243,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 370,
+          "duration_ms": 243,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 613,
+          "duration_ms": 245,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_grape",
+      "word": "grape"
+    },
+    "sentence:u2_grape": {
+      "audio_id": "sentence:u2_grape",
+      "kind": "word_sentence",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "One little purple grape, please!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "49bf1ad4cbfde090",
+      "relative_path": "sentences/u2_grape_sentence.mp3",
+      "url": "/assets/audio/sentences/u2_grape_sentence.mp3",
+      "file_size_bytes": 22896,
+      "duration_ms": 3816,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "One",
+          "start_ms": 109,
+          "duration_ms": 426
+        },
+        {
+          "text": "little",
+          "start_ms": 550,
+          "duration_ms": 338
+        },
+        {
+          "text": "purple",
+          "start_ms": 903,
+          "duration_ms": 485
+        },
+        {
+          "text": "grape",
+          "start_ms": 1403,
+          "duration_ms": 500
+        },
+        {
+          "text": "please",
+          "start_ms": 2153,
+          "duration_ms": 632
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 213,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 322,
+          "duration_ms": 213,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 550,
+          "duration_ms": 112,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 662,
+          "duration_ms": 112,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 774,
+          "duration_ms": 114,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 903,
+          "duration_ms": 161,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1064,
+          "duration_ms": 161,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1225,
+          "duration_ms": 163,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1403,
+          "duration_ms": 166,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1569,
+          "duration_ms": 166,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1735,
+          "duration_ms": 168,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2153,
+          "duration_ms": 210,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2363,
+          "duration_ms": 210,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2573,
+          "duration_ms": 212,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_grape",
+      "word": "grape"
+    },
+    "word:u2_juice:normal": {
+      "audio_id": "word:u2_juice:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "juice",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "cfac4c6705e38cc6",
+      "relative_path": "words/u2_juice_normal.mp3",
+      "url": "/assets/audio/words/u2_juice_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "OO_ROUND_LIPS",
+      "word_boundaries": [
+        {
+          "text": "juice",
+          "start_ms": 107,
+          "duration_ms": 639
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 213,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 320,
+          "duration_ms": 213,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 533,
+          "duration_ms": 213,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_juice",
+      "word": "juice"
+    },
+    "word:u2_juice:slow": {
+      "audio_id": "word:u2_juice:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "juice",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "79fd3e4c9247ffa0",
+      "relative_path": "words/u2_juice_slow.mp3",
+      "url": "/assets/audio/words/u2_juice_slow.mp3",
+      "file_size_bytes": 13824,
+      "duration_ms": 2304,
+      "focus_viseme_id": "OO_ROUND_LIPS",
+      "word_boundaries": [
+        {
+          "text": "juice",
+          "start_ms": 127,
+          "duration_ms": 865
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 288,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 415,
+          "duration_ms": 288,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 703,
+          "duration_ms": 289,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_juice",
+      "word": "juice"
+    },
+    "sentence:u2_juice": {
+      "audio_id": "sentence:u2_juice",
+      "kind": "word_sentence",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "I want apple juice!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "6b168dc373d4bb0e",
+      "relative_path": "sentences/u2_juice_sentence.mp3",
+      "url": "/assets/audio/sentences/u2_juice_sentence.mp3",
+      "file_size_bytes": 17136,
+      "duration_ms": 2856,
+      "focus_viseme_id": "OO_ROUND_LIPS",
+      "word_boundaries": [
+        {
+          "text": "I",
+          "start_ms": 109,
+          "duration_ms": 191
+        },
+        {
+          "text": "want",
+          "start_ms": 315,
+          "duration_ms": 441
+        },
+        {
+          "text": "apple",
+          "start_ms": 771,
+          "duration_ms": 426
+        },
+        {
+          "text": "juice",
+          "start_ms": 1212,
+          "duration_ms": 618
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 95,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 204,
+          "duration_ms": 96,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 315,
+          "duration_ms": 220,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 535,
+          "duration_ms": 221,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 771,
+          "duration_ms": 142,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 913,
+          "duration_ms": 142,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1055,
+          "duration_ms": 142,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1212,
+          "duration_ms": 206,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1418,
+          "duration_ms": 206,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1624,
+          "duration_ms": 206,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u2_juice",
+      "word": "juice"
+    },
+    "dialogue:unit_2_yummy_fruits:turn_1": {
+      "audio_id": "dialogue:unit_2_yummy_fruits:turn_1",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "Welcome to my fruit shop! Do you want an apple or a banana?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "5966e4aa5152724f",
+      "relative_path": "dialogues/unit_2_yummy_fruits_turn_1_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_2_yummy_fruits_turn_1_prompt.mp3",
+      "file_size_bytes": 39312,
+      "duration_ms": 6552,
+      "focus_viseme_id": "AE_BIG_OPEN",
+      "word_boundaries": [
+        {
+          "text": "Welcome",
+          "start_ms": 109,
+          "duration_ms": 618
+        },
+        {
+          "text": "to",
+          "start_ms": 741,
+          "duration_ms": 132
+        },
+        {
+          "text": "my",
+          "start_ms": 888,
+          "duration_ms": 206
+        },
+        {
+          "text": "fruit",
+          "start_ms": 1109,
+          "duration_ms": 412
+        },
+        {
+          "text": "shop",
+          "start_ms": 1535,
+          "duration_ms": 500
+        },
+        {
+          "text": "Do",
+          "start_ms": 3074,
+          "duration_ms": 147
+        },
+        {
+          "text": "you",
+          "start_ms": 3235,
+          "duration_ms": 162
+        },
+        {
+          "text": "want",
+          "start_ms": 3412,
+          "duration_ms": 294
+        },
+        {
+          "text": "an",
+          "start_ms": 3721,
+          "duration_ms": 191
+        },
+        {
+          "text": "apple",
+          "start_ms": 3926,
+          "duration_ms": 603
+        },
+        {
+          "text": "or",
+          "start_ms": 4544,
+          "duration_ms": 221
+        },
+        {
+          "text": "a",
+          "start_ms": 4779,
+          "duration_ms": 74
+        },
+        {
+          "text": "banana",
+          "start_ms": 4868,
+          "duration_ms": 676
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 206,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 315,
+          "duration_ms": 206,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 521,
+          "duration_ms": 206,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 741,
+          "duration_ms": 132,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 888,
+          "duration_ms": 103,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 991,
+          "duration_ms": 103,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1109,
+          "duration_ms": 137,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1246,
+          "duration_ms": 137,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1383,
+          "duration_ms": 138,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1535,
+          "duration_ms": 166,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1701,
+          "duration_ms": 166,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1867,
+          "duration_ms": 168,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3074,
+          "duration_ms": 147,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3235,
+          "duration_ms": 162,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3412,
+          "duration_ms": 147,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3559,
+          "duration_ms": 147,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 3721,
+          "duration_ms": 191,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 3926,
+          "duration_ms": 201,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4127,
+          "duration_ms": 201,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4328,
+          "duration_ms": 201,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4544,
+          "duration_ms": 110,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4654,
+          "duration_ms": 111,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4779,
+          "duration_ms": 74,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4868,
+          "duration_ms": 338,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5206,
+          "duration_ms": 338,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 1.0
+        }
+      ],
+      "turn_index": 1
+    },
+    "dialogue:unit_2_yummy_fruits:turn_2": {
+      "audio_id": "dialogue:unit_2_yummy_fruits:turn_2",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "Look at this pink peach! Can you smile wide and say peach?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "8617a5761871d23e",
+      "relative_path": "dialogues/unit_2_yummy_fruits_turn_2_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_2_yummy_fruits_turn_2_prompt.mp3",
+      "file_size_bytes": 39456,
+      "duration_ms": 6576,
+      "focus_viseme_id": "EE_WIDE_SMILE",
+      "word_boundaries": [
+        {
+          "text": "Look",
+          "start_ms": 109,
+          "duration_ms": 324
+        },
+        {
+          "text": "at",
+          "start_ms": 447,
+          "duration_ms": 147
+        },
+        {
+          "text": "this",
+          "start_ms": 609,
+          "duration_ms": 265
+        },
+        {
+          "text": "pink",
+          "start_ms": 888,
+          "duration_ms": 441
+        },
+        {
+          "text": "peach",
+          "start_ms": 1344,
+          "duration_ms": 588
+        },
+        {
+          "text": "Can",
+          "start_ms": 2956,
+          "duration_ms": 221
+        },
+        {
+          "text": "you",
+          "start_ms": 3191,
+          "duration_ms": 162
+        },
+        {
+          "text": "smile",
+          "start_ms": 3368,
+          "duration_ms": 559
+        },
+        {
+          "text": "wide",
+          "start_ms": 3941,
+          "duration_ms": 471
+        },
+        {
+          "text": "and",
+          "start_ms": 4426,
+          "duration_ms": 250
+        },
+        {
+          "text": "say",
+          "start_ms": 4691,
+          "duration_ms": 279
+        },
+        {
+          "text": "peach",
+          "start_ms": 4985,
+          "duration_ms": 574
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 162,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 271,
+          "duration_ms": 162,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 447,
+          "duration_ms": 147,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 609,
+          "duration_ms": 88,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 697,
+          "duration_ms": 88,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 785,
+          "duration_ms": 89,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 888,
+          "duration_ms": 220,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1108,
+          "duration_ms": 221,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1344,
+          "duration_ms": 196,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1540,
+          "duration_ms": 196,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1736,
+          "duration_ms": 196,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2956,
+          "duration_ms": 221,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3191,
+          "duration_ms": 162,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3368,
+          "duration_ms": 186,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3554,
+          "duration_ms": 186,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3740,
+          "duration_ms": 187,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3941,
+          "duration_ms": 235,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4176,
+          "duration_ms": 236,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4426,
+          "duration_ms": 250,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4691,
+          "duration_ms": 139,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4830,
+          "duration_ms": 140,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4985,
+          "duration_ms": 191,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5176,
+          "duration_ms": 191,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 5367,
+          "duration_ms": 192,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 2
+    },
+    "dialogue:unit_2_yummy_fruits:turn_3": {
+      "audio_id": "dialogue:unit_2_yummy_fruits:turn_3",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_2_yummy_fruits",
+      "text": "Thirsty now? Make round lips and ask for juice!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "49196e2f38896c30",
+      "relative_path": "dialogues/unit_2_yummy_fruits_turn_3_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_2_yummy_fruits_turn_3_prompt.mp3",
+      "file_size_bytes": 35856,
+      "duration_ms": 5976,
+      "focus_viseme_id": "OO_ROUND_LIPS",
+      "word_boundaries": [
+        {
+          "text": "Thirsty",
+          "start_ms": 109,
+          "duration_ms": 515
+        },
+        {
+          "text": "now",
+          "start_ms": 638,
+          "duration_ms": 412
+        },
+        {
+          "text": "Make",
+          "start_ms": 2074,
+          "duration_ms": 368
+        },
+        {
+          "text": "round",
+          "start_ms": 2456,
+          "duration_ms": 485
+        },
+        {
+          "text": "lips",
+          "start_ms": 2956,
+          "duration_ms": 471
+        },
+        {
+          "text": "and",
+          "start_ms": 3441,
+          "duration_ms": 250
+        },
+        {
+          "text": "ask",
+          "start_ms": 3706,
+          "duration_ms": 412
+        },
+        {
+          "text": "for",
+          "start_ms": 4132,
+          "duration_ms": 206
+        },
+        {
+          "text": "juice",
+          "start_ms": 4353,
+          "duration_ms": 603
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 171,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 280,
+          "duration_ms": 171,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 451,
+          "duration_ms": 173,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 638,
+          "duration_ms": 206,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 844,
+          "duration_ms": 206,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2074,
+          "duration_ms": 122,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2196,
+          "duration_ms": 122,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2318,
+          "duration_ms": 124,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2456,
+          "duration_ms": 242,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2698,
+          "duration_ms": 243,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2956,
+          "duration_ms": 157,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3113,
+          "duration_ms": 157,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3270,
+          "duration_ms": 157,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3441,
+          "duration_ms": 250,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3706,
+          "duration_ms": 206,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3912,
+          "duration_ms": 206,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4132,
+          "duration_ms": 103,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4235,
+          "duration_ms": 103,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4353,
+          "duration_ms": 201,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4554,
+          "duration_ms": 201,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4755,
+          "duration_ms": 201,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 3
+    },
+    "word:u3_fish:normal": {
+      "audio_id": "word:u3_fish:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_3_cute_animals",
+      "text": "fish",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "0163f52b45fbd6dc",
+      "relative_path": "words/u3_fish_normal.mp3",
+      "url": "/assets/audio/words/u3_fish_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "fish",
+          "start_ms": 105,
+          "duration_ms": 611
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 105,
+          "duration_ms": 203,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 308,
+          "duration_ms": 203,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 511,
+          "duration_ms": 205,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_fish",
+      "word": "fish"
+    },
+    "word:u3_fish:slow": {
+      "audio_id": "word:u3_fish:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_3_cute_animals",
+      "text": "fish",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "8d2e2c5ad0f9e9f4",
+      "relative_path": "words/u3_fish_slow.mp3",
+      "url": "/assets/audio/words/u3_fish_slow.mp3",
+      "file_size_bytes": 13680,
+      "duration_ms": 2280,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "fish",
+          "start_ms": 120,
+          "duration_ms": 827
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 120,
+          "duration_ms": 275,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 395,
+          "duration_ms": 275,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 670,
+          "duration_ms": 277,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_fish",
+      "word": "fish"
+    },
+    "sentence:u3_fish": {
+      "audio_id": "sentence:u3_fish",
+      "kind": "word_sentence",
+      "unit_id": "unit_3_cute_animals",
+      "text": "The little fish can swim!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "f33819924105c56b",
+      "relative_path": "sentences/u3_fish_sentence.mp3",
+      "url": "/assets/audio/sentences/u3_fish_sentence.mp3",
+      "file_size_bytes": 18864,
+      "duration_ms": 3144,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "The",
+          "start_ms": 109,
+          "duration_ms": 206
+        },
+        {
+          "text": "little",
+          "start_ms": 329,
+          "duration_ms": 382
+        },
+        {
+          "text": "fish",
+          "start_ms": 726,
+          "duration_ms": 456
+        },
+        {
+          "text": "can",
+          "start_ms": 1197,
+          "duration_ms": 279
+        },
+        {
+          "text": "swim",
+          "start_ms": 1491,
+          "duration_ms": 618
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 103,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 212,
+          "duration_ms": 103,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 329,
+          "duration_ms": 127,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 456,
+          "duration_ms": 127,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 583,
+          "duration_ms": 128,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 726,
+          "duration_ms": 152,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 878,
+          "duration_ms": 152,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1030,
+          "duration_ms": 152,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1197,
+          "duration_ms": 279,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1491,
+          "duration_ms": 206,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1697,
+          "duration_ms": 206,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1903,
+          "duration_ms": 206,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_fish",
+      "word": "fish"
+    },
+    "word:u3_sheep:normal": {
+      "audio_id": "word:u3_sheep:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_3_cute_animals",
+      "text": "sheep",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "fc533694e2d8a8ca",
+      "relative_path": "words/u3_sheep_normal.mp3",
+      "url": "/assets/audio/words/u3_sheep_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "SH_CH_FUNNEL",
+      "word_boundaries": [
+        {
+          "text": "sheep",
+          "start_ms": 107,
+          "duration_ms": 540
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 180,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 287,
+          "duration_ms": 180,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 467,
+          "duration_ms": 180,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_sheep",
+      "word": "sheep"
+    },
+    "word:u3_sheep:slow": {
+      "audio_id": "word:u3_sheep:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_3_cute_animals",
+      "text": "sheep",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "a779822cd3aa24b9",
+      "relative_path": "words/u3_sheep_slow.mp3",
+      "url": "/assets/audio/words/u3_sheep_slow.mp3",
+      "file_size_bytes": 13104,
+      "duration_ms": 2184,
+      "focus_viseme_id": "SH_CH_FUNNEL",
+      "word_boundaries": [
+        {
+          "text": "sheep",
+          "start_ms": 127,
+          "duration_ms": 731
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 243,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 370,
+          "duration_ms": 243,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 613,
+          "duration_ms": 245,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_sheep",
+      "word": "sheep"
+    },
+    "sentence:u3_sheep": {
+      "audio_id": "sentence:u3_sheep",
+      "kind": "word_sentence",
+      "unit_id": "unit_3_cute_animals",
+      "text": "The white sheep is soft.",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "c02c65fec5b10fdc",
+      "relative_path": "sentences/u3_sheep_sentence.mp3",
+      "url": "/assets/audio/sentences/u3_sheep_sentence.mp3",
+      "file_size_bytes": 18144,
+      "duration_ms": 3024,
+      "focus_viseme_id": "SH_CH_FUNNEL",
+      "word_boundaries": [
+        {
+          "text": "The",
+          "start_ms": 109,
+          "duration_ms": 191
+        },
+        {
+          "text": "white",
+          "start_ms": 315,
+          "duration_ms": 382
+        },
+        {
+          "text": "sheep",
+          "start_ms": 712,
+          "duration_ms": 397
+        },
+        {
+          "text": "is",
+          "start_ms": 1124,
+          "duration_ms": 206
+        },
+        {
+          "text": "soft",
+          "start_ms": 1344,
+          "duration_ms": 647
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 95,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 204,
+          "duration_ms": 96,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 315,
+          "duration_ms": 191,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 506,
+          "duration_ms": 191,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 712,
+          "duration_ms": 132,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 844,
+          "duration_ms": 132,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 976,
+          "duration_ms": 133,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1124,
+          "duration_ms": 103,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1227,
+          "duration_ms": 103,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1344,
+          "duration_ms": 215,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1559,
+          "duration_ms": 215,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1774,
+          "duration_ms": 217,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_sheep",
+      "word": "sheep"
+    },
+    "word:u3_rabbit:normal": {
+      "audio_id": "word:u3_rabbit:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_3_cute_animals",
+      "text": "rabbit",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "ef80f42129c0f5cb",
+      "relative_path": "words/u3_rabbit_normal.mp3",
+      "url": "/assets/audio/words/u3_rabbit_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "rabbit",
+          "start_ms": 107,
+          "duration_ms": 625
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 208,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 315,
+          "duration_ms": 208,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 523,
+          "duration_ms": 209,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_rabbit",
+      "word": "rabbit"
+    },
+    "word:u3_rabbit:slow": {
+      "audio_id": "word:u3_rabbit:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_3_cute_animals",
+      "text": "rabbit",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "9cc2e1d2120e5be3",
+      "relative_path": "words/u3_rabbit_slow.mp3",
+      "url": "/assets/audio/words/u3_rabbit_slow.mp3",
+      "file_size_bytes": 13824,
+      "duration_ms": 2304,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "rabbit",
+          "start_ms": 127,
+          "duration_ms": 846
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 282,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 409,
+          "duration_ms": 282,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 691,
+          "duration_ms": 282,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_rabbit",
+      "word": "rabbit"
+    },
+    "sentence:u3_rabbit": {
+      "audio_id": "sentence:u3_rabbit",
+      "kind": "word_sentence",
+      "unit_id": "unit_3_cute_animals",
+      "text": "Hop, hop, little rabbit!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "14e55eeeb338f0dd",
+      "relative_path": "sentences/u3_rabbit_sentence.mp3",
+      "url": "/assets/audio/sentences/u3_rabbit_sentence.mp3",
+      "file_size_bytes": 21888,
+      "duration_ms": 3648,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "Hop",
+          "start_ms": 109,
+          "duration_ms": 441
+        },
+        {
+          "text": "hop",
+          "start_ms": 859,
+          "duration_ms": 382
+        },
+        {
+          "text": "little",
+          "start_ms": 1550,
+          "duration_ms": 426
+        },
+        {
+          "text": "rabbit",
+          "start_ms": 1991,
+          "duration_ms": 618
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 220,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 329,
+          "duration_ms": 221,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 859,
+          "duration_ms": 191,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1050,
+          "duration_ms": 191,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1550,
+          "duration_ms": 142,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1692,
+          "duration_ms": 142,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1834,
+          "duration_ms": 142,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1991,
+          "duration_ms": 206,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2197,
+          "duration_ms": 206,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2403,
+          "duration_ms": 206,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_rabbit",
+      "word": "rabbit"
+    },
+    "word:u3_lion:normal": {
+      "audio_id": "word:u3_lion:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_3_cute_animals",
+      "text": "lion",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "480346be30a02460",
+      "relative_path": "words/u3_lion_normal.mp3",
+      "url": "/assets/audio/words/u3_lion_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "lion",
+          "start_ms": 107,
+          "duration_ms": 625
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 312,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 419,
+          "duration_ms": 313,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_lion",
+      "word": "lion"
+    },
+    "word:u3_lion:slow": {
+      "audio_id": "word:u3_lion:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_3_cute_animals",
+      "text": "lion",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "1110b44b37c736eb",
+      "relative_path": "words/u3_lion_slow.mp3",
+      "url": "/assets/audio/words/u3_lion_slow.mp3",
+      "file_size_bytes": 13824,
+      "duration_ms": 2304,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "lion",
+          "start_ms": 127,
+          "duration_ms": 846
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 423,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 550,
+          "duration_ms": 423,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_lion",
+      "word": "lion"
+    },
+    "sentence:u3_lion": {
+      "audio_id": "sentence:u3_lion",
+      "kind": "word_sentence",
+      "unit_id": "unit_3_cute_animals",
+      "text": "The big lion says roar!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "cd972f5d737cfc5f",
+      "relative_path": "sentences/u3_lion_sentence.mp3",
+      "url": "/assets/audio/sentences/u3_lion_sentence.mp3",
+      "file_size_bytes": 19440,
+      "duration_ms": 3240,
+      "focus_viseme_id": "L_TIP_UP",
+      "word_boundaries": [
+        {
+          "text": "The",
+          "start_ms": 109,
+          "duration_ms": 206
+        },
+        {
+          "text": "big",
+          "start_ms": 329,
+          "duration_ms": 338
+        },
+        {
+          "text": "lion",
+          "start_ms": 682,
+          "duration_ms": 559
+        },
+        {
+          "text": "says",
+          "start_ms": 1256,
+          "duration_ms": 456
+        },
+        {
+          "text": "roar",
+          "start_ms": 1726,
+          "duration_ms": 500
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 103,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 212,
+          "duration_ms": 103,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 329,
+          "duration_ms": 169,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 498,
+          "duration_ms": 169,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 682,
+          "duration_ms": 279,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 961,
+          "duration_ms": 280,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1256,
+          "duration_ms": 152,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1408,
+          "duration_ms": 152,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1560,
+          "duration_ms": 152,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1726,
+          "duration_ms": 166,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1892,
+          "duration_ms": 166,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2058,
+          "duration_ms": 168,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_lion",
+      "word": "lion"
+    },
+    "word:u3_monkey:normal": {
+      "audio_id": "word:u3_monkey:normal",
+      "kind": "word_normal",
+      "unit_id": "unit_3_cute_animals",
+      "text": "monkey",
+      "rate": "-12%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "eb30d9e6b164a0f6",
+      "relative_path": "words/u3_monkey_normal.mp3",
+      "url": "/assets/audio/words/u3_monkey_normal.mp3",
+      "file_size_bytes": 11232,
+      "duration_ms": 1872,
+      "focus_viseme_id": "M_B_P_CLOSED",
+      "word_boundaries": [
+        {
+          "text": "monkey",
+          "start_ms": 107,
+          "duration_ms": 668
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 107,
+          "duration_ms": 222,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 329,
+          "duration_ms": 222,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 551,
+          "duration_ms": 224,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_monkey",
+      "word": "monkey"
+    },
+    "word:u3_monkey:slow": {
+      "audio_id": "word:u3_monkey:slow",
+      "kind": "word_slow",
+      "unit_id": "unit_3_cute_animals",
+      "text": "monkey",
+      "rate": "-35%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "a81c63ca2fc5d015",
+      "relative_path": "words/u3_monkey_slow.mp3",
+      "url": "/assets/audio/words/u3_monkey_slow.mp3",
+      "file_size_bytes": 14112,
+      "duration_ms": 2352,
+      "focus_viseme_id": "M_B_P_CLOSED",
+      "word_boundaries": [
+        {
+          "text": "monkey",
+          "start_ms": 127,
+          "duration_ms": 904
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 127,
+          "duration_ms": 301,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 428,
+          "duration_ms": 301,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 729,
+          "duration_ms": 302,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_monkey",
+      "word": "monkey"
+    },
+    "sentence:u3_monkey": {
+      "audio_id": "sentence:u3_monkey",
+      "kind": "word_sentence",
+      "unit_id": "unit_3_cute_animals",
+      "text": "The funny monkey loves bananas!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "568c7b055fda8d2a",
+      "relative_path": "sentences/u3_monkey_sentence.mp3",
+      "url": "/assets/audio/sentences/u3_monkey_sentence.mp3",
+      "file_size_bytes": 22752,
+      "duration_ms": 3792,
+      "focus_viseme_id": "M_B_P_CLOSED",
+      "word_boundaries": [
+        {
+          "text": "The",
+          "start_ms": 109,
+          "duration_ms": 206
+        },
+        {
+          "text": "funny",
+          "start_ms": 329,
+          "duration_ms": 441
+        },
+        {
+          "text": "monkey",
+          "start_ms": 785,
+          "duration_ms": 529
+        },
+        {
+          "text": "loves",
+          "start_ms": 1329,
+          "duration_ms": 485
+        },
+        {
+          "text": "bananas",
+          "start_ms": 1829,
+          "duration_ms": 926
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 103,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 212,
+          "duration_ms": 103,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 329,
+          "duration_ms": 147,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 476,
+          "duration_ms": 147,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 623,
+          "duration_ms": 147,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 785,
+          "duration_ms": 176,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 961,
+          "duration_ms": 176,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1137,
+          "duration_ms": 177,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1329,
+          "duration_ms": 161,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1490,
+          "duration_ms": 161,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1651,
+          "duration_ms": 163,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1829,
+          "duration_ms": 463,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2292,
+          "duration_ms": 463,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        }
+      ],
+      "word_id": "u3_monkey",
+      "word": "monkey"
+    },
+    "dialogue:unit_3_cute_animals:turn_1": {
+      "audio_id": "dialogue:unit_3_cute_animals:turn_1",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_3_cute_animals",
+      "text": "Look in the blue pond! What swims there? A fish!",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "c47c17e1d1034de6",
+      "relative_path": "dialogues/unit_3_cute_animals_turn_1_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_3_cute_animals_turn_1_prompt.mp3",
+      "file_size_bytes": 41040,
+      "duration_ms": 6840,
+      "focus_viseme_id": "F_V_BITE",
+      "word_boundaries": [
+        {
+          "text": "Look",
+          "start_ms": 109,
+          "duration_ms": 338
+        },
+        {
+          "text": "in",
+          "start_ms": 462,
+          "duration_ms": 147
+        },
+        {
+          "text": "the",
+          "start_ms": 624,
+          "duration_ms": 132
+        },
+        {
+          "text": "blue",
+          "start_ms": 771,
+          "duration_ms": 338
+        },
+        {
+          "text": "pond",
+          "start_ms": 1124,
+          "duration_ms": 647
+        },
+        {
+          "text": "What",
+          "start_ms": 2794,
+          "duration_ms": 309
+        },
+        {
+          "text": "swims",
+          "start_ms": 3118,
+          "duration_ms": 515
+        },
+        {
+          "text": "there",
+          "start_ms": 3647,
+          "duration_ms": 412
+        },
+        {
+          "text": "A",
+          "start_ms": 5074,
+          "duration_ms": 132
+        },
+        {
+          "text": "fish",
+          "start_ms": 5221,
+          "duration_ms": 603
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 169,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 278,
+          "duration_ms": 169,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 462,
+          "duration_ms": 147,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 624,
+          "duration_ms": 132,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 771,
+          "duration_ms": 112,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 883,
+          "duration_ms": 112,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 995,
+          "duration_ms": 114,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1124,
+          "duration_ms": 323,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1447,
+          "duration_ms": 324,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2794,
+          "duration_ms": 154,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2948,
+          "duration_ms": 155,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3118,
+          "duration_ms": 171,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3289,
+          "duration_ms": 171,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3460,
+          "duration_ms": 173,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3647,
+          "duration_ms": 206,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3853,
+          "duration_ms": 206,
+          "viseme_id": "R_CURL",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5074,
+          "duration_ms": 132,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5221,
+          "duration_ms": 201,
+          "viseme_id": "F_V_BITE",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 5422,
+          "duration_ms": 201,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5623,
+          "duration_ms": 201,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 1
+    },
+    "dialogue:unit_3_cute_animals:turn_2": {
+      "audio_id": "dialogue:unit_3_cute_animals:turn_2",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_3_cute_animals",
+      "text": "Shh! A fluffy white sheep is sleeping. Can you say sheep?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "e05c2553ba1443d1",
+      "relative_path": "dialogues/unit_3_cute_animals_turn_2_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_3_cute_animals_turn_2_prompt.mp3",
+      "file_size_bytes": 44640,
+      "duration_ms": 7440,
+      "focus_viseme_id": "SH_CH_FUNNEL",
+      "word_boundaries": [
+        {
+          "text": "Shh",
+          "start_ms": 109,
+          "duration_ms": 529
+        },
+        {
+          "text": "A",
+          "start_ms": 1647,
+          "duration_ms": 132
+        },
+        {
+          "text": "fluffy",
+          "start_ms": 1794,
+          "duration_ms": 603
+        },
+        {
+          "text": "white",
+          "start_ms": 2412,
+          "duration_ms": 368
+        },
+        {
+          "text": "sheep",
+          "start_ms": 2794,
+          "duration_ms": 412
+        },
+        {
+          "text": "is",
+          "start_ms": 3221,
+          "duration_ms": 206
+        },
+        {
+          "text": "sleeping",
+          "start_ms": 3441,
+          "duration_ms": 735
+        },
+        {
+          "text": "Can",
+          "start_ms": 5191,
+          "duration_ms": 221
+        },
+        {
+          "text": "you",
+          "start_ms": 5426,
+          "duration_ms": 162
+        },
+        {
+          "text": "say",
+          "start_ms": 5603,
+          "duration_ms": 309
+        },
+        {
+          "text": "sheep",
+          "start_ms": 5926,
+          "duration_ms": 500
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 529,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 1647,
+          "duration_ms": 132,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1794,
+          "duration_ms": 201,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1995,
+          "duration_ms": 201,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2196,
+          "duration_ms": 201,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2412,
+          "duration_ms": 184,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2596,
+          "duration_ms": 184,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2794,
+          "duration_ms": 137,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2931,
+          "duration_ms": 137,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3068,
+          "duration_ms": 138,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3221,
+          "duration_ms": 103,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3324,
+          "duration_ms": 103,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3441,
+          "duration_ms": 245,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3686,
+          "duration_ms": 245,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3931,
+          "duration_ms": 245,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5191,
+          "duration_ms": 221,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5426,
+          "duration_ms": 162,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5603,
+          "duration_ms": 154,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5757,
+          "duration_ms": 155,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5926,
+          "duration_ms": 166,
+          "viseme_id": "SH_CH_FUNNEL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 6092,
+          "duration_ms": 166,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 6258,
+          "duration_ms": 168,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 2
+    },
+    "dialogue:unit_3_cute_animals:turn_3": {
+      "audio_id": "dialogue:unit_3_cute_animals:turn_3",
+      "kind": "dialogue_prompt",
+      "unit_id": "unit_3_cute_animals",
+      "text": "Who hops fast with long ears? Is it a rabbit or a monkey?",
+      "rate": "-15%",
+      "voice": "en-US-AnaNeural",
+      "engine": "edge",
+      "sha256_text": "bfd9211c50fd677e",
+      "relative_path": "dialogues/unit_3_cute_animals_turn_3_prompt.mp3",
+      "url": "/assets/audio/dialogues/unit_3_cute_animals_turn_3_prompt.mp3",
+      "file_size_bytes": 39888,
+      "duration_ms": 6648,
+      "focus_viseme_id": "R_CURL",
+      "word_boundaries": [
+        {
+          "text": "Who",
+          "start_ms": 109,
+          "duration_ms": 250
+        },
+        {
+          "text": "hops",
+          "start_ms": 374,
+          "duration_ms": 485
+        },
+        {
+          "text": "fast",
+          "start_ms": 874,
+          "duration_ms": 500
+        },
+        {
+          "text": "with",
+          "start_ms": 1388,
+          "duration_ms": 162
+        },
+        {
+          "text": "long",
+          "start_ms": 1565,
+          "duration_ms": 441
+        },
+        {
+          "text": "ears",
+          "start_ms": 2021,
+          "duration_ms": 529
+        },
+        {
+          "text": "Is",
+          "start_ms": 3574,
+          "duration_ms": 221
+        },
+        {
+          "text": "it",
+          "start_ms": 3809,
+          "duration_ms": 132
+        },
+        {
+          "text": "a",
+          "start_ms": 3956,
+          "duration_ms": 59
+        },
+        {
+          "text": "rabbit",
+          "start_ms": 4029,
+          "duration_ms": 662
+        },
+        {
+          "text": "or",
+          "start_ms": 4706,
+          "duration_ms": 221
+        },
+        {
+          "text": "a",
+          "start_ms": 4941,
+          "duration_ms": 59
+        },
+        {
+          "text": "monkey",
+          "start_ms": 5015,
+          "duration_ms": 618
+        }
+      ],
+      "viseme_timeline": [
+        {
+          "start_ms": 109,
+          "duration_ms": 250,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 374,
+          "duration_ms": 161,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 535,
+          "duration_ms": 161,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 696,
+          "duration_ms": 163,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 874,
+          "duration_ms": 166,
+          "viseme_id": "F_V_BITE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1040,
+          "duration_ms": 166,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1206,
+          "duration_ms": 168,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1388,
+          "duration_ms": 54,
+          "viseme_id": "OO_ROUND_LIPS",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1442,
+          "duration_ms": 54,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1496,
+          "duration_ms": 54,
+          "viseme_id": "TH_TONGUE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1565,
+          "duration_ms": 220,
+          "viseme_id": "L_TIP_UP",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 1785,
+          "duration_ms": 221,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2021,
+          "duration_ms": 176,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 2197,
+          "duration_ms": 176,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 2373,
+          "duration_ms": 177,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3574,
+          "duration_ms": 110,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3684,
+          "duration_ms": 111,
+          "viseme_id": "S_Z_TEETH",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3809,
+          "duration_ms": 132,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 3956,
+          "duration_ms": 60,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4029,
+          "duration_ms": 220,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4249,
+          "duration_ms": 220,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4469,
+          "duration_ms": 222,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4706,
+          "duration_ms": 110,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 4816,
+          "duration_ms": 111,
+          "viseme_id": "R_CURL",
+          "intensity": 1.0
+        },
+        {
+          "start_ms": 4941,
+          "duration_ms": 60,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5015,
+          "duration_ms": 206,
+          "viseme_id": "M_B_P_CLOSED",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5221,
+          "duration_ms": 206,
+          "viseme_id": "AE_BIG_OPEN",
+          "intensity": 0.85
+        },
+        {
+          "start_ms": 5427,
+          "duration_ms": 206,
+          "viseme_id": "EE_WIDE_SMILE",
+          "intensity": 0.85
+        }
+      ],
+      "turn_index": 3
+    }
+  }
+}

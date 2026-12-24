@@ -25,6 +25,9 @@ targets:
         buildPhase: resources
       - path: ../curriculum/units.json
         buildPhase: resources
+      - path: ../assets/audio
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sprout.english.ipad

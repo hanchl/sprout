@@ -2,156 +2,345 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sprout 小芽英语 · iPad 横屏交互原型</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Sprout 小芽英语 · 阳光庭院 iPad 试玩版</title>
   <style>
     :root {
-      --bg-mint: #eefbf4;
-      --bg-cream: #fff9eb;
-      --card: #ffffff;
-      --ink: #1e3a32;
-      --muted: #5a746c;
-      --teal: #219e84;
-      --teal-soft: #dff6ef;
-      --gold: #ffb703;
-      --gold-soft: #fff3cc;
-      --coral: #e75a6b;
-      --shadow: 0 12px 28px rgba(30, 58, 50, 0.08);
-      --radius: 26px;
+      /* Sunny Lawn Garden Cartoon Palette (thick outlines + jelly highlights) */
+      --sky-top: #65ceff;
+      --sky-mid: #b6ecff;
+      --lawn-a: #74cc46;
+      --lawn-b: #5eb937;
+      --lawn-dark: #2f6c1c;
+      --outline: #352310;
+      --wood-top: #c98643;
+      --wood-mid: #a9692d;
+      --wood-deep: #6b3f16;
+      --cream: #fffdf4;
+      --sun-gold: #ffd93b;
+      --sun-amber: #ff9f1c;
+      --sun-deep: #c96a00;
+      --leaf-bright: #5ad444;
+      --leaf-deep: #248a28;
+      --berry-red: #ff5d6c;
+      --berry-deep: #c0283c;
+      --sky-btn: #3ec6ff;
+      --sky-btn-deep: #1580b5;
+      --ink: #2c2013;
+      --muted: #69543e;
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --outline-w: 3.5px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Helvetica Neue", sans-serif;
-      background: linear-gradient(135deg, var(--bg-mint), var(--bg-cream));
-      color: var(--ink);
       min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      /* Sunny sky + checkered backyard lawn inspired cartoon world */
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 246, 179, 0.92) 0%, rgba(255, 246, 179, 0) 26%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 25%, #8de05a 25.4%, #6ac43f 100%);
+      background-attachment: fixed;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 18px;
+      align-items: flex-start;
+      padding: 14px;
+      overflow-x: hidden;
     }
 
-    .ipad-frame {
+    /* Subtle sunny lawn stripes overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 25vh 0 0 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.28) 50%, transparent 50%),
+        linear-gradient(180deg, rgba(35,102,19,0.22) 50%, transparent 50%);
+      background-size: 96px 96px;
+      z-index: 0;
+    }
+
+    .garden-shell {
+      position: relative;
+      z-index: 1;
       width: min(1240px, 100%);
-      background: rgba(255, 255, 255, 0.72);
-      border: 8px solid #243330;
-      border-radius: 36px;
-      box-shadow: 0 24px 60px rgba(20, 42, 36, 0.18);
-      padding: 18px 22px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      backdrop-filter: blur(8px);
-    }
-
-    /* Top Bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--card);
-      padding: 8px 16px;
-      border-radius: 999px;
-      box-shadow: var(--shadow);
-      font-weight: 800;
-      font-size: 18px;
-    }
-
-    .privacy-pill {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--teal);
-      background: var(--teal-soft);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .star-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--gold-soft);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 800;
-      color: #6b4500;
-    }
-
-    .star-track {
-      width: 120px;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(255, 183, 3, 0.28);
-      overflow: hidden;
-    }
-
-    .star-fill {
-      height: 100%;
-      width: 10%;
-      background: linear-gradient(90deg, #ffb703, #fb8500);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* Landscape 2-column stage */
-    .stage {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 960px) {
-      .stage { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255, 253, 244, 0.92), rgba(244, 255, 232, 0.92));
+      border: 5px solid var(--outline);
+      border-radius: 34px;
+      box-shadow:
+        0 12px 0 #2f5b1a,
+        0 24px 48px rgba(24, 58, 16, 0.28),
+        inset 0 4px 0 rgba(255, 255, 255, 0.85);
+      padding: 16px 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Left Teacher & Magnifier */
+    /* Top Wooden Garden Plaque Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, #d7964d 0%, #b5712c 100%);
+      border: var(--outline-w) solid var(--outline);
+      border-radius: 24px;
+      padding: 10px 14px;
+      box-shadow:
+        0 5px 0 var(--wood-deep),
+        inset 0 3px 0 rgba(255, 233, 185, 0.55);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #fff9d6, #ffe885);
+      border: 3px solid var(--outline);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 3px 0 rgba(53, 35, 16, 0.25), inset 0 2px 0 #fff;
+    }
+
+    .privacy-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #164e1b;
+      background: linear-gradient(180deg, #d9ffbe, #a5ef76);
+      border: 2.5px solid var(--outline);
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.7);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sun + Star Bank */
+    .sun-bank {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #fff5b8 0%, #ffd23f 100%);
+      border: 3px solid var(--outline);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 900;
+      font-size: 16px;
+      color: #4d2900;
+      box-shadow: 0 3px 0 #9f5a00, inset 0 3px 0 rgba(255,255,255,0.75);
+    }
+
+    .sun-icon {
+      display: inline-block;
+      font-size: 20px;
+      animation: sunPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.14) rotate(12deg); }
+    }
+
+    .sun-divider {
+      width: 2px;
+      height: 18px;
+      background: rgba(77, 41, 0, 0.28);
+      border-radius: 2px;
+    }
+
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 253, 244, 0.95);
+      border: 2.5px solid var(--outline);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2f4b1d;
+      cursor: pointer;
+    }
+
+    .quota-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #44c83a;
+      border: 1.5px solid var(--outline);
+    }
+    .quota-dot.warn { background: #ff9f1c; }
+    .quota-dot.locked { background: #ff5d6c; }
+
+    /* Auth Alert Banner (shown if 401 token required) */
+    .auth-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, #fff3c4, #ffd87a);
+      border: 3px solid var(--outline);
+      border-radius: 18px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 0 #a96300;
+    }
+    .auth-banner.visible { display: flex; flex-wrap: wrap; }
+
+    /* Main 2-Column Landscape Stage */
+    .stage {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 940px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--cream);
+      border: var(--outline-w) solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow:
+        0 6px 0 rgba(53, 35, 16, 0.16),
+        inset 0 3px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* Left Sunny Lawn Teacher Stage */
     .teacher-panel {
-      background: linear-gradient(180deg, #ffffff 0%, #f5fdf9 100%);
+      background: linear-gradient(180deg, #dff7ff 0%, #f3ffdf 55%, #d6f7a8 100%);
       align-items: center;
       text-align: center;
+      position: relative;
+      overflow: hidden;
     }
 
     .avatar-stage {
       position: relative;
-      width: 310px;
-      height: 230px;
+      width: 326px;
+      max-width: 100%;
+      height: 248px;
       display: flex;
       justify-content: flex-start;
-      align-items: center;
+      align-items: flex-end;
     }
 
+    /* Sunflower Sway & Celebration Micro-Animations */
+    #sunflowerHeadGroup {
+      transform-origin: 112px 118px;
+      animation: headBob 3.2s ease-in-out infinite;
+    }
+    #sunflowerStemGroup {
+      transform-origin: 112px 218px;
+      animation: stemSway 3.2s ease-in-out infinite;
+    }
+    #leafLeft {
+      transform-origin: 106px 190px;
+      animation: leafWaveL 2.4s ease-in-out infinite;
+    }
+    #leafRight {
+      transform-origin: 118px 190px;
+      animation: leafWaveR 2.4s ease-in-out infinite;
+    }
+    .teacher-panel.speaking #sunflowerHeadGroup {
+      animation: headTalk 0.45s ease-in-out infinite;
+    }
+    .teacher-panel.celebrating #sunflowerHeadGroup {
+      animation: headCheer 0.5s ease-in-out 4;
+    }
+
+    @keyframes headBob {
+      0%, 100% { transform: rotate(-2.5deg) translateY(0px); }
+      50% { transform: rotate(2.5deg) translateY(-4px); }
+    }
+    @keyframes headTalk {
+      0%, 100% { transform: scale(1) rotate(-1.5deg); }
+      50% { transform: scale(1.035) rotate(1.5deg) translateY(-3px); }
+    }
+    @keyframes headCheer {
+      0%, 100% { transform: scale(1) translateY(0); }
+      40% { transform: scale(1.1) translateY(-12px) rotate(-5deg); }
+      70% { transform: scale(1.06) translateY(-6px) rotate(5deg); }
+    }
+    @keyframes stemSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes leafWaveL {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-9deg); }
+    }
+    @keyframes leafWaveR {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(9deg); }
+    }
+
+    /* Floating Sun Reward Particle */
+    .sun-float {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      font-size: 24px;
+      font-weight: 900;
+      color: #b45309;
+      text-shadow: 0 2px 0 #fff, 0 0 10px rgba(255, 217, 59, 0.9);
+      animation: floatSunUp 1.15s ease-out forwards;
+    }
+    @keyframes floatSunUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -12px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -86px) scale(1.0); }
+    }
+
+    /* Mouth Magnifier Lens */
     .magnifier-wrap {
       position: absolute;
-      right: 0;
-      bottom: 4px;
-      width: 144px;
-      height: 144px;
+      right: 2px;
+      bottom: 8px;
+      width: 146px;
+      height: 146px;
       border-radius: 50%;
-      background: #fff6ee;
-      border: 6px solid var(--teal);
-      box-shadow: 0 10px 22px rgba(33, 158, 132, 0.22);
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #fff7e6 70%, #ffe6b8 100%);
+      border: 5px solid var(--outline);
+      box-shadow:
+        0 0 0 4px var(--sun-gold),
+        0 8px 0 rgba(53, 35, 16, 0.25),
+        inset 0 5px 0 rgba(255, 255, 255, 0.9);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -161,41 +350,61 @@
 
     .magnifier-ipa {
       font-size: 13px;
-      font-weight: 800;
-      color: var(--teal);
+      font-weight: 900;
+      color: #b45309;
+      background: #fff3b0;
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      padding: 1px 8px;
     }
 
     .magnifier-tag {
       font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
+      color: #2f5b1a;
+      font-weight: 800;
+    }
+
+    .audio-status-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #21571a;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .cue-card {
       width: 100%;
-      background: var(--teal-soft);
-      border-radius: 18px;
-      padding: 12px 14px;
+      background: #fffdf5;
+      border: 3px solid var(--outline);
+      border-radius: 20px;
+      padding: 11px 14px;
       text-align: left;
+      box-shadow: 0 4px 0 rgba(53, 35, 16, 0.14);
     }
 
     .cue-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--teal);
-      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #248a28;
+      margin-bottom: 3px;
     }
 
     .cue-zh {
       font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 3px;
+      font-weight: 800;
+      margin: 0 0 2px;
     }
 
     .cue-en {
       font-size: 12px;
       color: var(--muted);
       margin: 0;
+      font-weight: 600;
     }
 
     .viseme-chips {
@@ -207,21 +416,69 @@
     }
 
     .viseme-chip {
-      border: 2px solid #d9efe8;
-      background: #fff;
+      border: 2.5px solid var(--outline);
+      background: linear-gradient(180deg, #ffffff, #f2ffe6);
       color: var(--ink);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 5px 9px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.16s ease;
+      box-shadow: 0 3px 0 rgba(53, 35, 16, 0.2);
+      transition: transform 0.1s ease;
+    }
+    .viseme-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(53, 35, 16, 0.2); }
+    .viseme-chip.active {
+      background: linear-gradient(180deg, #ffe259, #ffa726);
+      color: #422000;
     }
 
-    .viseme-chip.active, .viseme-chip:hover {
-      border-color: var(--teal);
-      background: var(--teal);
-      color: #fff;
+    /* Cartoon Glossy Jelly Buttons */
+    .btn {
+      border: 3px solid var(--outline);
+      border-radius: 18px;
+      padding: 11px 16px;
+      min-height: 48px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-green {
+      background: linear-gradient(180deg, #7ef053 0%, #43ba28 100%);
+      color: #103508;
+      box-shadow: 0 5px 0 var(--leaf-deep), inset 0 3px 0 rgba(255,255,255,0.62);
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe866 0%, #ffad1f 100%);
+      color: #4a2400;
+      box-shadow: 0 5px 0 var(--sun-deep), inset 0 3px 0 rgba(255,255,255,0.72);
+    }
+    .btn-sky {
+      background: linear-gradient(180deg, #86e2ff 0%, #31b8f5 100%);
+      color: #08334e;
+      box-shadow: 0 5px 0 var(--sky-btn-deep), inset 0 3px 0 rgba(255,255,255,0.7);
+    }
+    .btn-wood {
+      background: linear-gradient(180deg, #f7dfba 0%, #e4bc82 100%);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #8a5624, inset 0 3px 0 rgba(255,255,255,0.65);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 14px;
+      border-width: 2.5px;
     }
 
     .controls-row {
@@ -229,79 +486,62 @@
       gap: 8px;
       width: 100%;
       justify-content: center;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 16px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--teal); color: #fff; }
-    .btn-gold { background: var(--gold); color: #472c00; }
-    .btn-soft { background: var(--teal-soft); color: var(--ink); }
-
-    /* Right Workspace */
-    .unit-tabs {
-      display: flex;
-      gap: 10px;
       flex-wrap: wrap;
     }
 
+    /* Right Workspace */
+    .unit-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .unit-tabs { grid-template-columns: 1fr; }
+    }
+
     .unit-tab {
-      flex: 1;
-      min-width: 150px;
-      border: 2px solid #e6f0ec;
-      background: #f9fcfb;
+      border: 3px solid var(--outline);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f9e6 100%);
       border-radius: 18px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(53, 35, 16, 0.16), inset 0 2px 0 #fff;
+      transition: transform 0.1s ease;
     }
-
+    .unit-tab:active { transform: translateY(2px); }
     .unit-tab.active {
-      border-color: var(--teal);
-      background: var(--teal-soft);
-      box-shadow: 0 6px 14px rgba(33, 158, 132, 0.12);
+      background: linear-gradient(180deg, #fff4a8 0%, #ffd54f 100%);
+      box-shadow: 0 4px 0 #b86c00, inset 0 3px 0 rgba(255,255,255,0.8);
     }
-
-    .unit-tab strong { display: block; font-size: 14px; }
-    .unit-tab span { font-size: 12px; color: var(--muted); }
+    .unit-tab strong { display: block; font-size: 14px; font-weight: 900; }
+    .unit-tab span { font-size: 12px; color: var(--muted); font-weight: 700; }
 
     .mode-switch {
       display: flex;
       gap: 8px;
-      background: #f1f7f5;
+      background: #e9f6d7;
+      border: 3px solid var(--outline);
       padding: 5px;
-      border-radius: 16px;
+      border-radius: 18px;
     }
 
     .mode-btn {
       flex: 1;
-      border: none;
+      border: 2.5px solid transparent;
       background: transparent;
       padding: 10px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--muted);
+      border-radius: 13px;
+      font-weight: 900;
+      font-size: 15px;
+      color: #46662c;
       cursor: pointer;
     }
-
     .mode-btn.active {
-      background: #fff;
+      border-color: var(--outline);
+      background: linear-gradient(180deg, #ffffff, #fff8d9);
       color: var(--ink);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 3px 0 rgba(53, 35, 16, 0.18);
     }
 
     .word-strip {
@@ -311,78 +551,244 @@
     }
 
     .word-pill {
-      border: 2px solid #e7efec;
+      border: 2.5px solid var(--outline);
       background: #fff;
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 14px;
+      border-radius: 15px;
+      padding: 8px 13px;
+      min-height: 44px;
+      font-weight: 900;
+      font-size: 15px;
       cursor: pointer;
+      box-shadow: 0 3px 0 rgba(53, 35, 16, 0.18);
     }
-
     .word-pill.active {
-      border-color: var(--gold);
-      background: var(--gold-soft);
+      background: linear-gradient(180deg, #a6f77b, #61d23f);
+      color: #103508;
+      box-shadow: 0 3px 0 #248a28, inset 0 2px 0 rgba(255,255,255,0.7);
     }
 
     .hero-word-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      background: linear-gradient(135deg, #fffdf6, #f4fbf8);
-      border: 2px solid #e6f4ef;
+      gap: 14px;
+      background: linear-gradient(135deg, #fffef6 0%, #f1ffe2 100%);
+      border: 3px solid var(--outline);
       border-radius: 22px;
-      padding: 16px 20px;
+      padding: 15px 18px;
       flex-wrap: wrap;
+      box-shadow: 0 4px 0 rgba(53, 35, 16, 0.12), inset 0 3px 0 #fff;
     }
 
-    .hero-left { display: flex; align-items: center; gap: 16px; }
-    .hero-emoji { font-size: 56px; }
-    .hero-word { font-size: 36px; font-weight: 900; margin: 0; line-height: 1.1; }
-    .hero-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .hero-left { display: flex; align-items: center; gap: 14px; }
+    .hero-emoji {
+      font-size: 54px;
+      width: 76px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #fff6c2, #ffdf73);
+      border: 3px solid var(--outline);
+      border-radius: 20px;
+      box-shadow: 0 4px 0 rgba(53, 35, 16, 0.15);
+    }
+    .hero-word { font-size: 38px; font-weight: 900; margin: 0; line-height: 1.08; }
+    .hero-meta { font-size: 14px; color: var(--muted); margin-top: 4px; font-weight: 700; }
 
     .phonics-row {
       display: flex;
       gap: 6px;
       margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .phonics-chunk {
+      background: linear-gradient(180deg, #ffe97d, #ffc43d);
+      color: #4f2800;
+      border: 2px solid var(--outline);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
     }
 
-    .phonics-chunk {
-      background: var(--gold-soft);
-      color: #6b4500;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 13px;
+    .audio-action-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+
+    /* Giant Real Microphone Recording Arena */
+    .mic-arena {
+      background: linear-gradient(180deg, #f3ffe5 0%, #e1fac4 100%);
+      border: 3px solid var(--outline);
+      border-radius: 24px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .mic-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .mic-btn-outer {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mic-pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(255, 159, 28, 0.32);
+      transform: scale(0.92);
+      transition: transform 0.08s linear, opacity 0.15s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mic-btn-outer.recording .mic-pulse-ring { opacity: 1; }
+
+    .mic-btn {
+      position: relative;
+      z-index: 2;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 4px solid var(--outline);
+      background: linear-gradient(180deg, #7ef053 0%, #38b020 100%);
+      color: #0e3006;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 7px 0 var(--leaf-deep), inset 0 5px 0 rgba(255,255,255,0.68);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      transition: transform 0.1s ease;
+    }
+    .mic-btn:active { transform: translateY(4px); }
+    .mic-btn.recording {
+      background: linear-gradient(180deg, #ff9d5c 0%, #ff5454 100%);
+      color: #ffffff;
+      box-shadow: 0 7px 0 var(--berry-deep), inset 0 5px 0 rgba(255,255,255,0.5);
+    }
+    .mic-btn.busy {
+      background: linear-gradient(180deg, #ffe26b 0%, #f59e0b 100%);
+      color: #4a2400;
+      box-shadow: 0 7px 0 #a95a00;
+    }
+    .mic-btn-icon { font-size: 36px; line-height: 1; }
+    .mic-btn-label { font-size: 13px; font-weight: 900; }
+
+    .mic-info {
+      flex: 1;
+      min-width: 220px;
+      text-align: left;
+    }
+    .mic-info h4 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .mic-info p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .rec-meter-track {
+      width: 100%;
+      height: 12px;
+      background: #ffffff;
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rec-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #5ad444, #ffd93b, #ff5d6c);
+      transition: width 0.08s linear;
+    }
+
+    /* Quiet / No-Mic Simulation Toggle Drawer */
+    .quiet-toggle-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 2px dashed rgba(53, 35, 16, 0.2);
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .switch-label input {
+      width: 20px;
+      height: 20px;
+      accent-color: #38b020;
+    }
+
+    .sim-drawer {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2.5px solid var(--outline);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .sim-drawer.open { display: flex; }
 
     .sliders-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 16px;
-      background: #f9fcfb;
-      padding: 14px;
-      border-radius: 18px;
+      gap: 8px 14px;
     }
-
     .slider-item label {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
-
     .slider-item input[type="range"] {
       width: 100%;
-      accent-color: var(--teal);
+      accent-color: #38b020;
     }
 
     .sim-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -390,119 +796,295 @@
     .text-input {
       flex: 1;
       min-width: 180px;
-      border: 2px solid #dcebe6;
+      border: 3px solid var(--outline);
       border-radius: 14px;
       padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       color: var(--ink);
+      background: #fff;
     }
 
+    /* Positive-Only Feedback Card */
     .feedback-box {
-      border-radius: 20px;
-      padding: 14px 18px;
-      background: #fff9e6;
-      border: 2px solid #ffe08a;
+      border-radius: 22px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #fffbe0 0%, #ffefad 100%);
+      border: 3px solid var(--outline);
+      box-shadow: 0 5px 0 #c67a00;
       display: none;
     }
+    .feedback-box.visible { display: block; animation: popCard 0.25s ease-out; }
+    @keyframes popCard {
+      0% { transform: scale(0.95); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
 
-    .feedback-box.visible { display: block; }
-    .stars-big { font-size: 28px; letter-spacing: 4px; }
+    .stars-big { font-size: 30px; letter-spacing: 4px; }
+    .meta-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .meta-badge {
+      font-size: 11px;
+      font-weight: 900;
+      background: #fff;
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      padding: 3px 9px;
+      color: #2f5b1a;
+    }
+    .meta-badge.model { background: #dff7ff; color: #0b4a6e; }
 
-    /* Dialogue area */
+    /* Dialogue Pane */
     .dialogue-box {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .teacher-bubble {
-      background: var(--gold-soft);
-      border-radius: 20px;
-      padding: 16px 18px;
+      background: linear-gradient(180deg, #fff8cc 0%, #ffe682 100%);
+      border: 3px solid var(--outline);
+      border-radius: 22px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 0 #b87300;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-
-    .teacher-bubble h3 { margin: 0 0 6px; font-size: 20px; }
-    .teacher-bubble p { margin: 0; font-size: 14px; color: var(--muted); }
+    .teacher-bubble h3 { margin: 0 0 5px; font-size: 20px; font-weight: 900; }
+    .teacher-bubble p { margin: 0; font-size: 14px; color: var(--muted); font-weight: 700; }
 
     .reply-chips {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
     }
-
     .reply-chip {
-      border: 2px solid var(--teal);
-      background: var(--teal-soft);
-      color: var(--ink);
+      border: 3px solid var(--outline);
+      background: linear-gradient(180deg, #d8ffbd 0%, #99ec65 100%);
+      color: #103508;
       border-radius: 18px;
       padding: 12px 18px;
-      font-size: 15px;
-      font-weight: 800;
+      min-height: 54px;
+      font-size: 16px;
+      font-weight: 900;
       cursor: pointer;
+      box-shadow: 0 4px 0 var(--leaf-deep), inset 0 2px 0 rgba(255,255,255,0.7);
     }
+    .reply-chip:active { transform: translateY(2px); }
+
+    /* Parent Gateway Token Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 42, 16, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(540px, 100%);
+      background: var(--cream);
+      border: 4px solid var(--outline);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 10px 0 rgba(53, 35, 16, 0.35), 0 20px 44px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-header h3 { margin: 0; font-size: 20px; font-weight: 900; }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .telemetry-box {
+      background: #f2ffe6;
+      border: 2.5px solid var(--outline);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+    .telemetry-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 800; }
+    .telemetry-box strong { font-size: 16px; font-weight: 900; color: #194d12; word-break: break-all; }
 
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="ipad-frame">
+  <audio id="lessonAudio" preload="auto" playsinline></audio>
+
+  <div class="garden-shell">
+    <!-- Top Wooden Garden Bar -->
     <header class="topbar">
-      <div class="brand">🌱 Sprout 小芽英语 <span class="privacy-pill">端侧口型隐私保护 · 摄像头画面绝不上传</span></div>
-      <div class="star-bar">
-        <span>⭐️ <span id="starCount">0</span> 颗星</span>
-        <div class="star-track"><div class="star-fill" id="starFill"></div></div>
+      <div class="brand-group">
+        <div class="brand">🌻 Sprout 小芽英语</div>
+        <span class="privacy-pill">🔒 端侧口型隐私 · 零上传</span>
+      </div>
+
+      <div class="hud-right">
+        <div class="sun-bank" id="sunBank" title="收集阳光与小星星！">
+          <span class="sun-icon">☀️</span>
+          <span><span id="sunCount">50</span> 阳光</span>
+          <span class="sun-divider"></span>
+          <span>⭐️ <span id="starCount">0</span></span>
+        </div>
+
+        <button class="quota-pill" id="quotaPillBtn" title="查看今日免费 GCP 预算与 Gemini 模型状态">
+          <span class="quota-dot" id="quotaDot"></span>
+          <span id="quotaText">预算加载中…</span>
+        </button>
+
+        <button class="btn btn-wood btn-sm" id="parentSettingsBtn" aria-label="家长设置与 Gateway Token">
+          ⚙️ 家长 / Token
+        </button>
       </div>
     </header>
 
+    <!-- Gateway Token Needed Banner -->
+    <div class="auth-banner" id="authBanner">
+      <span>🔐 当前 oci-main-sg 网关已开启 Bearer Token 保护，请家长点击右侧输入 SPROUT_GATEWAY_TOKEN 解锁云端评测。</span>
+      <button class="btn btn-gold btn-sm" id="bannerOpenSettingsBtn">🔑 输入 Token</button>
+    </div>
+
     <main class="stage">
-      <!-- Left Column: Virtual Teacher & Mouth Magnifier -->
-      <section class="panel teacher-panel">
+      <!-- Left Column: Sunflower Sprout Teacher & Sunny Mouth Magnifier -->
+      <section class="panel teacher-panel" id="teacherPanel">
         <div class="avatar-stage">
-          <!-- Cute SVG Virtual Teacher -->
-          <svg id="teacherSvg" viewBox="0 0 220 220" width="215" height="215" aria-label="Virtual Teacher Miss Sprout">
+          <!-- Original Sunny Lawn Cartoon Sunflower Sprout Teacher SVG -->
+          <svg id="teacherSvg" viewBox="0 0 230 245" width="224" height="238" aria-label="向日葵小芽老师 Miss Sprout">
             <defs>
-              <linearGradient id="haloGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fff4c4" />
-                <stop offset="100%" stop-color="#d7f6e6" />
+              <radialGradient id="sunFaceGrad" cx="42%" cy="34%" r="65%">
+                <stop offset="0%" stop-color="#fff199" />
+                <stop offset="65%" stop-color="#ffd23f" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </radialGradient>
+              <linearGradient id="petalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff078" />
+                <stop offset="55%" stop-color="#ffca28" />
+                <stop offset="100%" stop-color="#f58a07" />
+              </linearGradient>
+              <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7be84b" />
+                <stop offset="50%" stop-color="#48be2d" />
+                <stop offset="100%" stop-color="#2c8f1c" />
+              </linearGradient>
+              <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#98f561" />
+                <stop offset="100%" stop-color="#37a623" />
               </linearGradient>
             </defs>
-            <circle cx="110" cy="116" r="96" fill="url(#haloGrad)" />
-            <!-- Sprout leaves -->
-            <ellipse cx="96" cy="24" rx="18" ry="10" transform="rotate(-25 96 24)" fill="#4ec26f" />
-            <ellipse cx="124" cy="24" rx="18" ry="10" transform="rotate(25 124 24)" fill="#67d47f" />
-            <!-- Hair -->
-            <circle cx="110" cy="112" r="78" fill="#5c3d2e" />
-            <!-- Face -->
-            <circle cx="110" cy="120" r="66" fill="#ffe3c8" />
-            <!-- Bangs -->
-            <rect x="52" y="54" width="116" height="30" rx="15" fill="#5c3d2e" />
-            <!-- Eyes -->
-            <g id="eyesOpen">
-              <circle cx="86" cy="108" r="8" fill="#2b211f" />
-              <circle cx="83" cy="105" r="2.8" fill="#ffffff" />
-              <circle cx="134" cy="108" r="8" fill="#2b211f" />
-              <circle cx="131" cy="105" r="2.8" fill="#ffffff" />
+
+            <!-- Soft ground shadow on sunny lawn -->
+            <ellipse cx="112" cy="228" rx="64" ry="13" fill="#3c8b24" opacity="0.32" />
+
+            <!-- Swaying Green Stem + Bouncy Cartoon Leaves -->
+            <g id="sunflowerStemGroup">
+              <path d="M 103 166 Q 112 195 104 224 L 120 224 Q 126 195 121 166 Z"
+                    fill="url(#stemGrad)" stroke="#352310" stroke-width="4" stroke-linejoin="round" />
+              <!-- Left Leaf -->
+              <g id="leafLeft">
+                <path d="M 106 196 C 72 178, 42 188, 36 210 C 56 226, 88 220, 108 205 Z"
+                      fill="url(#leafGrad)" stroke="#352310" stroke-width="4" stroke-linejoin="round" />
+                <path d="M 52 204 Q 78 200 102 202" fill="none" stroke="#246e15" stroke-width="3" stroke-linecap="round" />
+                <ellipse cx="68" cy="194" rx="13" ry="4.5" transform="rotate(-14 68 194)" fill="#ffffff" opacity="0.45" />
+              </g>
+              <!-- Right Leaf -->
+              <g id="leafRight">
+                <path d="M 118 196 C 152 178, 182 188, 188 210 C 168 226, 136 220, 116 205 Z"
+                      fill="url(#leafGrad)" stroke="#352310" stroke-width="4" stroke-linejoin="round" />
+                <path d="M 172 204 Q 146 200 122 202" fill="none" stroke="#246e15" stroke-width="3" stroke-linecap="round" />
+                <ellipse cx="154" cy="194" rx="13" ry="4.5" transform="rotate(14 154 194)" fill="#ffffff" opacity="0.45" />
+              </g>
             </g>
-            <g id="eyesBlink" style="display:none">
-              <line x1="77" y1="108" x2="95" y2="108" stroke="#2b211f" stroke-width="4" stroke-linecap="round" />
-              <line x1="125" y1="108" x2="143" y2="108" stroke="#2b211f" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Sunflower Head (Petals + Sprout Crown + Expressive Face + Synced Mouth) -->
+            <g id="sunflowerHeadGroup">
+              <!-- Little Green Sprout Antenna on Top -->
+              <path d="M 112 24 C 102 6, 84 6, 84 19 C 94 26, 104 26, 112 24 Z"
+                    fill="#6be347" stroke="#352310" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M 112 24 C 122 6, 140 6, 140 19 C 130 26, 120 26, 112 24 Z"
+                    fill="#8cf05e" stroke="#352310" stroke-width="3.5" stroke-linejoin="round" />
+
+              <!-- 12 Plump Golden Petals (Thick Cartoon Outlines) -->
+              <g transform="translate(112, 108)">
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(0)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(30)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(60)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(90)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(120)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(150)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(180)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(210)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(240)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(270)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(300)" />
+                <ellipse cx="0" cy="-68" rx="17" ry="26" fill="url(#petalGrad)" stroke="#352310" stroke-width="3.8" transform="rotate(330)" />
+              </g>
+
+              <!-- Warm Golden Cartoon Face -->
+              <circle cx="112" cy="108" r="56" fill="url(#sunFaceGrad)" stroke="#352310" stroke-width="4.2" />
+              <!-- Jelly Gloss Forehead Highlight -->
+              <ellipse cx="92" cy="70" rx="22" ry="9" transform="rotate(-18 92 70)" fill="#ffffff" opacity="0.58" />
+
+              <!-- Big Glossy Cartoon Eyes -->
+              <g id="eyesOpen">
+                <ellipse cx="89" cy="96" rx="11.5" ry="13.5" fill="#23160c" stroke="#352310" stroke-width="2" />
+                <circle cx="85" cy="90" r="4.5" fill="#ffffff" />
+                <circle cx="93" cy="101" r="2.1" fill="#ffffff" />
+                <ellipse cx="135" cy="96" rx="11.5" ry="13.5" fill="#23160c" stroke="#352310" stroke-width="2" />
+                <circle cx="131" cy="90" r="4.5" fill="#ffffff" />
+                <circle cx="139" cy="101" r="2.1" fill="#ffffff" />
+              </g>
+              <g id="eyesBlink" style="display:none">
+                <path d="M 78 96 Q 89 102 100 96" fill="none" stroke="#352310" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M 124 96 Q 135 102 146 96" fill="none" stroke="#352310" stroke-width="4.5" stroke-linecap="round" />
+              </g>
+              <g id="eyesHappy" style="display:none">
+                <path d="M 78 99 Q 89 85 100 99" fill="none" stroke="#352310" stroke-width="4.8" stroke-linecap="round" />
+                <path d="M 124 99 Q 135 85 146 99" fill="none" stroke="#352310" stroke-width="4.8" stroke-linecap="round" />
+              </g>
+
+              <!-- Rosy Glossy Cheeks -->
+              <ellipse cx="70" cy="116" rx="10" ry="6.5" fill="#ff708d" opacity="0.55" />
+              <ellipse cx="154" cy="116" rx="10" ry="6.5" fill="#ff708d" opacity="0.55" />
+
+              <!-- Exaggerated Crystal-Clear Teaching Mouth (60fps Viseme Synced) -->
+              <g id="teacherMouthGroup" transform="translate(67, 108) scale(0.9)"></g>
             </g>
-            <!-- Rosy cheeks -->
-            <ellipse cx="70" cy="126" rx="11" ry="7" fill="#ff8fab" opacity="0.45" />
-            <ellipse cx="150" cy="126" rx="11" ry="7" fill="#ff8fab" opacity="0.45" />
-            <!-- Embedded teacher mouth (synced with active viseme) -->
-            <g id="teacherMouthGroup" transform="translate(70, 128) scale(0.8)"></g>
           </svg>
 
-          <!-- Mouth Magnifier -->
+          <!-- Sunny Mouth Magnifier -->
           <div class="magnifier-wrap">
             <div class="magnifier-ipa" id="magIpa">/θ/</div>
-            <svg viewBox="0 0 100 68" width="108" height="72" aria-label="Mouth Magnifier">
+            <svg viewBox="0 0 100 68" width="110" height="72" aria-label="口型放大镜">
               <g id="magnifierMouthGroup"></g>
             </svg>
             <div class="magnifier-tag" id="magLabel">口型放大镜</div>
           </div>
+        </div>
+
+        <div class="audio-status-pill" id="audioStatusPill">
+          🎵 正在加载离线童趣语音…
         </div>
 
         <div class="cue-card">
@@ -512,24 +1094,24 @@
         </div>
 
         <div class="controls-row">
-          <button class="btn btn-gold" id="slowMoBtn">🐢 慢放示范：开</button>
-          <button class="btn btn-soft" id="speakWordBtn">🔊 听老师慢读</button>
+          <button class="btn btn-gold btn-sm" id="slowMoBtn">🐢 慢放示范：开</button>
+          <button class="btn btn-sky btn-sm" id="replaySlowBtn">🔊 慢速听口型</button>
         </div>
 
         <div class="viseme-chips" id="visemeChips"></div>
       </section>
 
-      <!-- Right Column: Units, Words + Mouth Coach & Dialogue -->
+      <!-- Right Column: Units, Words, Real Mic Gemini Coaching & Dialogue -->
       <section class="panel">
         <div class="unit-tabs" id="unitTabs"></div>
 
         <div class="mode-switch">
-          <button class="mode-btn active" id="tabWords">🎯 单词跟读 & 口型矫正</button>
-          <button class="mode-btn" id="tabDialogue">💬 3 轮生活情景微对话</button>
+          <button class="mode-btn active" id="tabWords">🎯 单词跟读 & 真麦纠音</button>
+          <button class="mode-btn" id="tabDialogue">💬 3 轮阳光情景微对话</button>
         </div>
 
-        <!-- Mode 1: Words & Pronunciation/Mouth Challenge -->
-        <div id="wordsPane" style="display:flex; flex-direction:column; gap:14px;">
+        <!-- Mode 1: Words & Real Mic Pronunciation Coaching -->
+        <div id="wordsPane" style="display:flex; flex-direction:column; gap:13px;">
           <div class="word-strip" id="wordStrip"></div>
 
           <div class="hero-word-card">
@@ -541,34 +1123,72 @@
                 <div class="phonics-row" id="phonicsRow"></div>
               </div>
             </div>
-            <button class="btn btn-soft" id="speakSentenceBtn">🗣️ 听例句</button>
+            <div class="audio-action-bar">
+              <button class="btn btn-green btn-sm" id="playNormalBtn">🔊 正常读</button>
+              <button class="btn btn-gold btn-sm" id="playSlowBtn">🐢 慢速听口型</button>
+              <button class="btn btn-sky btn-sm" id="playSentenceBtn">🗣️ 听例句</button>
+            </div>
           </div>
 
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong style="font-size:13px;">ARKit 52 BlendShapes 端侧口型模拟滑块（实测后端评分）</strong>
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-soft" style="padding:6px 10px; font-size:12px;" id="presetIdealBtn">✨ 填入标准口型</button>
-                <button class="btn btn-soft" style="padding:6px 10px; font-size:12px;" id="presetMistakeBtn">😅 模拟易错读法</button>
+          <!-- Real Microphone Recording Arena -->
+          <div class="mic-arena">
+            <div class="mic-row">
+              <div class="mic-btn-outer" id="micBtnOuter">
+                <div class="mic-pulse-ring" id="micPulseRing"></div>
+                <button class="mic-btn" id="micRecordBtn" type="button" aria-label="按住或点击录音">
+                  <span class="mic-btn-icon" id="micBtnIcon">🎤</span>
+                  <span class="mic-btn-label" id="micBtnLabel">点我大声说</span>
+                </button>
+              </div>
+
+              <div class="mic-info">
+                <h4 id="micStatusTitle">准备好跟向日葵小芽老师读了吗？</h4>
+                <p id="micStatusHint">点击（或按住）绿色大麦克风读出单词，自动录音 16kHz WAV（最长 6 秒）直连 Gemini 精准打分！</p>
+                <div class="rec-meter-track">
+                  <div class="rec-meter-fill" id="recMeterFill"></div>
+                </div>
               </div>
             </div>
-            <div class="sliders-grid" id="slidersGrid"></div>
-          </div>
 
-          <div class="sim-row">
-            <input class="text-input" id="spokenInput" type="text" placeholder="模拟孩子读出的英文（如 thanks 或 sanks）" />
-            <button class="btn btn-primary" id="assessBtn">🎤 提交发音 + 口型测评</button>
-          </div>
-
-          <div class="feedback-box" id="assessFeedback">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="stars-big" id="fbStars">⭐️⭐️⭐️</div>
-              <span style="font-size:12px; font-weight:800; color:var(--teal);" id="fbScore">得分 95</span>
+            <!-- Quiet / No-Mic Simulation Switch -->
+            <div class="quiet-toggle-row">
+              <label class="switch-label">
+                <input type="checkbox" id="quietModeSwitch" />
+                <span>🤫 无麦克风 / 静音模拟自测（安静环境也能测完整闭环）</span>
+              </label>
+              <span style="font-size:12px; font-weight:800; color:#4f6b32;" id="wavSizeNote">16kHz Mono WAV · 严格 ≤ 512KB</span>
             </div>
-            <p style="margin:6px 0 2px; font-weight:800;" id="fbPraiseZh"></p>
-            <p style="margin:0 0 8px; font-size:13px; color:var(--muted);" id="fbPraiseEn"></p>
-            <div style="font-size:13px; background:#fff; padding:8px 12px; border-radius:12px;">
-              <strong>🔍 口型联动提示（<span id="fbViseme"></span>）：</strong>
+
+            <div class="sim-drawer" id="simDrawer">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:12px;">ARKit BlendShapes 端侧口型模拟滑块</strong>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-wood btn-sm" id="presetIdealBtn" type="button">✨ 标准口型</button>
+                  <button class="btn btn-wood btn-sm" id="presetMistakeBtn" type="button">😅 易错读法</button>
+                </div>
+              </div>
+              <div class="sliders-grid" id="slidersGrid"></div>
+              <div class="sim-row">
+                <input class="text-input" id="spokenInput" type="text" placeholder="模拟孩子读出的英文（如 thanks 或 sanks）" />
+                <button class="btn btn-green btn-sm" id="assessSimBtn" type="button">🚀 静音模拟提交测评</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Positive-Only Star & Sun Feedback -->
+          <div class="feedback-box" id="assessFeedback">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="stars-big" id="fbStars">⭐️⭐️⭐️</div>
+              <div class="meta-badges">
+                <span class="meta-badge" id="fbSunBonus">+75 ☀️ 阳光</span>
+                <span class="meta-badge" id="fbScore">得分 95</span>
+                <span class="meta-badge model" id="fbModel">model: local</span>
+              </div>
+            </div>
+            <p style="margin:6px 0 2px; font-weight:900; font-size:17px;" id="fbPraiseZh"></p>
+            <p style="margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:700;" id="fbPraiseEn"></p>
+            <div style="font-size:13px; background:#fff; border:2px solid var(--outline); padding:8px 12px; border-radius:14px;">
+              <strong>🌻 小嘴巴魔法提示（<span id="fbViseme"></span>）：</strong>
               <span id="fbTipZh"></span>
             </div>
           </div>
@@ -576,38 +1196,106 @@
 
         <!-- Mode 2: 3-Turn Micro-Dialogue -->
         <div id="dialoguePane" class="dialogue-box hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong id="dlgTurnBadge" style="color:var(--teal);">第 1 / 3 轮情景微对话</strong>
-            <button class="btn btn-soft" style="padding:6px 12px; font-size:12px;" id="resetDlgBtn">🔄 重新开始对话</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong id="dlgTurnBadge" style="color:#248a28; font-size:15px;">第 1 / 3 轮情景微对话</strong>
+            <button class="btn btn-wood btn-sm" id="resetDlgBtn">🔄 重新开始对话</button>
           </div>
 
           <div class="teacher-bubble">
-            <h3 id="dlgPromptEn">Hello, little star!</h3>
-            <p id="dlgPromptZh">你好呀小星星！</p>
+            <div style="flex:1; min-width:200px;">
+              <h3 id="dlgPromptEn">Hello, little star!</h3>
+              <p id="dlgPromptZh">你好呀小星星！</p>
+            </div>
+            <button class="btn btn-gold btn-sm" id="playDlgPromptBtn">🔊 听老师提问</button>
           </div>
 
           <div>
-            <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:8px;">点击儿童回复卡片或输入回复，观察左侧虚拟老师口型时间轴同步动画：</div>
+            <div style="font-size:13px; font-weight:800; color:var(--muted); margin-bottom:8px;">点一张草坪回复卡片，或输入英文回应向日葵小芽老师：</div>
             <div class="reply-chips" id="dlgReplyChips"></div>
           </div>
 
           <div class="sim-row">
             <input class="text-input" id="dlgInput" type="text" placeholder="输入孩子说的英文短句…" />
-            <button class="btn btn-primary" id="dlgSendBtn">💬 发送给小芽老师</button>
+            <button class="btn btn-green" id="dlgSendBtn">💬 发送给小芽老师</button>
           </div>
 
           <div class="feedback-box" id="dlgFeedback">
-            <div class="stars-big" id="dlgStars">⭐️⭐️⭐️</div>
-            <p style="margin:6px 0 2px; font-weight:800; font-size:17px;" id="dlgReplyEn"></p>
-            <p style="margin:0 0 10px; font-size:13px; color:var(--muted);" id="dlgReplyZh"></p>
-            <button class="btn btn-gold" id="dlgNextBtn">➡️ 下一轮对话</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="stars-big" id="dlgStars">⭐️⭐️⭐️</div>
+              <div class="meta-badges">
+                <span class="meta-badge" id="dlgSunBonus">+75 ☀️</span>
+                <span class="meta-badge model" id="dlgModel">curriculum_local</span>
+              </div>
+            </div>
+            <p style="margin:6px 0 2px; font-weight:900; font-size:18px;" id="dlgReplyEn"></p>
+            <p style="margin:0 0 10px; font-size:13px; color:var(--muted); font-weight:700;" id="dlgReplyZh"></p>
+            <button class="btn btn-gold" id="dlgNextBtn">➡️ 进入下一轮对话</button>
           </div>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- Parent Gateway Token & Telemetry Modal -->
+  <div class="modal-backdrop" id="parentModal" role="dialog" aria-modal="true" aria-labelledby="parentModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="parentModalTitle">⚙️ 家长设置 · SG 网关鉴权与预算看板</h3>
+        <button class="btn btn-wood btn-sm" id="closeModalBtn">✕ 关闭</button>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="telemetry-box">
+          <small>今日剩余 GCP 免费次数 (calls_remaining_today)</small>
+          <strong id="modalCallsRemaining">-- / --</strong>
+        </div>
+        <div class="telemetry-box">
+          <small>当前 / 最近命中模型 (model_used)</small>
+          <strong id="modalModelUsed">--</strong>
+        </div>
+        <div class="telemetry-box">
+          <small>离线示范音频包 (0 GCP 费用)</small>
+          <strong id="modalAudioCount">检测中…</strong>
+        </div>
+        <div class="telemetry-box">
+          <small>SG 中转网关鉴权状态</small>
+          <strong id="modalAuthStatus">检测中…</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <label for="gatewayTokenInput" style="font-size:13px; font-weight:900;">
+          🔑 SPROUT_GATEWAY_TOKEN（仅保存在本机浏览器 localStorage，自动附带 Authorization: Bearer）
+        </label>
+        <input
+          class="text-input"
+          id="gatewayTokenInput"
+          type="password"
+          autocomplete="off"
+          placeholder="粘贴 oci-main-sg 的 SPROUT_GATEWAY_TOKEN（本地无鉴权可留空）"
+        />
+      </div>
+
+      <div id="modalChainBox" style="font-size:12px; background:#fff; border:2px solid var(--outline); border-radius:14px; padding:9px 12px; color:var(--muted); font-weight:700;">
+        Gemini 5 级免费 Fallback 链：加载中…
+      </div>
+
+      <div style="font-size:12px; color:#245a1a; background:#e9ffd6; border:2px solid var(--outline); border-radius:14px; padding:9px 12px; font-weight:700;">
+        🔒 儿童隐私红线：前端绝不保存 GCP 密钥；离线 MP3 直出零费用；仅在孩子点击录音时采集 ≤6 秒音频，绝不后台静默监听。
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn btn-wood btn-sm" id="clearTokenBtn" type="button">🗑️ 清除 Token</button>
+        <button class="btn btn-green btn-sm" id="saveTokenBtn" type="button">💾 保存并重新连接</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const TOKEN_STORAGE_KEY = "sprout_gateway_token";
+    const MAX_RECORD_MS = 6000;
+    const TARGET_WAV_SAMPLE_RATE = 16000;
+
     const SLIDER_KEYS = [
       { key: "jawOpen", label: "jawOpen (张嘴幅度)" },
       { key: "tongueOut", label: "tongueOut (伸舌尖)" },
@@ -651,70 +1339,129 @@
       activeViseme: "TH_TONGUE",
       slowMo: true,
       stars: 0,
+      sunPoints: 50,
       dlgTurnIndex: 1,
       dlgNextTurn: null,
-      metrics: { ...IDEAL_METRICS.TH_TONGUE }
+      metrics: { ...IDEAL_METRICS.TH_TONGUE },
+      gatewayToken: (localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim(),
+      health: null,
+      lastModelUsed: null,
+      audioManifest: null,
+      audioPlaying: false,
+      activeAudioTimeline: [],
+      activeAudioFocusViseme: "TH_TONGUE",
+      celebrateTimer: null,
+      dialogueTimelineTimers: []
     };
+
+    // Real Microphone Recorder State (Web Audio API -> 16kHz 16-bit Mono WAV)
+    const rec = {
+      isRecording: false,
+      isSubmitting: false,
+      audioCtx: null,
+      mediaStream: null,
+      sourceNode: null,
+      processorNode: null,
+      chunks: [],
+      sampleRate: 48000,
+      startedAt: 0,
+      autoStopTimer: null,
+      pointerDownAt: 0,
+      pointerTriggeredStart: false
+    };
+
+    const audioEl = document.getElementById("lessonAudio");
 
     function lerp(a, b, t) { return a + (b - a) * t; }
 
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (state.gatewayToken) {
+        headers["Authorization"] = `Bearer ${state.gatewayToken}`;
+      }
+      return headers;
+    }
+
+    async function apiFetch(url, options = {}) {
+      const merged = {
+        ...options,
+        headers: authHeaders(options.headers || {})
+      };
+      const res = await fetch(url, merged);
+      if (res.status === 401) {
+        document.getElementById("authBanner").classList.add("visible");
+        updateQuotaPillUI();
+      } else if (res.ok) {
+        document.getElementById("authBanner").classList.remove("visible");
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // 1. Exaggerated Cartoon Mouth SVG (Synced on Sunflower Teacher + Magnifier)
+    // =========================================================================
     function buildMouthSvgMarkup(viseme, p) {
       const profiles = {
-        TH_TONGUE: { w: lerp(48, 58, p), h: lerp(14, 24, p), rx: 12, upperTeeth: true, lowerTeeth: false, tongue: "between", lipW: 5 },
-        F_V_BITE: { w: lerp(50, 62, p), h: lerp(12, 16, p), rx: 9, upperTeeth: true, lowerTeeth: false, tongue: "none", bunny: true, lipW: 5.5 },
-        AE_BIG_OPEN: { w: lerp(48, 66, p), h: lerp(14, 48, p), rx: 18, upperTeeth: true, lowerTeeth: true, tongue: "low", lipW: 5.5 },
-        EE_WIDE_SMILE: { w: lerp(50, 78, p), h: lerp(12, 18, p), rx: 9, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5 },
-        OO_ROUND_LIPS: { w: lerp(46, 28, p), h: lerp(16, 30, p), rx: 15, upperTeeth: false, lowerTeeth: false, tongue: "none", lipW: 7 },
-        R_CURL: { w: lerp(46, 38, p), h: lerp(14, 28, p), rx: 13, upperTeeth: false, lowerTeeth: false, tongue: "curl", lipW: 6.5 },
-        L_TIP_UP: { w: lerp(48, 58, p), h: lerp(14, 30, p), rx: 13, upperTeeth: true, lowerTeeth: false, tongue: "up", lipW: 5 },
-        S_Z_TEETH: { w: lerp(48, 68, p), h: lerp(12, 15, p), rx: 8, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5 },
-        M_B_P_CLOSED: { w: lerp(48, 58, p), h: lerp(12, 3, p), rx: 6, upperTeeth: false, lowerTeeth: false, tongue: "none", closed: p > 0.55, lipW: 6.5 },
-        SH_CH_FUNNEL: { w: lerp(46, 40, p), h: lerp(14, 26, p), rx: 12, upperTeeth: true, lowerTeeth: false, tongue: "none", lipW: 7 }
+        TH_TONGUE: { w: lerp(48, 60, p), h: lerp(15, 26, p), rx: 13, upperTeeth: true, lowerTeeth: false, tongue: "between", lipW: 5.5 },
+        F_V_BITE: { w: lerp(50, 64, p), h: lerp(12, 17, p), rx: 9, upperTeeth: true, lowerTeeth: false, tongue: "none", bunny: true, lipW: 5.8 },
+        AE_BIG_OPEN: { w: lerp(48, 68, p), h: lerp(15, 50, p), rx: 19, upperTeeth: true, lowerTeeth: true, tongue: "low", lipW: 6 },
+        EE_WIDE_SMILE: { w: lerp(50, 80, p), h: lerp(12, 20, p), rx: 10, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5.2 },
+        OO_ROUND_LIPS: { w: lerp(46, 28, p), h: lerp(16, 32, p), rx: 15, upperTeeth: false, lowerTeeth: false, tongue: "none", lipW: 7.5 },
+        R_CURL: { w: lerp(46, 39, p), h: lerp(14, 29, p), rx: 13, upperTeeth: false, lowerTeeth: false, tongue: "curl", lipW: 6.8 },
+        L_TIP_UP: { w: lerp(48, 60, p), h: lerp(14, 32, p), rx: 13, upperTeeth: true, lowerTeeth: false, tongue: "up", lipW: 5.5 },
+        S_Z_TEETH: { w: lerp(48, 70, p), h: lerp(12, 16, p), rx: 8, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5.2 },
+        M_B_P_CLOSED: { w: lerp(48, 60, p), h: lerp(12, 3, p), rx: 6, upperTeeth: false, lowerTeeth: false, tongue: "none", closed: p > 0.55, lipW: 6.8 },
+        SH_CH_FUNNEL: { w: lerp(46, 40, p), h: lerp(14, 28, p), rx: 12, upperTeeth: true, lowerTeeth: false, tongue: "none", lipW: 7.5 }
       };
       const cfg = profiles[viseme] || profiles.AE_BIG_OPEN;
       const cx = 50, cy = 34;
       const x = cx - cfg.w / 2, y = cy - cfg.h / 2;
 
       if (cfg.closed) {
-        return `<path d="M ${cx - cfg.w / 2} ${cy} Q ${cx} ${cy + 5} ${cx + cfg.w / 2} ${cy}" fill="none" stroke="#e75a6b" stroke-width="7" stroke-linecap="round" />`;
+        return `<path d="M ${cx - cfg.w / 2} ${cy} Q ${cx} ${cy + 6} ${cx + cfg.w / 2} ${cy}" fill="none" stroke="#352310" stroke-width="9.5" stroke-linecap="round" />`
+             + `<path d="M ${cx - cfg.w / 2} ${cy} Q ${cx} ${cy + 6} ${cx + cfg.w / 2} ${cy}" fill="none" stroke="#ff5d6c" stroke-width="5.5" stroke-linecap="round" />`;
       }
 
-      let html = `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="#6e1b26" />`;
+      let html = `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="#6e1622" />`;
       if (cfg.upperTeeth) {
-        const th = Math.max(5, cfg.h * 0.28);
-        html += `<rect x="${x + cfg.w * 0.14}" y="${y + 1}" width="${cfg.w * 0.72}" height="${th}" rx="3" fill="#ffffff" />`;
+        const th = Math.max(5.5, cfg.h * 0.28);
+        html += `<rect x="${x + cfg.w * 0.13}" y="${y + 1.5}" width="${cfg.w * 0.74}" height="${th}" rx="3.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8" />`;
       }
       if (cfg.lowerTeeth) {
-        const th = Math.max(4, cfg.h * 0.24);
-        html += `<rect x="${x + cfg.w * 0.16}" y="${y + cfg.h - th - 1}" width="${cfg.w * 0.68}" height="${th}" rx="3" fill="#ffffff" />`;
+        const th = Math.max(4.5, cfg.h * 0.24);
+        html += `<rect x="${x + cfg.w * 0.16}" y="${y + cfg.h - th - 1.5}" width="${cfg.w * 0.68}" height="${th}" rx="3" fill="#ffffff" />`;
       }
       if (cfg.tongue === "between") {
-        const tw = cfg.w * 0.52, th = Math.max(9, cfg.h * 0.54 * p);
-        html += `<rect x="${cx - tw / 2}" y="${cy - th * 0.22}" width="${tw}" height="${th}" rx="${th / 2}" fill="#f98290" stroke="#cc4757" stroke-width="1.4" />`;
+        const tw = cfg.w * 0.54, th = Math.max(10, cfg.h * 0.56 * p);
+        html += `<rect x="${cx - tw / 2}" y="${cy - th * 0.2}" width="${tw}" height="${th}" rx="${th / 2}" fill="#ff8599" stroke="#352310" stroke-width="2" />`;
       } else if (cfg.tongue === "curl") {
-        html += `<path d="M ${cx - cfg.w * 0.28} ${y + cfg.h - 3} Q ${cx} ${cy - cfg.h * 0.28 * p} ${cx + cfg.w * 0.28} ${y + cfg.h - 3} Z" fill="#f98290" />`;
+        html += `<path d="M ${cx - cfg.w * 0.3} ${y + cfg.h - 3} Q ${cx} ${cy - cfg.h * 0.3 * p} ${cx + cfg.w * 0.3} ${y + cfg.h - 3} Z" fill="#ff8599" stroke="#9e2a3b" stroke-width="1.4" />`;
       } else if (cfg.tongue === "up") {
-        html += `<ellipse cx="${cx}" cy="${y + cfg.h * 0.38}" rx="${cfg.w * 0.2}" ry="${cfg.h * 0.28 * p}" fill="#f98290" />`;
+        html += `<ellipse cx="${cx}" cy="${y + cfg.h * 0.38}" rx="${cfg.w * 0.22}" ry="${cfg.h * 0.28 * p}" fill="#ff8599" stroke="#9e2a3b" stroke-width="1.2" />`;
       } else if (cfg.tongue === "low") {
-        html += `<ellipse cx="${cx}" cy="${y + cfg.h - 7}" rx="${cfg.w * 0.3}" ry="${cfg.h * 0.16}" fill="#f98290" />`;
+        html += `<ellipse cx="${cx}" cy="${y + cfg.h - 7}" rx="${cfg.w * 0.32}" ry="${cfg.h * 0.17}" fill="#ff8599" />`;
       }
 
-      html += `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="none" stroke="#e75a6b" stroke-width="${cfg.lipW}" />`;
+      // Thick cartoon outline + bright lip border
+      html += `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="none" stroke="#352310" stroke-width="${cfg.lipW + 3}" />`;
+      html += `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="none" stroke="#ff5d6c" stroke-width="${cfg.lipW - 0.5}" />`;
 
       if (cfg.bunny && p > 0.3) {
-        const bw = cfg.w * 0.46;
-        html += `<rect x="${cx - bw / 2}" y="${cy - 4}" width="${bw}" height="${9 * p}" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />`;
+        const bw = cfg.w * 0.48;
+        html += `<rect x="${cx - bw / 2}" y="${cy - 4.5}" width="${bw}" height="${10 * p}" rx="3" fill="#ffffff" stroke="#352310" stroke-width="1.6" />`;
       }
       return html;
     }
 
-    function renderMouth(progress) {
-      const svg = buildMouthSvgMarkup(state.activeViseme, progress);
+    function renderMouth(progress, overrideViseme = null) {
+      const viseme = overrideViseme || state.activeViseme;
+      const svg = buildMouthSvgMarkup(viseme, progress);
       document.getElementById("magnifierMouthGroup").innerHTML = svg;
       document.getElementById("teacherMouthGroup").innerHTML = svg;
     }
 
-    function selectViseme(visemeId) {
+    function selectViseme(visemeId, updateMouthNow = true) {
+      if (!visemeId) return;
       state.activeViseme = visemeId;
       const spec = state.visemeMap[visemeId];
       if (spec) {
@@ -726,26 +1473,593 @@
       document.querySelectorAll(".viseme-chip").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.viseme === visemeId);
       });
-      renderMouth(1.0);
+      if (updateMouthNow) {
+        renderMouth(1.0);
+      }
     }
 
-    function speakEnglish(text, slow = false) {
+    function triggerTeacherCelebration(stars) {
+      const panel = document.getElementById("teacherPanel");
+      panel.classList.remove("celebrating");
+      void panel.offsetWidth;
+      panel.classList.add("celebrating");
+
+      document.getElementById("eyesOpen").style.display = "none";
+      document.getElementById("eyesBlink").style.display = "none";
+      document.getElementById("eyesHappy").style.display = "inline";
+
+      if (state.celebrateTimer) clearTimeout(state.celebrateTimer);
+      state.celebrateTimer = setTimeout(() => {
+        panel.classList.remove("celebrating");
+        document.getElementById("eyesHappy").style.display = "none";
+        document.getElementById("eyesOpen").style.display = "inline";
+      }, 2100);
+
+      // Spawn floating ☀️ sunshine reward particles!
+      const bankRect = document.getElementById("sunBank").getBoundingClientRect();
+      const burstCount = Math.max(1, Math.min(3, stars));
+      for (let i = 0; i < burstCount; i++) {
+        setTimeout(() => {
+          const el = document.createElement("div");
+          el.className = "sun-float";
+          el.textContent = "+25 ☀️";
+          el.style.left = `${bankRect.left + bankRect.width * 0.45 + (i - 1) * 34}px`;
+          el.style.top = `${bankRect.bottom + 14}px`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1200);
+        }, i * 160);
+      }
+    }
+
+    function addSunAndStars(stars) {
+      const safeStars = Math.max(1, Math.min(3, stars || 1));
+      const bonusSun = safeStars * 25;
+      state.stars += safeStars;
+      state.sunPoints += bonusSun;
+      document.getElementById("starCount").textContent = state.stars;
+      document.getElementById("sunCount").textContent = state.sunPoints;
+      triggerTeacherCelebration(safeStars);
+      return bonusSun;
+    }
+
+    // =========================================================================
+    // 2. Offline MP3 Audio + Millisecond Viseme Lip-Sync (Web Speech fallback)
+    // =========================================================================
+    function clearDialogueTimers() {
+      state.dialogueTimelineTimers.forEach(t => clearTimeout(t));
+      state.dialogueTimelineTimers = [];
+    }
+
+    function stopAllTeacherAudio() {
+      clearDialogueTimers();
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      } catch (_) {}
+      state.audioPlaying = false;
+      state.activeAudioTimeline = [];
+      document.getElementById("teacherPanel").classList.remove("speaking");
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakWebSpeechFallback(text, slow = false) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-US";
       u.rate = slow ? 0.65 : 0.88;
-      u.pitch = 1.1;
+      u.pitch = 1.12;
+      u.onstart = () => document.getElementById("teacherPanel").classList.add("speaking");
+      u.onend = () => document.getElementById("teacherPanel").classList.remove("speaking");
       window.speechSynthesis.speak(u);
     }
 
-    function addStars(count) {
-      state.stars += count;
-      document.getElementById("starCount").textContent = state.stars;
-      const pct = Math.min(100, Math.max(10, (state.stars / 24) * 100));
-      document.getElementById("starFill").style.width = `${pct}%`;
+    function playManifestTrack(audioId, fallbackText, fallbackSlow = false, labelHint = "") {
+      stopAllTeacherAudio();
+      const item = state.audioManifest && state.audioManifest.items ? state.audioManifest.items[audioId] : null;
+      if (!item || !item.url) {
+        document.getElementById("audioStatusPill").textContent = "🔊 降级系统语音朗读";
+        speakWebSpeechFallback(fallbackText, fallbackSlow);
+        return;
+      }
+
+      state.activeAudioTimeline = Array.isArray(item.viseme_timeline) ? item.viseme_timeline : [];
+      state.activeAudioFocusViseme = item.focus_viseme_id || state.activeViseme;
+      selectViseme(state.activeAudioFocusViseme, true);
+
+      audioEl.src = item.url;
+      audioEl.currentTime = 0;
+
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          state.audioPlaying = true;
+          document.getElementById("teacherPanel").classList.add("speaking");
+          document.getElementById("audioStatusPill").textContent =
+            `🎵 离线语音 (${item.voice}) ${labelHint ? "· " + labelHint : ""}`;
+        }).catch(() => {
+          state.audioPlaying = false;
+          document.getElementById("audioStatusPill").textContent = "🔊 Safari 降级系统语音";
+          speakWebSpeechFallback(fallbackText, fallbackSlow);
+        });
+      } else {
+        state.audioPlaying = true;
+        document.getElementById("teacherPanel").classList.add("speaking");
+      }
     }
 
+    audioEl.addEventListener("ended", () => {
+      state.audioPlaying = false;
+      state.activeAudioTimeline = [];
+      document.getElementById("teacherPanel").classList.remove("speaking");
+      selectViseme(state.activeAudioFocusViseme, true);
+    });
+    audioEl.addEventListener("error", () => {
+      state.audioPlaying = false;
+      state.activeAudioTimeline = [];
+      document.getElementById("teacherPanel").classList.remove("speaking");
+    });
+
+    function findActiveCueAtMs(timeline, tMs) {
+      if (!timeline || !timeline.length) return null;
+      for (let i = 0; i < timeline.length; i++) {
+        const c = timeline[i];
+        if (tMs >= c.start_ms && tMs < c.start_ms + c.duration_ms) {
+          const ratio = (tMs - c.start_ms) / Math.max(1, c.duration_ms);
+          // Smooth bell articulation curve inside each viseme cue
+          const env = 0.42 + 0.58 * Math.sin(Math.PI * Math.min(1, Math.max(0, ratio)));
+          return { cue: c, progress: Math.min(1, env * (c.intensity || 1.0)) };
+        }
+      }
+      return null;
+    }
+
+    // 60fps requestAnimationFrame loop driving real-time audio viseme lip-sync & slow-mo magnifier
+    function animationTick(ts) {
+      if (state.audioPlaying && !audioEl.paused) {
+        const tMs = audioEl.currentTime * 1000;
+        const hit = findActiveCueAtMs(state.activeAudioTimeline, tMs);
+        if (hit) {
+          if (hit.cue.viseme_id !== state.activeViseme) {
+            selectViseme(hit.cue.viseme_id, false);
+          }
+          renderMouth(hit.progress, hit.cue.viseme_id);
+        } else {
+          // Gentle smiling rest during silence padding
+          renderMouth(0.28, state.activeAudioFocusViseme);
+        }
+      } else if (state.slowMo) {
+        const p = 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(ts * 0.0024));
+        renderMouth(p);
+      }
+      requestAnimationFrame(animationTick);
+    }
+
+    // =========================================================================
+    // 3. Real Microphone Recording -> Compact 16kHz 16-bit Mono WAV Base64
+    // =========================================================================
+    function downsampleFloat32(buffer, inputRate, outputRate) {
+      if (outputRate >= inputRate) return buffer;
+      const ratio = inputRate / outputRate;
+      const outLen = Math.max(1, Math.round(buffer.length / ratio));
+      const result = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const srcIdx = i * ratio;
+        const low = Math.floor(srcIdx);
+        const high = Math.min(buffer.length - 1, low + 1);
+        const frac = srcIdx - low;
+        result[i] = buffer[low] * (1 - frac) + buffer[high] * frac;
+      }
+      return result;
+    }
+
+    function encodeMono16BitWav(floatSamples, sampleRate) {
+      const numSamples = floatSamples.length;
+      const dataBytes = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataBytes);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataBytes, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);           // PCM header size
+      view.setUint16(20, 1, true);            // PCM format
+      view.setUint16(22, 1, true);            // Mono (1 channel)
+      view.setUint32(24, sampleRate, true);   // 16000 Hz
+      view.setUint32(28, sampleRate * 2, true); // ByteRate
+      view.setUint16(32, 2, true);            // BlockAlign
+      view.setUint16(34, 16, true);           // BitsPerSample
+      writeStr(36, "data");
+      view.setUint32(40, dataBytes, true);
+
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const clamped = Math.max(-1, Math.min(1, floatSamples[i]));
+        view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+        offset += 2;
+      }
+      return new Uint8Array(buffer);
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const slice = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, slice);
+      }
+      return btoa(binary);
+    }
+
+    function mergeFloat32Chunks(chunks) {
+      let total = 0;
+      for (const c of chunks) total += c.length;
+      const merged = new Float32Array(total);
+      let pos = 0;
+      for (const c of chunks) {
+        merged.set(c, pos);
+        pos += c.length;
+      }
+      return merged;
+    }
+
+    function setMicUIState(mode, titleText, hintText) {
+      const outer = document.getElementById("micBtnOuter");
+      const btn = document.getElementById("micRecordBtn");
+      const icon = document.getElementById("micBtnIcon");
+      const label = document.getElementById("micBtnLabel");
+
+      outer.classList.toggle("recording", mode === "recording");
+      btn.classList.toggle("recording", mode === "recording");
+      btn.classList.toggle("busy", mode === "busy");
+
+      if (mode === "recording") {
+        icon.textContent = "⏹️";
+        label.textContent = "说完点我";
+      } else if (mode === "busy") {
+        icon.textContent = "🌻";
+        label.textContent = "打分中…";
+      } else {
+        icon.textContent = "🎤";
+        label.textContent = "点我大声说";
+        document.getElementById("recMeterFill").style.width = "0%";
+        document.getElementById("micPulseRing").style.transform = "scale(0.92)";
+      }
+
+      if (titleText) document.getElementById("micStatusTitle").textContent = titleText;
+      if (hintText) document.getElementById("micStatusHint").textContent = hintText;
+    }
+
+    async function startRealRecording() {
+      if (rec.isRecording || rec.isSubmitting) return;
+      stopAllTeacherAudio();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setMicUIState(
+          "idle",
+          "当前环境暂不支持麦克风（需 HTTPS / Safari）",
+          "请用 https:// 访问，或打开下方「🤫 无麦克风 / 静音模拟自测」开关体验完整闭环！"
+        );
+        document.getElementById("quietModeSwitch").checked = true;
+        document.getElementById("simDrawer").classList.add("open");
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") await ctx.resume();
+
+        const source = ctx.createMediaStreamSource(stream);
+        const processor = ctx.createScriptProcessor(4096, 1, 1);
+
+        rec.chunks = [];
+        rec.sampleRate = ctx.sampleRate || 48000;
+        rec.audioCtx = ctx;
+        rec.mediaStream = stream;
+        rec.sourceNode = source;
+        rec.processorNode = processor;
+        rec.startedAt = performance.now();
+        rec.isRecording = true;
+
+        processor.onaudioprocess = (ev) => {
+          if (!rec.isRecording) return;
+          const input = ev.inputBuffer.getChannelData(0);
+          rec.chunks.push(new Float32Array(input));
+
+          // Live RMS level for pulse ring & elapsed countdown (max 6s)
+          let sumSq = 0;
+          for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+          const rms = Math.sqrt(sumSq / input.length);
+          const norm = Math.min(1, rms * 7.5);
+          const elapsed = performance.now() - rec.startedAt;
+          const pct = Math.min(100, (elapsed / MAX_RECORD_MS) * 100);
+
+          document.getElementById("recMeterFill").style.width = `${pct.toFixed(1)}%`;
+          document.getElementById("micPulseRing").style.transform = `scale(${(0.95 + norm * 0.42).toFixed(2)})`;
+          document.getElementById("micStatusTitle").textContent =
+            `🔴 正在认真听你说「${currentWord().word}」… (${(elapsed / 1000).toFixed(1)}s / 6.0s)`;
+        };
+
+        source.connect(processor);
+        processor.connect(ctx.destination);
+
+        setMicUIState(
+          "recording",
+          `🔴 正在认真听你说「${currentWord().word}」…`,
+          "大声读出来吧！说完再点红色按钮（或松开手指），最长自动录制 6 秒。"
+        );
+
+        rec.autoStopTimer = setTimeout(() => {
+          if (rec.isRecording) stopRealRecordingAndSubmit();
+        }, MAX_RECORD_MS);
+      } catch (err) {
+        setMicUIState(
+          "idle",
+          "麦克风未授权，已为您准备静音模拟模式",
+          `浏览器提示：${err && err.message ? err.message : "请允许 Safari 使用麦克风"}。也可打开下方静音自测开关！`
+        );
+      }
+    }
+
+    async function stopRealRecordingAndSubmit() {
+      if (!rec.isRecording) return;
+      rec.isRecording = false;
+      if (rec.autoStopTimer) {
+        clearTimeout(rec.autoStopTimer);
+        rec.autoStopTimer = null;
+      }
+
+      const elapsedMs = performance.now() - rec.startedAt;
+      try {
+        if (rec.processorNode) {
+          rec.processorNode.disconnect();
+          rec.processorNode.onaudioprocess = null;
+        }
+        if (rec.sourceNode) rec.sourceNode.disconnect();
+        if (rec.mediaStream) rec.mediaStream.getTracks().forEach(t => t.stop());
+        if (rec.audioCtx && rec.audioCtx.state !== "closed") await rec.audioCtx.close();
+      } catch (_) {}
+
+      rec.processorNode = null;
+      rec.sourceNode = null;
+      rec.mediaStream = null;
+      rec.audioCtx = null;
+
+      if (rec.chunks.length === 0 || elapsedMs < 220) {
+        setMicUIState(
+          "idle",
+          "刚才时间太短啦，再试一次吧！",
+          "点一下绿色大麦克风开始说话，说完再点一次提交给向日葵老师。"
+        );
+        return;
+      }
+
+      const merged = mergeFloat32Chunks(rec.chunks);
+      rec.chunks = [];
+      const downsampled = downsampleFloat32(merged, rec.sampleRate, TARGET_WAV_SAMPLE_RATE);
+      // Hard clamp to 6 seconds at 16kHz (= 96,000 samples = ~192KB WAV, well under 512KB)
+      const maxSamples = TARGET_WAV_SAMPLE_RATE * 6;
+      const trimmed = downsampled.length > maxSamples ? downsampled.subarray(0, maxSamples) : downsampled;
+      const wavBytes = encodeMono16BitWav(trimmed, TARGET_WAV_SAMPLE_RATE);
+      const wavBase64 = uint8ToBase64(wavBytes);
+      const kb = (wavBytes.byteLength / 1024).toFixed(1);
+
+      document.getElementById("wavSizeNote").textContent = `最近录音：${kb} KB (16kHz Mono WAV)`;
+      rec.isSubmitting = true;
+      setMicUIState(
+        "busy",
+        `🌻 向日葵小芽老师正在仔细听你的发音 (${kb} KB)…`,
+        "经 oci-main-sg 中转网关送往 Gemini 5 级免费链路听音纠音，请稍等 1-2 秒！"
+      );
+
+      try {
+        await submitPronunciationPayload({
+          target_word: currentWord().word,
+          unit_id: currentUnit().unit_id,
+          primary_viseme_id: currentWord().primary_viseme_id,
+          audio_base64: wavBase64,
+          audio_mime_type: "audio/wav",
+          mouth_metrics: { ...state.metrics, tracking_mode: "arkit_truedepth" }
+        });
+      } finally {
+        rec.isSubmitting = false;
+        setMicUIState(
+          "idle",
+          "想挑战 3 颗星吗？点大麦克风再来一次！",
+          "支持点击开始/结束，或按住说话松手提交（最长 6 秒，自动压缩 16kHz Mono WAV）。"
+        );
+      }
+    }
+
+    // =========================================================================
+    // 4. API Calls & Positive-Only UI Rendering
+    // =========================================================================
+    async function submitPronunciationPayload(payload) {
+      try {
+        const res = await apiFetch("/api/v1/assess-pronunciation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 401) {
+          openParentModal();
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const bonusSun = addSunAndStars(data.stars);
+        if (data.model_used) state.lastModelUsed = data.model_used;
+        selectViseme(data.focus_viseme_id, true);
+
+        document.getElementById("fbStars").textContent = "⭐️".repeat(data.stars);
+        document.getElementById("fbSunBonus").textContent = `+${bonusSun} ☀️ 阳光`;
+        document.getElementById("fbScore").textContent = `综合得分 ${data.overall_score} (${data.provider})`;
+        document.getElementById("fbModel").textContent = data.model_used
+          ? `model: ${data.model_used}`
+          : (data.budget_fallback ? "model: local (预算保护降级)" : `model: ${data.provider}`);
+        document.getElementById("fbPraiseZh").textContent = data.praise_zh;
+        document.getElementById("fbPraiseEn").textContent = data.praise_en;
+        document.getElementById("fbViseme").textContent = data.focus_viseme_id;
+        document.getElementById("fbTipZh").textContent = `${data.mouth_tip_zh} (${data.mouth_tip_en})`;
+        document.getElementById("assessFeedback").classList.add("visible");
+
+        speakWebSpeechFallback(data.praise_en, false);
+        await refreshHealthTelemetry();
+      } catch (err) {
+        document.getElementById("fbStars").textContent = "⭐️⭐️";
+        document.getElementById("fbPraiseZh").textContent = "网络打了个小盹！先检查一下网关连接或稍后再试吧～";
+        document.getElementById("fbPraiseEn").textContent = `Connection note: ${err.message || err}`;
+        document.getElementById("assessFeedback").classList.add("visible");
+      }
+    }
+
+    async function runSimulatedAssessment() {
+      const word = currentWord();
+      const spoken = document.getElementById("spokenInput").value.trim() || word.word;
+      await submitPronunciationPayload({
+        target_word: word.word,
+        unit_id: currentUnit().unit_id,
+        primary_viseme_id: word.primary_viseme_id,
+        recognized_text: spoken,
+        mouth_metrics: { ...state.metrics, tracking_mode: "arkit_truedepth" }
+      });
+    }
+
+    async function submitDialogue(text) {
+      const unit = currentUnit();
+      const res = await apiFetch("/api/v1/dialogue/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          unit_id: unit.unit_id,
+          turn_index: state.dlgTurnIndex,
+          child_utterance: text
+        })
+      });
+      if (res.status === 401) {
+        openParentModal();
+        return;
+      }
+      if (!res.ok) return;
+      const data = await res.json();
+      const bonusSun = addSunAndStars(data.stars);
+      if (data.model_used) state.lastModelUsed = data.model_used;
+      state.dlgNextTurn = data.next_turn_index;
+
+      document.getElementById("dlgStars").textContent = "⭐️".repeat(data.stars);
+      document.getElementById("dlgSunBonus").textContent = `+${bonusSun} ☀️ 阳光`;
+      document.getElementById("dlgModel").textContent = data.model_used
+        ? `model: ${data.model_used}`
+        : `provider: ${data.provider}`;
+      document.getElementById("dlgReplyEn").textContent = data.teacher_reply_en;
+      document.getElementById("dlgReplyZh").textContent = data.teacher_reply_zh;
+      document.getElementById("dlgNextBtn").textContent = data.is_unit_complete
+        ? "🏆 完成本单元对话！再玩一次"
+        : "➡️ 进入下一轮对话";
+      document.getElementById("dlgFeedback").classList.add("visible");
+
+      stopAllTeacherAudio();
+      speakWebSpeechFallback(data.teacher_reply_en, false);
+      (data.viseme_timeline || []).forEach(cue => {
+        const timerId = setTimeout(() => selectViseme(cue.viseme_id, true), cue.start_ms);
+        state.dialogueTimelineTimers.push(timerId);
+      });
+      await refreshHealthTelemetry();
+    }
+
+    // =========================================================================
+    // 5. Health Telemetry, Manifest Loading & Parent Gateway Modal
+    // =========================================================================
+    function updateQuotaPillUI() {
+      const dot = document.getElementById("quotaDot");
+      const text = document.getElementById("quotaText");
+      const h = state.health;
+      if (!h) {
+        text.textContent = "检测网关中…";
+        return;
+      }
+      const budget = h.gcp_budget || {};
+      const rem = budget.calls_remaining_today ?? "--";
+      const limit = budget.daily_call_limit ?? "--";
+      const gem = h.gemini_models || {};
+      const model = state.lastModelUsed || gem.last_model_used || gem.active_model || h.pronunciation_provider || "local";
+
+      const needsAuth = h.gateway_auth_enabled && !state.gatewayToken;
+      dot.className = "quota-dot" + (needsAuth ? " locked" : (rem === 0 ? " warn" : ""));
+      text.textContent = needsAuth
+        ? "🔒 需配置 Token"
+        : `⚡ 剩余 ${rem}/${limit} · ${model}`;
+
+      document.getElementById("modalCallsRemaining").textContent = `${rem} / ${limit} (${budget.timezone || "Asia/Shanghai"})`;
+      document.getElementById("modalModelUsed").textContent = String(model);
+      document.getElementById("modalAuthStatus").textContent = h.gateway_auth_enabled
+        ? (state.gatewayToken ? "✅ 已附带 Bearer Token" : "⚠️ 服务端已开启鉴权，尚未填写 Token")
+        : "🟢 本地免鉴权模式";
+
+      const chain = Array.isArray(gem.chain) && gem.chain.length
+        ? gem.chain.join(" → ")
+        : "默认本地评测 / 未配置云端模型链";
+      document.getElementById("modalChainBox").textContent = `Gemini 5 级免费 Fallback 链：${chain}`;
+    }
+
+    async function refreshHealthTelemetry() {
+      try {
+        const res = await fetch("/health");
+        if (!res.ok) return;
+        state.health = await res.json();
+        updateQuotaPillUI();
+      } catch (_) {}
+    }
+
+    async function loadAudioManifest() {
+      try {
+        const res = await fetch("/assets/audio/manifest.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.audioManifest = data;
+        const count = data.track_count || Object.keys(data.items || {}).length;
+        const kb = data.total_size_bytes ? `${(data.total_size_bytes / 1024).toFixed(0)} KB` : "";
+        document.getElementById("audioStatusPill").textContent = `🎵 离线童趣语音已就绪 · ${data.voice} (${count}条)`;
+        document.getElementById("modalAudioCount").textContent = `✅ ${count} 条 MP3 (${kb})`;
+      } catch (_) {
+        state.audioManifest = null;
+        document.getElementById("audioStatusPill").textContent = "🔊 离线音频未就绪（自动使用系统语音）";
+        document.getElementById("modalAudioCount").textContent = "⚠️ 未找到 manifest.json（系统语音降级）";
+      }
+    }
+
+    function openParentModal() {
+      document.getElementById("gatewayTokenInput").value = state.gatewayToken;
+      refreshHealthTelemetry();
+      document.getElementById("parentModal").classList.add("open");
+    }
+
+    function closeParentModal() {
+      document.getElementById("parentModal").classList.remove("open");
+    }
+
+    // =========================================================================
+    // 6. Curriculum Rendering & Event Wiring
+    // =========================================================================
     function renderSliders() {
       const grid = document.getElementById("slidersGrid");
       grid.innerHTML = "";
@@ -770,6 +2084,7 @@
     function currentWord() { return currentUnit().words[state.wordIdx]; }
 
     function renderUnitAndWord() {
+      if (!state.units.length) return;
       const unit = currentUnit();
       const word = currentWord();
 
@@ -786,6 +2101,7 @@
         btn.onclick = () => {
           state.wordIdx = idx;
           renderUnitAndWord();
+          playManifestTrack(`word:${w.word_id}:normal`, w.word, false, "正常语速");
         };
         strip.appendChild(btn);
       });
@@ -800,17 +2116,19 @@
       document.getElementById("spokenInput").value = word.word;
       state.metrics = { ...(IDEAL_METRICS[word.primary_viseme_id] || IDEAL_METRICS.AE_BIG_OPEN) };
       renderSliders();
-      selectViseme(word.primary_viseme_id);
+      selectViseme(word.primary_viseme_id, true);
       document.getElementById("assessFeedback").classList.remove("visible");
 
       renderDialogueTurn();
     }
 
     function renderDialogueTurn() {
+      if (!state.units.length) return;
       const unit = currentUnit();
       const idx = Math.max(0, Math.min(state.dlgTurnIndex - 1, unit.dialogue_turns.length - 1));
       const script = unit.dialogue_turns[idx];
-      document.getElementById("dlgTurnBadge").textContent = `第 ${script.turn_index} / ${unit.dialogue_turns.length} 轮情景微对话 · ${unit.title_zh}`;
+      document.getElementById("dlgTurnBadge").textContent =
+        `第 ${script.turn_index} / ${unit.dialogue_turns.length} 轮情景微对话 · ${unit.title_zh}`;
       document.getElementById("dlgPromptEn").textContent = script.teacher_prompt_en;
       document.getElementById("dlgPromptZh").textContent = script.teacher_prompt_zh;
       document.getElementById("dlgFeedback").classList.remove("visible");
@@ -827,88 +2145,48 @@
       });
     }
 
-    async function runPronunciationAssessment() {
-      const word = currentWord();
-      const spoken = document.getElementById("spokenInput").value.trim() || word.word;
-      const res = await fetch("/api/v1/assess-pronunciation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          target_word: word.word,
-          unit_id: currentUnit().unit_id,
-          primary_viseme_id: word.primary_viseme_id,
-          recognized_text: spoken,
-          mouth_metrics: { ...state.metrics, tracking_mode: "arkit_truedepth" }
-        })
-      });
-      const data = await res.json();
-      addStars(data.stars);
-      selectViseme(data.focus_viseme_id);
-
-      document.getElementById("fbStars").textContent = "⭐️".repeat(data.stars);
-      document.getElementById("fbScore").textContent = `综合得分 ${data.overall_score} (${data.provider})`;
-      document.getElementById("fbPraiseZh").textContent = data.praise_zh;
-      document.getElementById("fbPraiseEn").textContent = data.praise_en;
-      document.getElementById("fbViseme").textContent = data.focus_viseme_id;
-      document.getElementById("fbTipZh").textContent = `${data.mouth_tip_zh} (${data.mouth_tip_en})`;
-      document.getElementById("assessFeedback").classList.add("visible");
-      speakEnglish(data.praise_en, false);
-    }
-
-    async function submitDialogue(text) {
-      const unit = currentUnit();
-      const res = await fetch("/api/v1/dialogue/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          unit_id: unit.unit_id,
-          turn_index: state.dlgTurnIndex,
-          child_utterance: text
-        })
-      });
-      const data = await res.json();
-      addStars(data.stars);
-      state.dlgNextTurn = data.next_turn_index;
-
-      document.getElementById("dlgStars").textContent = "⭐️".repeat(data.stars);
-      document.getElementById("dlgReplyEn").textContent = data.teacher_reply_en;
-      document.getElementById("dlgReplyZh").textContent = data.teacher_reply_zh;
-      document.getElementById("dlgNextBtn").textContent = data.is_unit_complete ? "🏆 完成本单元对话！重新体验" : "➡️ 进入下一轮对话";
-      document.getElementById("dlgFeedback").classList.add("visible");
-
-      speakEnglish(data.teacher_reply_en, false);
-      // Play returned Viseme timeline on avatar mouth
-      (data.viseme_timeline || []).forEach(cue => {
-        setTimeout(() => selectViseme(cue.viseme_id), cue.start_ms);
-      });
-    }
-
-    async function bootstrap() {
+    async function loadCurriculum() {
       const [phonemesRes, lessonsRes] = await Promise.all([
-        fetch("/api/v1/phonemes"),
-        fetch("/api/v1/lessons")
+        apiFetch("/api/v1/phonemes"),
+        apiFetch("/api/v1/lessons")
       ]);
+
+      if (phonemesRes.status === 401 || lessonsRes.status === 401) {
+        openParentModal();
+        return false;
+      }
+
       const phonemesData = await phonemesRes.json();
       const lessonsData = await lessonsRes.json();
 
-      state.visemes = phonemesData.visemes;
+      state.visemes = phonemesData.visemes || [];
+      state.visemeMap = {};
       state.visemes.forEach(v => { state.visemeMap[v.viseme_id] = v; });
-      state.units = lessonsData.units;
+      state.units = lessonsData.units || [];
 
       const chipsEl = document.getElementById("visemeChips");
+      chipsEl.innerHTML = "";
       state.visemes.forEach(v => {
         const btn = document.createElement("button");
         btn.className = "viseme-chip";
         btn.dataset.viseme = v.viseme_id;
         btn.textContent = `${v.ipa} ${v.display_name_zh}`;
         btn.onclick = () => {
-          selectViseme(v.viseme_id);
-          speakEnglish(v.example_words[0] || "", true);
+          selectViseme(v.viseme_id, true);
+          // Find a matching curriculum word for this viseme so tapping plays real AnaNeural MP3!
+          const allWords = state.units.flatMap(u => u.words);
+          const match = allWords.find(w => w.primary_viseme_id === v.viseme_id);
+          if (match) {
+            playManifestTrack(`word:${match.word_id}:slow`, match.word, true, "口型慢速示范");
+          } else {
+            speakWebSpeechFallback(v.example_words[0] || "", true);
+          }
         };
         chipsEl.appendChild(btn);
       });
 
       const tabsEl = document.getElementById("unitTabs");
+      tabsEl.innerHTML = "";
       state.units.forEach((u, idx) => {
         const btn = document.createElement("button");
         btn.className = "unit-tab";
@@ -923,37 +2201,91 @@
       });
 
       renderUnitAndWord();
+      return true;
+    }
 
-      // Animation loop for slow-motion mouth magnifier
-      function tick(ts) {
-        if (state.slowMo) {
-          const p = 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(ts * 0.0022));
-          renderMouth(p);
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+    async function bootstrap() {
+      await Promise.all([refreshHealthTelemetry(), loadAudioManifest()]);
+      await loadCurriculum();
 
-      // Gentle teacher eye blink every 3.4s
+      requestAnimationFrame(animationTick);
+
+      // Natural Sunflower Teacher eye blink every 3.4s
       setInterval(() => {
+        if (document.getElementById("eyesHappy").style.display === "inline") return;
         document.getElementById("eyesOpen").style.display = "none";
         document.getElementById("eyesBlink").style.display = "inline";
         setTimeout(() => {
+          if (document.getElementById("eyesHappy").style.display === "inline") return;
           document.getElementById("eyesOpen").style.display = "inline";
           document.getElementById("eyesBlink").style.display = "none";
         }, 150);
       }, 3400);
     }
 
-    // Event wiring
+    // Audio Demo Controls
     document.getElementById("slowMoBtn").onclick = () => {
       state.slowMo = !state.slowMo;
       document.getElementById("slowMoBtn").textContent = state.slowMo ? "🐢 慢放示范：开" : "🐢 慢放示范：关";
       if (!state.slowMo) renderMouth(1.0);
     };
-    document.getElementById("speakWordBtn").onclick = () => speakEnglish(currentWord().word, true);
-    document.getElementById("speakSentenceBtn").onclick = () => speakEnglish(currentWord().example_sentence, false);
-    document.getElementById("assessBtn").onclick = runPronunciationAssessment;
+    document.getElementById("playNormalBtn").onclick = () => {
+      const w = currentWord();
+      playManifestTrack(`word:${w.word_id}:normal`, w.word, false, "正常读");
+    };
+    document.getElementById("playSlowBtn").onclick = () => {
+      const w = currentWord();
+      playManifestTrack(`word:${w.word_id}:slow`, w.word, true, "慢速拆音");
+    };
+    document.getElementById("replaySlowBtn").onclick = () => {
+      const w = currentWord();
+      playManifestTrack(`word:${w.word_id}:slow`, w.word, true, "慢速拆音");
+    };
+    document.getElementById("playSentenceBtn").onclick = () => {
+      const w = currentWord();
+      playManifestTrack(`sentence:${w.word_id}`, w.example_sentence, false, "例句示范");
+    };
+    document.getElementById("playDlgPromptBtn").onclick = () => {
+      const unit = currentUnit();
+      const idx = Math.max(0, Math.min(state.dlgTurnIndex - 1, unit.dialogue_turns.length - 1));
+      const script = unit.dialogue_turns[idx];
+      playManifestTrack(
+        `dialogue:${unit.unit_id}:turn_${script.turn_index}`,
+        script.teacher_prompt_en,
+        false,
+        "老师提问"
+      );
+    };
+
+    // Giant Mic Button: supports BOTH tap-to-start/stop AND press-and-hold (>350ms)!
+    const micBtn = document.getElementById("micRecordBtn");
+    micBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (rec.isSubmitting) return;
+      rec.pointerDownAt = performance.now();
+      if (!rec.isRecording) {
+        rec.pointerTriggeredStart = true;
+        startRealRecording();
+      } else {
+        rec.pointerTriggeredStart = false;
+        stopRealRecordingAndSubmit();
+      }
+    });
+    micBtn.addEventListener("pointerup", () => {
+      if (!rec.isRecording || !rec.pointerTriggeredStart) return;
+      const heldMs = performance.now() - rec.pointerDownAt;
+      if (heldMs >= 380) {
+        // User held the button while speaking -> release submits immediately
+        stopRealRecordingAndSubmit();
+      }
+      // If quick tap (< 380ms), keep recording until second tap or 6s auto-stop
+    });
+
+    // Quiet Simulation Mode Switch
+    document.getElementById("quietModeSwitch").addEventListener("change", (e) => {
+      document.getElementById("simDrawer").classList.toggle("open", e.target.checked);
+    });
+    document.getElementById("assessSimBtn").onclick = runSimulatedAssessment;
 
     document.getElementById("presetIdealBtn").onclick = () => {
       const w = currentWord();
@@ -961,7 +2293,6 @@
       document.getElementById("spokenInput").value = w.word;
       renderSliders();
     };
-
     document.getElementById("presetMistakeBtn").onclick = () => {
       const w = currentWord();
       state.metrics = { jawOpen: 0.12, tongueOut: 0.0, mouthSmile: 0.25, mouthPucker: 0.05, mouthFunnel: 0.05, mouthClose: 0.2, mouthRollLower: 0.0 };
@@ -969,13 +2300,13 @@
       renderSliders();
     };
 
+    // Mode Switching
     document.getElementById("tabWords").onclick = () => {
       document.getElementById("tabWords").classList.add("active");
       document.getElementById("tabDialogue").classList.remove("active");
       document.getElementById("wordsPane").classList.remove("hidden");
       document.getElementById("dialoguePane").classList.add("hidden");
     };
-
     document.getElementById("tabDialogue").onclick = () => {
       document.getElementById("tabDialogue").classList.add("active");
       document.getElementById("tabWords").classList.remove("active");
@@ -984,19 +2315,55 @@
       renderDialogueTurn();
     };
 
+    // Dialogue Controls
     document.getElementById("dlgSendBtn").onclick = () => {
-      const text = document.getElementById("dlgInput").value.trim();
-      submitDialogue(text);
+      submitDialogue(document.getElementById("dlgInput").value.trim());
     };
-
     document.getElementById("dlgNextBtn").onclick = () => {
       state.dlgTurnIndex = state.dlgNextTurn || 1;
       renderDialogueTurn();
+      const unit = currentUnit();
+      const script = unit.dialogue_turns[state.dlgTurnIndex - 1];
+      if (script) {
+        playManifestTrack(
+          `dialogue:${unit.unit_id}:turn_${script.turn_index}`,
+          script.teacher_prompt_en,
+          false,
+          "老师提问"
+        );
+      }
     };
-
     document.getElementById("resetDlgBtn").onclick = () => {
       state.dlgTurnIndex = 1;
       renderDialogueTurn();
+    };
+
+    // Parent Modal Controls
+    document.getElementById("parentSettingsBtn").onclick = openParentModal;
+    document.getElementById("quotaPillBtn").onclick = openParentModal;
+    document.getElementById("bannerOpenSettingsBtn").onclick = openParentModal;
+    document.getElementById("closeModalBtn").onclick = closeParentModal;
+    document.getElementById("parentModal").addEventListener("click", (e) => {
+      if (e.target.id === "parentModal") closeParentModal();
+    });
+
+    document.getElementById("saveTokenBtn").onclick = async () => {
+      state.gatewayToken = document.getElementById("gatewayTokenInput").value.trim();
+      if (state.gatewayToken) {
+        localStorage.setItem(TOKEN_STORAGE_KEY, state.gatewayToken);
+      } else {
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+      }
+      await refreshHealthTelemetry();
+      const ok = await loadCurriculum();
+      if (ok) closeParentModal();
+    };
+
+    document.getElementById("clearTokenBtn").onclick = async () => {
+      state.gatewayToken = "";
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      document.getElementById("gatewayTokenInput").value = "";
+      await refreshHealthTelemetry();
     };
 
     bootstrap();
