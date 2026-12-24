@@ -5,6 +5,7 @@ import json
 import os
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from difflib import SequenceMatcher
 from typing import Any, cast
 
@@ -23,6 +24,7 @@ from app.models import (
 from app.services.budget_guard import GCPBudgetGuard
 from app.services.gemini_client import (
     GeminiAuthMode,
+    GeminiModelCooldownRegistry,
     GeminiRESTClient,
     TokenProvider,
 )
@@ -303,19 +305,21 @@ class HeuristicLocalAssessor(PronunciationAssessor):
 
 
 class GeminiAudioPronunciationAssessor(PronunciationAssessor):
-    """Primary cloud assessor using GCP Vertex AI / Gemini 2.5 Flash native audio multimodality.
+    """Primary cloud assessor using GCP Vertex AI / Gemini native audio multimodality
+    with automatic multi-model fallback chain (`gemini-3.5-flash-lite` default).
 
     Sends raw child audio (Base64 WAV/PCM) + target word/phonemes + iPad on-device
-    mouth BlendShape metrics directly to Gemini 2.5 Flash so child mispronunciations
-    are evaluated acoustically instead of being auto-corrected by generic STT.
+    mouth BlendShape metrics directly to Gemini native audio models so child
+    mispronunciations are evaluated acoustically instead of being auto-corrected by STT.
 
     Official auth modes (env vars only; NEVER reuses `agy` Antigravity OAuth):
     1. GCP Vertex AI (priority): `GOOGLE_CLOUD_PROJECT` (+ optional `GOOGLE_CLOUD_LOCATION`,
        `VERTEX_ACCESS_TOKEN` or GCP ADC via `GOOGLE_APPLICATION_CREDENTIALS` / `gcloud`).
-    2. Google AI Studio / Gemini API: `GEMINI_API_KEY` (+ optional `SPROUT_GEMINI_MODEL`).
+    2. Google AI Studio / Gemini API: `GEMINI_API_KEY` (+ optional `SPROUT_GEMINI_MODEL`
+       and `SPROUT_GEMINI_FALLBACK_MODELS`).
 
     Gracefully falls back to `HeuristicLocalAssessor` when audio is omitted,
-    credentials are absent, or any network/parse error occurs.
+    credentials are absent, or all cloud models fail / exceed budget.
     """
 
     def __init__(
@@ -325,10 +329,12 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
         location: str | None = None,
         api_key: str | None = None,
         model: str | None = None,
+        fallback_models: Sequence[str] | None = None,
         vertex_access_token: str | None = None,
         auth_mode: GeminiAuthMode = "auto",
         fallback: HeuristicLocalAssessor | None = None,
         timeout_seconds: float = 15.0,
+        cooldown_registry: GeminiModelCooldownRegistry | None = None,
         token_provider: TokenProvider | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         client: GeminiRESTClient | None = None,
@@ -342,9 +348,11 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
             location=location,
             api_key=api_key,
             model=model,
+            fallback_models=fallback_models,
             vertex_access_token=vertex_access_token,
             auth_mode=auth_mode,
             timeout_seconds=timeout_seconds,
+            cooldown_registry=cooldown_registry,
             token_provider=token_provider,
             transport=transport,
         )
@@ -478,8 +486,8 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
         payload = self.build_multimodal_payload(request, audio_b64, mime_type=mime_type)
 
         try:
-            raw_response = await self.client.generate_content(payload)
-            return self._parse_gemini_response(raw_response, request)
+            raw_response, model_used = await self.client.generate_content_with_model(payload)
+            return self._parse_gemini_response(raw_response, request, model_used=model_used)
         except Exception:
             return await self.fallback.assess(request)
 
@@ -500,6 +508,7 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
         self,
         raw_response: dict[str, Any],
         request: PronunciationAssessRequest,
+        model_used: str | None = None,
     ) -> PronunciationAssessResponse:
         text = GeminiRESTClient.extract_text(raw_response)
         if not text:
@@ -593,6 +602,7 @@ class GeminiAudioPronunciationAssessor(PronunciationAssessor):
             mouth_tip_zh=mouth_tip_zh,
             mouth_tip_en=mouth_tip_en,
             phoneme_scores=phoneme_scores,
+            model_used=model_used,
         )
 
 
@@ -732,6 +742,7 @@ class AzureSpeechAssessor(PronunciationAssessor):
 def build_pronunciation_assessor(
     curriculum: CurriculumStore,
     budget_guard: GCPBudgetGuard | None = None,
+    cooldown_registry: GeminiModelCooldownRegistry | None = None,
 ) -> PronunciationAssessor:
     """Resolve active pronunciation assessor by priority:
 
@@ -750,6 +761,7 @@ def build_pronunciation_assessor(
                 curriculum=curriculum,
                 auth_mode="vertex",
                 budget_guard=budget_guard,
+                cooldown_registry=cooldown_registry,
             )
             return vertex_assessor if vertex_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
         if explicit in ("gemini_api", "ai_studio", "aistudio"):
@@ -757,6 +769,7 @@ def build_pronunciation_assessor(
                 curriculum=curriculum,
                 auth_mode="api_key",
                 budget_guard=budget_guard,
+                cooldown_registry=cooldown_registry,
             )
             return api_assessor if api_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
         if explicit == "gemini":
@@ -764,6 +777,7 @@ def build_pronunciation_assessor(
                 curriculum=curriculum,
                 auth_mode="auto",
                 budget_guard=budget_guard,
+                cooldown_registry=cooldown_registry,
             )
             return gemini_assessor if gemini_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
         if explicit in ("azure", "azure_speech"):
@@ -774,6 +788,7 @@ def build_pronunciation_assessor(
         curriculum=curriculum,
         auth_mode="vertex",
         budget_guard=budget_guard,
+        cooldown_registry=cooldown_registry,
     )
     if gemini_vertex.is_configured:
         return gemini_vertex
@@ -782,6 +797,7 @@ def build_pronunciation_assessor(
         curriculum=curriculum,
         auth_mode="api_key",
         budget_guard=budget_guard,
+        cooldown_registry=cooldown_registry,
     )
     if gemini_api.is_configured:
         return gemini_api

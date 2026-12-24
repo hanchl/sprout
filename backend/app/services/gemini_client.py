@@ -1,19 +1,199 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
-from collections.abc import Awaitable, Callable
+import threading
+import time
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any, Literal
 
 import httpx
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+logger = logging.getLogger(__name__)
+
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.7-flash",
+)
 DEFAULT_GCP_LOCATION = "us-central1"
 GCP_CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
+
+TRANSIENT_COOLDOWN_SECONDS = 60.0
+NOT_FOUND_COOLDOWN_SECONDS = 3600.0
+DEEP_THINKING_TIMEOUT_SECONDS = 10.0
+
+DEEP_THINKING_EXACT_MODELS: frozenset[str] = frozenset(
+    {
+        "gemini-3.5-flash",
+        "gemini-3.7-flash",
+    }
+)
 
 GeminiAuthMode = Literal["auto", "vertex", "api_key"]
 ResolvedGeminiMode = Literal["vertex", "api_key", "none"]
 TokenProvider = Callable[[], Awaitable[str | None]]
+
+
+def is_deep_thinking_model(model: str) -> bool:
+    """Identify models that enable deep thinking by default and need tighter latency guards."""
+    lower = model.strip().lower()
+    if lower in DEEP_THINKING_EXACT_MODELS:
+        return True
+    return lower.startswith(("gemini-3.5-flash", "gemini-3.7-flash")) and "lite" not in lower
+
+
+def resolve_gemini_model_chain(
+    model: str | None = None,
+    fallback_models: Sequence[str] | None = None,
+) -> tuple[str, ...]:
+    """Resolve the ordered, deduplicated Gemini fallback model chain.
+
+    Precedence:
+    - Base chain: explicit `fallback_models` arg > `SPROUT_GEMINI_FALLBACK_MODELS` (comma-separated)
+      > `DEFAULT_GEMINI_FALLBACK_MODELS`.
+    - Primary model: explicit `model` arg > `SPROUT_GEMINI_MODEL`. If non-empty, placed first
+      in the chain and deduplicated.
+    """
+    if fallback_models is not None:
+        base_chain = [m.strip() for m in fallback_models if isinstance(m, str) and m.strip()]
+    else:
+        raw_env_chain = os.getenv("SPROUT_GEMINI_FALLBACK_MODELS", "").strip()
+        if raw_env_chain:
+            base_chain = [part.strip() for part in raw_env_chain.split(",") if part.strip()]
+        else:
+            base_chain = list(DEFAULT_GEMINI_FALLBACK_MODELS)
+
+    primary = (
+        os.getenv("SPROUT_GEMINI_MODEL", "").strip()
+        if model is None
+        else model.strip()
+    )
+
+    combined: list[str] = []
+    if primary:
+        combined.append(primary)
+    combined.extend(base_chain)
+
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for name in combined:
+        if name and name not in seen:
+            seen.add(name)
+            deduped.append(name)
+
+    if not deduped:
+        return (DEFAULT_GEMINI_MODEL,)
+    return tuple(deduped)
+
+
+class GeminiModelCooldownRegistry:
+    """Thread-safe in-memory cooldown tracker for Gemini fallback model rotation."""
+
+    def __init__(self, clock: Callable[[], float] | None = None) -> None:
+        self._clock: Callable[[], float] = clock or time.monotonic
+        self._lock = threading.Lock()
+        self._cooldowns: dict[str, tuple[float, str]] = {}
+        self._unsupported_thinking_config: set[str] = set()
+
+    def _prune_expired_locked(self, now: float) -> None:
+        expired = [name for name, (expires_at, _) in self._cooldowns.items() if expires_at <= now]
+        for name in expired:
+            del self._cooldowns[name]
+
+    def mark_cooldown(self, model: str, duration_seconds: float, reason: str = "") -> None:
+        if duration_seconds <= 0:
+            return
+        now = self._clock()
+        new_expiry = now + duration_seconds
+        with self._lock:
+            self._prune_expired_locked(now)
+            existing = self._cooldowns.get(model)
+            if existing is None or new_expiry > existing[0]:
+                self._cooldowns[model] = (new_expiry, reason)
+
+    def clear_cooldown(self, model: str) -> None:
+        with self._lock:
+            self._cooldowns.pop(model, None)
+
+    def remaining_seconds(self, model: str) -> float:
+        now = self._clock()
+        with self._lock:
+            self._prune_expired_locked(now)
+            entry = self._cooldowns.get(model)
+            if entry is None:
+                return 0.0
+            return max(0.0, entry[0] - now)
+
+    def is_in_cooldown(self, model: str) -> bool:
+        return self.remaining_seconds(model) > 0.0
+
+    def mark_thinking_config_unsupported(self, model: str) -> None:
+        with self._lock:
+            self._unsupported_thinking_config.add(model)
+
+    def is_thinking_config_unsupported(self, model: str) -> bool:
+        with self._lock:
+            return model in self._unsupported_thinking_config
+
+    def select_attempt_order(self, models: Sequence[str]) -> list[str]:
+        """Return models to try in order, skipping cooling models.
+
+        If every model in `models` is currently in cooldown, return a single-element list
+        containing the earliest-expiring model (tie-breaking by chain order) to avoid deadlock.
+        """
+        if not models:
+            return []
+        now = self._clock()
+        with self._lock:
+            self._prune_expired_locked(now)
+            available = [m for m in models if m not in self._cooldowns]
+            if available:
+                return available
+            earliest_model = min(models, key=lambda m: self._cooldowns[m][0])
+            return [earliest_model]
+
+    def cooldown_snapshot(self, models: Sequence[str] | None = None) -> dict[str, float]:
+        """Return `{model: remaining_seconds}` for currently cooling models (secret-free)."""
+        now = self._clock()
+        with self._lock:
+            self._prune_expired_locked(now)
+            result: dict[str, float] = {}
+            ordered_keys = list(models) if models is not None else list(self._cooldowns.keys())
+            for name in ordered_keys:
+                entry = self._cooldowns.get(name)
+                if entry is not None and entry[0] > now:
+                    result[name] = round(max(0.1, entry[0] - now), 1)
+            for name, entry in self._cooldowns.items():
+                if name not in result and entry[0] > now:
+                    result[name] = round(max(0.1, entry[0] - now), 1)
+            return result
+
+
+def get_model_chain_status(
+    fallback_models: Sequence[str] | None = None,
+    cooldown_registry: GeminiModelCooldownRegistry | None = None,
+    last_model_used: str | None = None,
+) -> dict[str, Any]:
+    """Build a secret-free status snapshot of the Gemini model chain and cooldowns."""
+    chain = (
+        tuple(fallback_models)
+        if fallback_models is not None
+        else resolve_gemini_model_chain()
+    )
+    registry = cooldown_registry or GeminiModelCooldownRegistry()
+    cooldowns = registry.cooldown_snapshot(chain)
+    attempt_order = registry.select_attempt_order(chain)
+    return {
+        "chain": list(chain),
+        "active_model": attempt_order[0] if attempt_order else None,
+        "cooldowns": cooldowns,
+        "last_model_used": last_model_used,
+    }
 
 
 async def _default_adc_token_lookup() -> str | None:
@@ -59,7 +239,8 @@ async def _default_adc_token_lookup() -> str | None:
 
 
 class GeminiRESTClient:
-    """Official GCP Vertex AI (priority) & Google AI Studio Gemini REST client.
+    """Official GCP Vertex AI (priority) & Google AI Studio Gemini REST client
+    with automatic multi-model fallback chain and per-model cooldown protection.
 
     Auth resolution (environment variables only; never hardcodes or prints secrets,
     and NEVER borrows or reuses `agy` Antigravity OAuth credentials):
@@ -74,9 +255,14 @@ class GeminiRESTClient:
         location: str | None = None,
         api_key: str | None = None,
         model: str | None = None,
+        fallback_models: Sequence[str] | None = None,
         vertex_access_token: str | None = None,
         auth_mode: GeminiAuthMode = "auto",
         timeout_seconds: float = 15.0,
+        thinking_model_timeout_seconds: float = DEEP_THINKING_TIMEOUT_SECONDS,
+        transient_cooldown_seconds: float = TRANSIENT_COOLDOWN_SECONDS,
+        not_found_cooldown_seconds: float = NOT_FOUND_COOLDOWN_SECONDS,
+        cooldown_registry: GeminiModelCooldownRegistry | None = None,
         token_provider: TokenProvider | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
@@ -87,9 +273,11 @@ class GeminiRESTClient:
             os.getenv("GOOGLE_CLOUD_LOCATION", DEFAULT_GCP_LOCATION) if location is None else location
         ).strip() or DEFAULT_GCP_LOCATION
         self.api_key = (os.getenv("GEMINI_API_KEY", "") if api_key is None else api_key).strip()
-        self.model = (
-            os.getenv("SPROUT_GEMINI_MODEL", DEFAULT_GEMINI_MODEL) if model is None else model
-        ).strip() or DEFAULT_GEMINI_MODEL
+        self.fallback_models: tuple[str, ...] = resolve_gemini_model_chain(
+            model=model,
+            fallback_models=fallback_models,
+        )
+        self.model: str = self.fallback_models[0]
         self.vertex_access_token = (
             os.getenv("VERTEX_ACCESS_TOKEN", "")
             if vertex_access_token is None
@@ -97,8 +285,13 @@ class GeminiRESTClient:
         ).strip()
         self.auth_mode: GeminiAuthMode = auth_mode
         self.timeout_seconds = timeout_seconds
+        self.thinking_model_timeout_seconds = thinking_model_timeout_seconds
+        self.transient_cooldown_seconds = transient_cooldown_seconds
+        self.not_found_cooldown_seconds = not_found_cooldown_seconds
+        self.cooldown_registry = cooldown_registry or GeminiModelCooldownRegistry()
         self._token_provider = token_provider
         self._transport = transport
+        self.last_model_used: str | None = None
 
     @property
     def resolved_mode(self) -> ResolvedGeminiMode:
@@ -116,7 +309,8 @@ class GeminiRESTClient:
     def is_configured(self) -> bool:
         return self.resolved_mode != "none"
 
-    def build_endpoint_url(self) -> str:
+    def build_endpoint_url(self, model: str | None = None) -> str:
+        target_model = (model or self.model).strip() or DEFAULT_GEMINI_MODEL
         mode = self.resolved_mode
         if mode == "vertex":
             if self.location == "global":
@@ -125,10 +319,10 @@ class GeminiRESTClient:
                 host = f"{self.location}-aiplatform.googleapis.com"
             return (
                 f"https://{host}/v1/projects/{self.project_id}"
-                f"/locations/{self.location}/publishers/google/models/{self.model}:generateContent"
+                f"/locations/{self.location}/publishers/google/models/{target_model}:generateContent"
             )
         if mode == "api_key":
-            return f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+            return f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent"
         raise RuntimeError("Gemini client is not configured with Vertex AI or Gemini API credentials.")
 
     async def resolve_vertex_token(self) -> str | None:
@@ -155,18 +349,213 @@ class GeminiRESTClient:
             }
         raise RuntimeError("Gemini client is not configured.")
 
-    async def generate_content(self, payload: dict[str, Any]) -> dict[str, Any]:
-        endpoint = self.build_endpoint_url()
+    def _timeout_for_model(self, model: str) -> float:
+        if is_deep_thinking_model(model):
+            return min(self.timeout_seconds, self.thinking_model_timeout_seconds)
+        return self.timeout_seconds
+
+    def _prepare_payload_for_model(
+        self,
+        payload: dict[str, Any],
+        model: str,
+    ) -> tuple[dict[str, Any], bool]:
+        """Inject lightweight `thinkingConfig` for deep-thinking models without mutating caller input."""
+        if not is_deep_thinking_model(model):
+            return payload, False
+        if self.cooldown_registry.is_thinking_config_unsupported(model):
+            return payload, False
+
+        gen_cfg = payload.get("generationConfig")
+        if isinstance(gen_cfg, dict) and "thinkingConfig" in gen_cfg:
+            return payload, False
+
+        cloned = dict(payload)
+        new_gen_cfg = dict(gen_cfg) if isinstance(gen_cfg, dict) else {}
+        new_gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+        cloned["generationConfig"] = new_gen_cfg
+        return cloned, True
+
+    def get_model_chain_status(self) -> dict[str, Any]:
+        """Return secret-free model fallback chain order and active cooldown seconds."""
+        return get_model_chain_status(
+            fallback_models=self.fallback_models,
+            cooldown_registry=self.cooldown_registry,
+            last_model_used=self.last_model_used,
+        )
+
+    async def generate_content_with_model(
+        self,
+        payload: dict[str, Any],
+    ) -> tuple[dict[str, Any], str]:
+        """Invoke Gemini across the fallback chain with cooldown rotation; returns `(json, model_used)`."""
         headers = await self.build_headers()
+        attempt_models = self.cooldown_registry.select_attempt_order(self.fallback_models)
+        if not attempt_models:
+            raise RuntimeError("No Gemini models configured in fallback chain.")
 
         client_kwargs: dict[str, Any] = {"timeout": self.timeout_seconds}
         if self._transport is not None:
             client_kwargs["transport"] = self._transport
 
+        last_error: Exception | None = None
+        attempts = 0
+
         async with httpx.AsyncClient(**client_kwargs) as client:
-            resp = await client.post(endpoint, headers=headers, json=payload)
-            resp.raise_for_status()
-            return resp.json()
+            for model_name in attempt_models:
+                attempts += 1
+                endpoint = self.build_endpoint_url(model=model_name)
+                req_timeout = self._timeout_for_model(model_name)
+                effective_payload, injected_thinking = self._prepare_payload_for_model(
+                    payload, model_name
+                )
+
+                try:
+                    resp = await client.post(
+                        endpoint,
+                        headers=headers,
+                        json=effective_payload,
+                        timeout=req_timeout,
+                    )
+                except httpx.TimeoutException as exc:
+                    last_error = exc
+                    self.cooldown_registry.mark_cooldown(
+                        model_name,
+                        self.transient_cooldown_seconds,
+                        reason="timeout",
+                    )
+                    logger.warning(
+                        "Gemini model=%s timed out after %.1fs; applying %.0fs cooldown",
+                        model_name,
+                        req_timeout,
+                        self.transient_cooldown_seconds,
+                    )
+                    continue
+                except httpx.RequestError as exc:
+                    last_error = exc
+                    self.cooldown_registry.mark_cooldown(
+                        model_name,
+                        self.transient_cooldown_seconds,
+                        reason="network_error",
+                    )
+                    logger.warning(
+                        "Gemini model=%s network error (%s); applying %.0fs cooldown",
+                        model_name,
+                        type(exc).__name__,
+                        self.transient_cooldown_seconds,
+                    )
+                    continue
+
+                # If we auto-injected thinkingConfig and the model rejected it with HTTP 400,
+                # strip thinkingConfig and retry once on the SAME model so we never mis-kill it.
+                if resp.status_code == 400 and injected_thinking:
+                    self.cooldown_registry.mark_thinking_config_unsupported(model_name)
+                    logger.info(
+                        "Gemini model=%s returned HTTP 400 with thinkingConfig; retrying once without it",
+                        model_name,
+                    )
+                    try:
+                        resp = await client.post(
+                            endpoint,
+                            headers=headers,
+                            json=payload,
+                            timeout=req_timeout,
+                        )
+                    except httpx.TimeoutException as exc:
+                        last_error = exc
+                        self.cooldown_registry.mark_cooldown(
+                            model_name,
+                            self.transient_cooldown_seconds,
+                            reason="timeout",
+                        )
+                        logger.warning(
+                            "Gemini model=%s retry timed out after %.1fs; applying %.0fs cooldown",
+                            model_name,
+                            req_timeout,
+                            self.transient_cooldown_seconds,
+                        )
+                        continue
+                    except httpx.RequestError as exc:
+                        last_error = exc
+                        self.cooldown_registry.mark_cooldown(
+                            model_name,
+                            self.transient_cooldown_seconds,
+                            reason="network_error",
+                        )
+                        logger.warning(
+                            "Gemini model=%s retry network error (%s); applying %.0fs cooldown",
+                            model_name,
+                            type(exc).__name__,
+                            self.transient_cooldown_seconds,
+                        )
+                        continue
+
+                if 200 <= resp.status_code < 300:
+                    data = resp.json()
+                    self.cooldown_registry.clear_cooldown(model_name)
+                    self.last_model_used = model_name
+                    logger.info(
+                        "Gemini generateContent succeeded: mode=%s model_used=%s attempts=%d",
+                        self.resolved_mode,
+                        model_name,
+                        attempts,
+                    )
+                    return data, model_name
+
+                status = resp.status_code
+                last_error = httpx.HTTPStatusError(
+                    f"Gemini model '{model_name}' failed with HTTP {status}",
+                    request=resp.request,
+                    response=resp,
+                )
+
+                if status == 404:
+                    self.cooldown_registry.mark_cooldown(
+                        model_name,
+                        self.not_found_cooldown_seconds,
+                        reason="http_404",
+                    )
+                    logger.warning(
+                        "Gemini model=%s returned HTTP 404 (unavailable); applying %.0fs cooldown",
+                        model_name,
+                        self.not_found_cooldown_seconds,
+                    )
+                    continue
+
+                if status in (429, 503) or status >= 500:
+                    self.cooldown_registry.mark_cooldown(
+                        model_name,
+                        self.transient_cooldown_seconds,
+                        reason=f"http_{status}",
+                    )
+                    logger.warning(
+                        "Gemini model=%s returned HTTP %d; applying %.0fs cooldown",
+                        model_name,
+                        status,
+                        self.transient_cooldown_seconds,
+                    )
+                    continue
+
+                if status in (401, 403):
+                    logger.warning(
+                        "Gemini auth failed with HTTP %d on model=%s; aborting fallback chain",
+                        status,
+                        model_name,
+                    )
+                    raise last_error
+
+                logger.warning(
+                    "Gemini model=%s returned HTTP %d; trying next fallback model",
+                    model_name,
+                    status,
+                )
+
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError("All configured Gemini fallback models failed.")
+
+    async def generate_content(self, payload: dict[str, Any]) -> dict[str, Any]:
+        data, _ = await self.generate_content_with_model(payload)
+        return data
 
     @staticmethod
     def extract_text(response_json: dict[str, Any]) -> str:

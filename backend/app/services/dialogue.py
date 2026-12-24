@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Sequence
 from typing import Any, Protocol
 
 import httpx
@@ -18,6 +19,7 @@ from app.models import (
 from app.services.budget_guard import GCPBudgetGuard
 from app.services.gemini_client import (
     GeminiAuthMode,
+    GeminiModelCooldownRegistry,
     GeminiRESTClient,
     TokenProvider,
 )
@@ -142,9 +144,11 @@ class GeminiDialogueProvider:
         location: str | None = None,
         api_key: str | None = None,
         model: str | None = None,
+        fallback_models: Sequence[str] | None = None,
         vertex_access_token: str | None = None,
         auth_mode: GeminiAuthMode = "auto",
         timeout_seconds: float = 10.0,
+        cooldown_registry: GeminiModelCooldownRegistry | None = None,
         token_provider: TokenProvider | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         client: GeminiRESTClient | None = None,
@@ -154,12 +158,15 @@ class GeminiDialogueProvider:
             location=location,
             api_key=api_key,
             model=model,
+            fallback_models=fallback_models,
             vertex_access_token=vertex_access_token,
             auth_mode=auth_mode,
             timeout_seconds=timeout_seconds,
+            cooldown_registry=cooldown_registry,
             token_provider=token_provider,
             transport=transport,
         )
+        self.last_model_used: str | None = None
 
     @property
     def is_configured(self) -> bool:
@@ -207,19 +214,29 @@ class GeminiDialogueProvider:
             },
         }
 
+    async def generate_reply_with_model(
+        self,
+        unit: LessonUnit,
+        script: DialogueTurnScript,
+        child_utterance: str,
+    ) -> tuple[str | None, str | None]:
+        if not self.is_configured:
+            return None, None
+
+        payload = self.build_request_payload(unit, script, child_utterance)
+        response_json, model_used = await self.client.generate_content_with_model(payload)
+        self.last_model_used = model_used
+        text = GeminiRESTClient.extract_text(response_json)
+        return (text or None), model_used
+
     async def generate_reply(
         self,
         unit: LessonUnit,
         script: DialogueTurnScript,
         child_utterance: str,
     ) -> str | None:
-        if not self.is_configured:
-            return None
-
-        payload = self.build_request_payload(unit, script, child_utterance)
-        response_json = await self.client.generate_content(payload)
-        text = GeminiRESTClient.extract_text(response_json)
-        return text or None
+        text, _ = await self.generate_reply_with_model(unit, script, child_utterance)
+        return text
 
 
 class OpenAICompatibleDialogueProvider:
@@ -323,6 +340,7 @@ class ChildSafeDialogueService:
         default_reply_en = script.praise_en if matched_keyword else script.gentle_recast_en
         reply_zh = script.praise_zh if matched_keyword else script.gentle_recast_zh
         provider_name = "curriculum_local"
+        model_used: str | None = None
         reply_en = default_reply_en
         budget_fallback = False
 
@@ -334,9 +352,15 @@ class ChildSafeDialogueService:
                     budget_fallback = True
                 else:
                     try:
-                        llm_reply = await self.external_provider.generate_reply(
-                            unit, script, request.child_utterance
-                        )
+                        candidate_model: str | None = None
+                        if hasattr(self.external_provider, "generate_reply_with_model"):
+                            llm_reply, candidate_model = await self.external_provider.generate_reply_with_model(  # type: ignore[attr-defined]
+                                unit, script, request.child_utterance
+                            )
+                        else:
+                            llm_reply = await self.external_provider.generate_reply(
+                                unit, script, request.child_utterance
+                            )
                         if llm_reply:
                             normalized_llm = " ".join(llm_reply.strip().split())
                             safe_reply = enforce_child_safe_reply(
@@ -350,6 +374,7 @@ class ChildSafeDialogueService:
                                         "external_llm_safe",
                                     )
                                 )
+                                model_used = candidate_model
                             reply_en = safe_reply
                     except Exception:
                         reply_en = default_reply_en
@@ -374,6 +399,7 @@ class ChildSafeDialogueService:
             focus_viseme_id=script.target_viseme_id,
             viseme_timeline=timeline,
             provider=provider_name,
+            model_used=model_used,
             budget_fallback=budget_fallback,
         )
 
@@ -381,6 +407,7 @@ class ChildSafeDialogueService:
 def build_dialogue_service(
     curriculum: CurriculumStore,
     budget_guard: GCPBudgetGuard | None = None,
+    cooldown_registry: GeminiModelCooldownRegistry | None = None,
 ) -> ChildSafeDialogueService:
     """Resolve active child-safe dialogue provider by priority:
 
@@ -397,21 +424,27 @@ def build_dialogue_service(
                 curriculum=curriculum, external_provider=None, budget_guard=budget_guard
             )
         if explicit in ("vertex", "gcp", "gemini_vertex", "vertex_ai"):
-            vertex_dlg = GeminiDialogueProvider(auth_mode="vertex")
+            vertex_dlg = GeminiDialogueProvider(
+                auth_mode="vertex", cooldown_registry=cooldown_registry
+            )
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=vertex_dlg if vertex_dlg.is_configured else None,
                 budget_guard=budget_guard,
             )
         if explicit in ("gemini_api", "ai_studio", "aistudio"):
-            api_dlg = GeminiDialogueProvider(auth_mode="api_key")
+            api_dlg = GeminiDialogueProvider(
+                auth_mode="api_key", cooldown_registry=cooldown_registry
+            )
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=api_dlg if api_dlg.is_configured else None,
                 budget_guard=budget_guard,
             )
         if explicit == "gemini":
-            gemini_dlg = GeminiDialogueProvider(auth_mode="auto")
+            gemini_dlg = GeminiDialogueProvider(
+                auth_mode="auto", cooldown_registry=cooldown_registry
+            )
             return ChildSafeDialogueService(
                 curriculum=curriculum,
                 external_provider=gemini_dlg if gemini_dlg.is_configured else None,
@@ -425,13 +458,17 @@ def build_dialogue_service(
                 budget_guard=budget_guard,
             )
 
-    gemini_vertex = GeminiDialogueProvider(auth_mode="vertex")
+    gemini_vertex = GeminiDialogueProvider(
+        auth_mode="vertex", cooldown_registry=cooldown_registry
+    )
     if gemini_vertex.is_configured:
         return ChildSafeDialogueService(
             curriculum=curriculum, external_provider=gemini_vertex, budget_guard=budget_guard
         )
 
-    gemini_api = GeminiDialogueProvider(auth_mode="api_key")
+    gemini_api = GeminiDialogueProvider(
+        auth_mode="api_key", cooldown_registry=cooldown_registry
+    )
     if gemini_api.is_configured:
         return ChildSafeDialogueService(
             curriculum=curriculum, external_provider=gemini_api, budget_guard=budget_guard

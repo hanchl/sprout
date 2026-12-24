@@ -30,6 +30,7 @@ def _clear_dialogue_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "VERTEX_ACCESS_TOKEN",
         "GEMINI_API_KEY",
         "SPROUT_GEMINI_MODEL",
+        "SPROUT_GEMINI_FALLBACK_MODELS",
         "SPROUT_LLM_API_KEY",
         "SPROUT_LLM_BASE_URL",
         "SPROUT_LLM_MODEL",
@@ -104,7 +105,7 @@ def test_gemini_dialogue_provider_vertex_and_ai_studio_routing_with_safety_guard
         project_id="sprout-gcp-proj",
         location="us-central1",
         vertex_access_token="mock-vertex-token",
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         auth_mode="vertex",
         transport=httpx.MockTransport(vertex_handler),
     )
@@ -121,7 +122,7 @@ def test_gemini_dialogue_provider_vertex_and_ai_studio_routing_with_safety_guard
 
     assert captured_vertex["url"] == (
         "https://us-central1-aiplatform.googleapis.com/v1/projects/sprout-gcp-proj/"
-        "locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent"
+        "locations/us-central1/publishers/google/models/gemini-3.5-flash-lite:generateContent"
     )
     v_headers = captured_vertex["headers"]
     assert isinstance(v_headers, dict)
@@ -149,7 +150,7 @@ def test_gemini_dialogue_provider_vertex_and_ai_studio_routing_with_safety_guard
     api_provider = GeminiDialogueProvider(
         project_id="",
         api_key="mock-gemini-key",
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         auth_mode="api_key",
         transport=httpx.MockTransport(unsafe_api_handler),
     )
@@ -164,7 +165,7 @@ def test_gemini_dialogue_provider_vertex_and_ai_studio_routing_with_safety_guard
         )
     )
     assert captured_api["url"] == (
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
     )
     api_headers = captured_api["headers"]
     assert isinstance(api_headers, dict)

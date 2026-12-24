@@ -20,6 +20,11 @@ from app.models import (
 )
 from app.services.budget_guard import GCPBudgetGuard
 from app.services.dialogue import ChildSafeDialogueService, build_dialogue_service
+from app.services.gemini_client import (
+    GeminiModelCooldownRegistry,
+    GeminiRESTClient,
+    get_model_chain_status,
+)
 from app.services.pronunciation import PronunciationAssessor, build_pronunciation_assessor
 
 STATIC_PREVIEW_HTML = Path(__file__).resolve().parent / "static" / "ipad-preview" / "index.html"
@@ -50,13 +55,61 @@ def create_app(
     assessor: PronunciationAssessor | None = None,
     dialogue_service: ChildSafeDialogueService | None = None,
     budget_guard: GCPBudgetGuard | None = None,
+    cooldown_registry: GeminiModelCooldownRegistry | None = None,
     gateway_token: str | None = None,
     assets_dir: Path | None = None,
 ) -> FastAPI:
     store = curriculum or CurriculumStore()
     guard = budget_guard or GCPBudgetGuard.from_env()
-    pron_assessor = assessor or build_pronunciation_assessor(store, budget_guard=guard)
-    dlg_service = dialogue_service or build_dialogue_service(store, budget_guard=guard)
+    registry = cooldown_registry or GeminiModelCooldownRegistry()
+    pron_assessor = assessor or build_pronunciation_assessor(
+        store, budget_guard=guard, cooldown_registry=registry
+    )
+    dlg_service = dialogue_service or build_dialogue_service(
+        store, budget_guard=guard, cooldown_registry=registry
+    )
+
+    def _collect_gemini_models_status() -> dict[str, object]:
+        clients: list[GeminiRESTClient] = []
+        pron_client = getattr(pron_assessor, "client", None)
+        if isinstance(pron_client, GeminiRESTClient):
+            clients.append(pron_client)
+        dlg_provider = getattr(dlg_service, "external_provider", None)
+        dlg_client = getattr(dlg_provider, "client", None)
+        if isinstance(dlg_client, GeminiRESTClient) and dlg_client not in clients:
+            clients.append(dlg_client)
+
+        if not clients:
+            return get_model_chain_status(cooldown_registry=registry)
+
+        primary = clients[0].get_model_chain_status()
+        if len(clients) == 1:
+            return primary
+
+        merged_cooldowns: dict[str, float] = dict(primary["cooldowns"])
+        last_used = primary["last_model_used"]
+        for extra in clients[1:]:
+            extra_status = extra.get_model_chain_status()
+            for model_name, rem in extra_status["cooldowns"].items():
+                merged_cooldowns[model_name] = max(merged_cooldowns.get(model_name, 0.0), rem)
+            if last_used is None and extra_status["last_model_used"] is not None:
+                last_used = extra_status["last_model_used"]
+
+        chain = list(primary["chain"])
+        available = [m for m in chain if m not in merged_cooldowns]
+        if available:
+            active_model: str | None = available[0]
+        elif chain:
+            active_model = min(chain, key=lambda m: merged_cooldowns.get(m, 0.0))
+        else:
+            active_model = None
+
+        return {
+            "chain": chain,
+            "active_model": active_model,
+            "cooldowns": merged_cooldowns,
+            "last_model_used": last_used,
+        }
 
     resolved_gateway_token = (
         os.getenv("SPROUT_GATEWAY_TOKEN", "") if gateway_token is None else gateway_token
@@ -115,6 +168,7 @@ def create_app(
             "gateway_auth_enabled": bool(resolved_gateway_token),
             "assets_mounted": assets_mounted,
             "gcp_budget": guard.snapshot(),
+            "gemini_models": _collect_gemini_models_status(),
         }
 
     @app.get("/api/v1/phonemes", response_model=PhonemeVisemeCatalog)

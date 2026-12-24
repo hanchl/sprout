@@ -39,6 +39,7 @@ def _clear_gateway_and_provider_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "VERTEX_ACCESS_TOKEN",
         "GEMINI_API_KEY",
         "SPROUT_GEMINI_MODEL",
+        "SPROUT_GEMINI_FALLBACK_MODELS",
         "AZURE_SPEECH_KEY",
         "AZURE_SPEECH_REGION",
         "SPROUT_LLM_API_KEY",

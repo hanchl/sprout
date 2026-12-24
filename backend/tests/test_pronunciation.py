@@ -30,6 +30,7 @@ def _clear_provider_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "VERTEX_ACCESS_TOKEN",
         "GEMINI_API_KEY",
         "SPROUT_GEMINI_MODEL",
+        "SPROUT_GEMINI_FALLBACK_MODELS",
         "AZURE_SPEECH_KEY",
         "AZURE_SPEECH_REGION",
     ):
@@ -145,7 +146,7 @@ def test_gemini_vertex_assessor_sends_multimodal_audio_and_mouth_metrics() -> No
         project_id="sprout-gcp-proj",
         location="asia-southeast1",
         vertex_access_token="mock-vertex-token",
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         auth_mode="vertex",
         transport=httpx.MockTransport(handler),
     )
@@ -163,7 +164,7 @@ def test_gemini_vertex_assessor_sends_multimodal_audio_and_mouth_metrics() -> No
     # Verify Vertex AI endpoint routing & bearer auth
     assert captured["url"] == (
         "https://asia-southeast1-aiplatform.googleapis.com/v1/projects/sprout-gcp-proj/"
-        "locations/asia-southeast1/publishers/google/models/gemini-2.5-flash:generateContent"
+        "locations/asia-southeast1/publishers/google/models/gemini-3.5-flash-lite:generateContent"
     )
     headers = captured["headers"]
     assert isinstance(headers, dict)
@@ -230,7 +231,7 @@ def test_gemini_api_studio_routing_and_positive_only_sanitization() -> None:
         curriculum=store,
         project_id="",
         api_key="mock-ai-studio-key",
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         auth_mode="api_key",
         transport=httpx.MockTransport(handler),
     )
@@ -248,7 +249,7 @@ def test_gemini_api_studio_routing_and_positive_only_sanitization() -> None:
     )
 
     assert captured["url"] == (
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
     )
     headers = captured["headers"]
     assert isinstance(headers, dict)
