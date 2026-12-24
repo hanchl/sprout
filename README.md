@@ -11,9 +11,10 @@
 2. **隐私优先的端侧口型矫正（On-Device Mouth Coaching）**
    - 摄像头画面 **100% 端侧处理，绝不上传或留存**。
    - 配备 TrueDepth 的 iPad 优先使用 ARKit `ARFaceAnchor.blendShapes`；无 TrueDepth 机型自动降级至 Apple Vision 2D 人脸关键点，统一由纯 Swift `MouthRuleEvaluator` 输出游戏化口型小贴士。
-3. **端云协同发音评估（Pluggable Pronunciation Assessment）**
-   - 预留 Azure AI Speech Pronunciation Assessment（音素级 IPA）适配器，同时内置零 Key 的 `HeuristicLocalAssessor` 以便离线验证完整闭环。
-   - 严格正向激励：永远不出现红叉，每次跟读给出 **1–3 颗星** 与温和中英双语口型引导，并把误读音素直接映射回对应 Viseme 放大演示。
+3. **GCP / Gemini 2.5 Flash 原生音频多模态发音评估（主路线 + 可插拔降级）**
+   - **主推云端路线**：`GeminiAudioPronunciationAssessor` 将 **原始儿童音频（Base64 WAV/PCM）+ 目标词/音素 + iPad 端侧口型 BlendShape 数值** 一并送入 **GCP Vertex AI / Gemini 2.5 Flash 原生音频多模态模型**，避免传统 STT 转文字把童声误读“自动洗白”。
+   - **可选备选 & 零 Key 离线降级**：保留 `AzureSpeechAssessor` 作为可选备选适配器（显式配置 `SPROUT_PRONUNCIATION_PROVIDER=azure` 且提供 `AZURE_SPEECH_KEY`/`AZURE_SPEECH_REGION`），并内置零 Key 的 `HeuristicLocalAssessor` 与本地课程对话引擎，确保离线与单测 100% 闭环。
+   - **严格正向激励**：永远不出现红叉，每次跟读给出 **1–3 颗星** 与温和中英双语口型引导，并把误读音素直接映射回对应 Viseme 放大演示。
 4. **5–8 分钟生活单元微课堂 + 护眼守卫**
    - 遵循「听示范 → 看口型放大跟读 → 发音+口型双反馈 → 3 轮情景微对话 → 集星庆祝」闭环，内置 10 分钟护眼休息提醒与乘法家长门控（`ParentalGateView`）。
 
@@ -23,10 +24,10 @@
 
 ```text
 sprout/
-├── AGENTS.md                         # 儿童隐私、正向教育与工程规范
+├── AGENTS.md                         # 儿童隐私、OAuth 合规红线、正向教育与工程规范
 ├── README.md                         # 项目总览与启动指南
 ├── docs/
-│   ├── architecture.md               # 端云数据流、ARKit/Vision 降级与评测架构
+│   ├── architecture.md               # 端云数据流、GCP/Gemini 原生音频与 ARKit/Vision 架构
 │   └── phoneme_viseme_map.md         # 10 个核心音素 → Viseme → BlendShape 阈值对照表
 ├── curriculum/
 │   ├── phoneme_visemes.json          # 10 个核心音素/Viseme 共享定义
@@ -48,8 +49,9 @@ sprout/
     │   ├── models.py                 # Pydantic v2 请求/响应模型
     │   ├── curriculum.py             # curriculum/*.json 加载与索引
     │   ├── services/
-    │   │   ├── pronunciation.py      # 可插拔发音评测（Azure + 本地启发式）
-    │   │   └── dialogue.py           # 6 岁安全对话引擎与 Viseme 时间轴生成
+    │   │   ├── gemini_client.py      # 官方 GCP Vertex AI / Gemini API REST 传输与鉴权
+    │   │   ├── pronunciation.py      # 主推 Gemini 原生音频评测 + Azure 备选 + 本地启发式
+    │   │   └── dialogue.py           # 主推 Gemini 对话 + OpenAI 兼容备选 + 儿童安全护栏
     │   └── static/ipad-preview/
     │       └── index.html            # 零构建 iPad 横屏交互原型页
     └── tests/                        # pytest 完整测试套件
@@ -76,13 +78,33 @@ uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 - **API 文档（Swagger UI）**：`http://localhost:8000/docs`
 - **健康检查**：`http://localhost:8000/health`
 
-### 3. 可选：启用真实语音评测 / 大模型对话
-后端默认使用零 Key 本地引擎，配置以下环境变量即可无缝切换至云端 Provider（切勿提交 `.env`）：
+### 3. 启用云端 AI（主推 GCP Vertex AI / Gemini 2.5 Flash）
+
+> **凭据合规红线**：严禁借用或复用 `agy`（Antigravity）OAuth 凭据作为业务 App 后端调用 API。所有云端凭据必须使用官方 GCP Vertex AI（ADC / 服务账号）或独立 Google AI Studio API Key，仅通过环境变量注入，切勿硬编码或提交 `.env`。
+
+后端默认使用零 Key 本地引擎；按以下优先级自动解析云端 Provider：
+`SPROUT_PRONUNCIATION_PROVIDER` 显式指定 > **GCP Vertex AI (`GOOGLE_CLOUD_PROJECT`)** > **Gemini API (`GEMINI_API_KEY`)** > **Azure (`AZURE_SPEECH_KEY`)** > 离线免费 `HeuristicLocalAssessor`。
+
 ```bash
+# 方式 A（推荐，生产首选）：GCP Vertex AI（Gemini 2.5 Flash 原生音频多模态 + 儿童对话）
+export GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
+export GOOGLE_CLOUD_LOCATION="us-central1"          # 可选，默认 us-central1
+export SPROUT_GEMINI_MODEL="gemini-2.5-flash"       # 可选，默认 gemini-2.5-flash
+# 使用官方 GCP ADC（GOOGLE_APPLICATION_CREDENTIALS 或 gcloud auth application-default login），
+# 或在短期调试时通过环境变量提供：
+# export VERTEX_ACCESS_TOKEN="$(gcloud auth application-default print-access-token)"
+
+# 方式 B（轻量体验）：Google AI Studio / Gemini API
+export GEMINI_API_KEY="your-gemini-api-key"
+export SPROUT_GEMINI_MODEL="gemini-2.5-flash"       # 可选，默认 gemini-2.5-flash
+
+# 可选备选 1：显式切换至 Azure AI Speech Pronunciation Assessment
+export SPROUT_PRONUNCIATION_PROVIDER="azure"
 export AZURE_SPEECH_KEY="your-azure-speech-key"
 export AZURE_SPEECH_REGION="eastasia"
 
-# 可选：自定义兼容 OpenAI Chat Completions 的儿童安全 LLM 网关
+# 可选备选 2：显式切换至兼容 OpenAI Chat Completions 的儿童安全对话网关
+export SPROUT_DIALOGUE_PROVIDER="openai"
 export SPROUT_LLM_API_KEY="your-llm-key"
 export SPROUT_LLM_BASE_URL="https://api.openai.com/v1"
 export SPROUT_LLM_MODEL="gpt-4o-mini"

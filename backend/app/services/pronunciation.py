@@ -3,19 +3,27 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 from abc import ABC, abstractmethod
 from difflib import SequenceMatcher
+from typing import Any, cast
 
 import httpx
 
 from app.curriculum import CurriculumStore
 from app.models import (
+    ALL_VISEME_IDS,
     MouthMetricsInput,
     PhonemeScoreResult,
     PhonemeVisemeSpec,
     PronunciationAssessRequest,
     PronunciationAssessResponse,
     VisemeID,
+)
+from app.services.gemini_client import (
+    GeminiAuthMode,
+    GeminiRESTClient,
+    TokenProvider,
 )
 
 # Common L1 (Mandarin) -> L2 (English) substitution patterns for 6-year-olds.
@@ -28,6 +36,26 @@ COMMON_SUBSTITUTION_HINTS: dict[VisemeID, tuple[tuple[str, str], ...]] = {
     "SH_CH_FUNNEL": (("sh", "s"), ("ch", "s")),
     "EE_WIDE_SMILE": (("ea", "i"), ("ee", "i")),
 }
+
+HARSH_FEEDBACK_TERMS: tuple[str, ...] = (
+    "wrong",
+    "fail",
+    "bad",
+    "terrible",
+    "stupid",
+    "dumb",
+    "idiot",
+    "ugly",
+    "shut up",
+    "错了",
+    "不对",
+    "失败",
+    "太差",
+    "真差",
+    "笨",
+)
+
+VALID_VISEME_SET: frozenset[str] = frozenset(ALL_VISEME_IDS)
 
 
 def range_match_score(observed: float, lower: float, upper: float) -> float:
@@ -91,6 +119,50 @@ def score_to_positive_feedback(score: float) -> tuple[int, str, str]:
     )
 
 
+def _is_child_safe_feedback(text: str | None) -> bool:
+    if not text or not text.strip():
+        return False
+    lower = text.strip().lower()
+    return not any(term in lower for term in HARSH_FEEDBACK_TERMS)
+
+
+def _strip_json_code_fence(raw_text: str) -> str:
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
+
+def _normalize_audio_base64(
+    audio_base64: str | None,
+    default_mime_type: str = "audio/wav",
+) -> tuple[str, str] | None:
+    """Validate and normalize Base64 audio (supports raw Base64 or data-URI prefix)."""
+    if not audio_base64:
+        return None
+    raw = audio_base64.strip()
+    mime_type = (default_mime_type or "audio/wav").strip() or "audio/wav"
+
+    if raw.startswith("data:") and "," in raw:
+        header, payload = raw.split(",", 1)
+        match = re.match(r"^data:([^;]+);base64$", header, flags=re.IGNORECASE)
+        if match:
+            mime_type = match.group(1).strip()
+        raw = payload.strip()
+
+    compact = "".join(raw.split())
+    if not compact:
+        return None
+    try:
+        decoded = base64.b64decode(compact, validate=True)
+    except Exception:
+        return None
+    if not decoded:
+        return None
+    return compact, mime_type
+
+
 def infer_viseme_for_unknown_word(word: str) -> VisemeID:
     lower = word.lower()
     if "th" in lower:
@@ -115,6 +187,8 @@ def infer_viseme_for_unknown_word(word: str) -> VisemeID:
 
 
 class PronunciationAssessor(ABC):
+    provider_name: str = "unknown"
+
     @abstractmethod
     async def assess(self, request: PronunciationAssessRequest) -> PronunciationAssessResponse:
         """Assess a child's pronunciation and return positive-only star + viseme guidance."""
@@ -122,6 +196,8 @@ class PronunciationAssessor(ABC):
 
 class HeuristicLocalAssessor(PronunciationAssessor):
     """Deterministic, zero-key pronunciation & mouth-shape assessor for offline/dev loops."""
+
+    provider_name: str = "heuristic_local"
 
     def __init__(self, curriculum: CurriculumStore) -> None:
         self.curriculum = curriculum
@@ -156,7 +232,10 @@ class HeuristicLocalAssessor(PronunciationAssessor):
         substitution_detected = False
         if recognized_clean and recognized_clean != target_clean:
             for expected_grapheme, confused_grapheme in COMMON_SUBSTITUTION_HINTS.get(primary_viseme, ()):
-                if expected_grapheme in target_clean and target_clean.replace(expected_grapheme, confused_grapheme) == recognized_clean:
+                if (
+                    expected_grapheme in target_clean
+                    and target_clean.replace(expected_grapheme, confused_grapheme) == recognized_clean
+                ):
                     substitution_detected = True
                     text_score = min(text_score, 62.0)
                     break
@@ -219,12 +298,298 @@ class HeuristicLocalAssessor(PronunciationAssessor):
         )
 
 
+class GeminiAudioPronunciationAssessor(PronunciationAssessor):
+    """Primary cloud assessor using GCP Vertex AI / Gemini 2.5 Flash native audio multimodality.
+
+    Sends raw child audio (Base64 WAV/PCM) + target word/phonemes + iPad on-device
+    mouth BlendShape metrics directly to Gemini 2.5 Flash so child mispronunciations
+    are evaluated acoustically instead of being auto-corrected by generic STT.
+
+    Official auth modes (env vars only; NEVER reuses `agy` Antigravity OAuth):
+    1. GCP Vertex AI (priority): `GOOGLE_CLOUD_PROJECT` (+ optional `GOOGLE_CLOUD_LOCATION`,
+       `VERTEX_ACCESS_TOKEN` or GCP ADC via `GOOGLE_APPLICATION_CREDENTIALS` / `gcloud`).
+    2. Google AI Studio / Gemini API: `GEMINI_API_KEY` (+ optional `SPROUT_GEMINI_MODEL`).
+
+    Gracefully falls back to `HeuristicLocalAssessor` when audio is omitted,
+    credentials are absent, or any network/parse error occurs.
+    """
+
+    def __init__(
+        self,
+        curriculum: CurriculumStore,
+        project_id: str | None = None,
+        location: str | None = None,
+        api_key: str | None = None,
+        model: str | None = None,
+        vertex_access_token: str | None = None,
+        auth_mode: GeminiAuthMode = "auto",
+        fallback: HeuristicLocalAssessor | None = None,
+        timeout_seconds: float = 15.0,
+        token_provider: TokenProvider | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        client: GeminiRESTClient | None = None,
+    ) -> None:
+        self.curriculum = curriculum
+        self.fallback = fallback or HeuristicLocalAssessor(curriculum)
+        self.client = client or GeminiRESTClient(
+            project_id=project_id,
+            location=location,
+            api_key=api_key,
+            model=model,
+            vertex_access_token=vertex_access_token,
+            auth_mode=auth_mode,
+            timeout_seconds=timeout_seconds,
+            token_provider=token_provider,
+            transport=transport,
+        )
+
+    @property
+    def is_configured(self) -> bool:
+        return self.client.is_configured
+
+    @property
+    def provider_name(self) -> str:  # type: ignore[override]
+        if self.client.resolved_mode == "vertex":
+            return "gemini_vertex_audio"
+        if self.client.resolved_mode == "api_key":
+            return "gemini_api_audio"
+        return "heuristic_local"
+
+    def build_multimodal_payload(
+        self,
+        request: PronunciationAssessRequest,
+        normalized_audio_b64: str,
+        mime_type: str = "audio/wav",
+    ) -> dict[str, Any]:
+        target_word = request.target_word.strip()
+        word_item = self.curriculum.find_word(target_word)
+        primary_viseme: VisemeID = (
+            request.primary_viseme_id
+            or (word_item.primary_viseme_id if word_item else infer_viseme_for_unknown_word(target_word))
+        )
+        viseme_sequence: list[VisemeID] = (
+            list(word_item.viseme_sequence) if word_item else [primary_viseme]
+        )
+        if primary_viseme not in viseme_sequence:
+            viseme_sequence.insert(0, primary_viseme)
+
+        viseme_reference = [
+            {
+                "viseme_id": spec.viseme_id,
+                "ipa": spec.ipa,
+                "focus": spec.display_name_en,
+            }
+            for spec in self.curriculum.viseme_catalog.visemes
+        ]
+
+        context_payload: dict[str, Any] = {
+            "target_word": target_word,
+            "target_ipa": word_item.ipa if word_item else self.curriculum.get_viseme(primary_viseme).ipa,
+            "phonics_chunks": word_item.phonics_chunks if word_item else [target_word],
+            "primary_viseme_id": primary_viseme,
+            "expected_viseme_sequence": viseme_sequence,
+            "mouth_metrics": request.mouth_metrics.model_dump() if request.mouth_metrics else None,
+            "recognized_text_hint": request.recognized_text,
+            "allowed_viseme_ids": viseme_reference,
+        }
+
+        system_instruction = (
+            "You are Miss Sprout, an expert English phonetics & articulation coach for a 6-year-old "
+            "Chinese beginner. Listen directly to the raw child audio clip—DO NOT auto-correct or "
+            "whitewash mispronunciations like a generic STT transcript. Carefully detect common "
+            "Mandarin-to-English substitutions (e.g. /θ/->/s/, /f/->/h/, /æ/->/e/, /r/->/l/, /v/->/w/). "
+            "Combine both the raw audio pronunciation AND the iPad on-device anonymized mouth BlendShape "
+            "metrics (if tracking_mode is 'vision_2d_fallback', be gentle about tongueOut/mouthRollLower). "
+            "POSITIVE-ONLY RULE: Never use harsh or negative words (never say wrong, fail, bad, 错了, 不对). "
+            "Always award 1 to 3 stars and warm, playful bilingual (zh + en) mouth-shape cues. "
+            "Return STRICT JSON only."
+        )
+
+        user_prompt = (
+            "Assess the attached child audio clip using the target pronunciation context and iPad "
+            "mouth BlendShape metrics below.\n"
+            f"Context JSON:\n{json.dumps(context_payload, ensure_ascii=False)}\n\n"
+            "Return ONLY a single JSON object with this exact schema:\n"
+            "{\n"
+            '  "recognized_text": "what the child actually sounded like (e.g. sanks or thanks)",\n'
+            '  "overall_score": 0 to 100 number,\n'
+            '  "stars": 1 | 2 | 3,\n'
+            '  "focus_viseme_id": "one of the allowed viseme_id strings",\n'
+            '  "praise_zh": "warm 6yo-friendly Chinese praise",\n'
+            '  "praise_en": "short warm 6yo-friendly English praise",\n'
+            '  "mouth_tip_zh": "playful Chinese mouth-shape tip for focus_viseme_id",\n'
+            '  "mouth_tip_en": "short playful English mouth-shape tip for focus_viseme_id",\n'
+            '  "phoneme_scores": [\n'
+            '    {"phoneme": "/θ/", "viseme_id": "TH_TONGUE", "accuracy_score": 52.0, "needs_mouth_focus": true}\n'
+            "  ]\n"
+            "}"
+        )
+
+        return {
+            "systemInstruction": {
+                "parts": [{"text": system_instruction}],
+            },
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": user_prompt},
+                        {
+                            "inlineData": {
+                                "mimeType": mime_type,
+                                "data": normalized_audio_b64,
+                            }
+                        },
+                    ],
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.2,
+                "responseMimeType": "application/json",
+            },
+        }
+
+    async def assess(self, request: PronunciationAssessRequest) -> PronunciationAssessResponse:
+        if not self.is_configured:
+            return await self.fallback.assess(request)
+
+        normalized_audio = _normalize_audio_base64(
+            request.audio_base64,
+            default_mime_type=request.audio_mime_type,
+        )
+        if normalized_audio is None:
+            return await self.fallback.assess(request)
+
+        audio_b64, mime_type = normalized_audio
+        payload = self.build_multimodal_payload(request, audio_b64, mime_type=mime_type)
+
+        try:
+            raw_response = await self.client.generate_content(payload)
+            return self._parse_gemini_response(raw_response, request)
+        except Exception:
+            return await self.fallback.assess(request)
+
+    def _resolve_viseme_id(self, candidate: Any, phoneme_hint: str, default: VisemeID) -> VisemeID:
+        if isinstance(candidate, str):
+            trimmed = candidate.strip()
+            if trimmed in VALID_VISEME_SET:
+                return cast(VisemeID, trimmed)
+            if trimmed:
+                mapped = self.curriculum.map_ipa_to_viseme(trimmed, default=default)
+                if mapped in VALID_VISEME_SET:
+                    return mapped
+        if phoneme_hint:
+            return self.curriculum.map_ipa_to_viseme(phoneme_hint, default=default)
+        return default
+
+    def _parse_gemini_response(
+        self,
+        raw_response: dict[str, Any],
+        request: PronunciationAssessRequest,
+    ) -> PronunciationAssessResponse:
+        text = GeminiRESTClient.extract_text(raw_response)
+        if not text:
+            raise ValueError("Empty text response from Gemini")
+
+        parsed = json.loads(_strip_json_code_fence(text))
+        if not isinstance(parsed, dict):
+            raise ValueError("Gemini assessment payload must be a JSON object")
+
+        target_word = request.target_word.strip()
+        word_item = self.curriculum.find_word(target_word)
+        default_viseme: VisemeID = (
+            request.primary_viseme_id
+            or (word_item.primary_viseme_id if word_item else infer_viseme_for_unknown_word(target_word))
+        )
+
+        raw_score = parsed.get("overall_score", 78.0)
+        overall_score = round(max(35.0, min(100.0, float(raw_score))), 1)
+
+        phoneme_scores: list[PhonemeScoreResult] = []
+        raw_phonemes = parsed.get("phoneme_scores")
+        if isinstance(raw_phonemes, list):
+            for entry in raw_phonemes:
+                if not isinstance(entry, dict):
+                    continue
+                symbol = str(entry.get("phoneme") or "").strip()
+                viseme_id = self._resolve_viseme_id(entry.get("viseme_id"), symbol, default_viseme)
+                spec = self.curriculum.get_viseme(viseme_id)
+                acc = round(max(0.0, min(100.0, float(entry.get("accuracy_score", overall_score)))), 1)
+                needs_focus = bool(entry.get("needs_mouth_focus", acc < 80.0)) or acc < 80.0
+                phoneme_scores.append(
+                    PhonemeScoreResult(
+                        phoneme=symbol or spec.ipa,
+                        viseme_id=viseme_id,
+                        accuracy_score=acc,
+                        needs_mouth_focus=needs_focus,
+                    )
+                )
+
+        if not phoneme_scores:
+            spec = self.curriculum.get_viseme(default_viseme)
+            phoneme_scores.append(
+                PhonemeScoreResult(
+                    phoneme=spec.ipa,
+                    viseme_id=default_viseme,
+                    accuracy_score=overall_score,
+                    needs_mouth_focus=overall_score < 80.0,
+                )
+            )
+
+        weakest = min(phoneme_scores, key=lambda item: item.accuracy_score)
+        fallback_focus: VisemeID = weakest.viseme_id if weakest.accuracy_score < 82.0 else default_viseme
+        raw_focus = parsed.get("focus_viseme_id")
+        if isinstance(raw_focus, str) and raw_focus.strip() in VALID_VISEME_SET:
+            focus_viseme = cast(VisemeID, raw_focus.strip())
+        else:
+            focus_viseme = fallback_focus
+
+        focus_spec = self.curriculum.get_viseme(focus_viseme)
+        default_stars, default_praise_zh, default_praise_en = score_to_positive_feedback(overall_score)
+
+        raw_stars = parsed.get("stars")
+        if isinstance(raw_stars, int) and not isinstance(raw_stars, bool) and 1 <= raw_stars <= 3:
+            stars = raw_stars
+        else:
+            stars = default_stars
+
+        praise_zh_raw = str(parsed.get("praise_zh") or "").strip()
+        praise_en_raw = str(parsed.get("praise_en") or "").strip()
+        mouth_tip_zh_raw = str(parsed.get("mouth_tip_zh") or "").strip()
+        mouth_tip_en_raw = str(parsed.get("mouth_tip_en") or "").strip()
+
+        praise_zh = praise_zh_raw if _is_child_safe_feedback(praise_zh_raw) else default_praise_zh
+        praise_en = praise_en_raw if _is_child_safe_feedback(praise_en_raw) else default_praise_en
+        mouth_tip_zh = mouth_tip_zh_raw if _is_child_safe_feedback(mouth_tip_zh_raw) else focus_spec.kid_cue_zh
+        mouth_tip_en = mouth_tip_en_raw if _is_child_safe_feedback(mouth_tip_en_raw) else focus_spec.kid_cue_en
+
+        recognized_text = str(parsed.get("recognized_text") or "").strip() or (
+            (request.recognized_text or "").strip() or target_word
+        )
+
+        return PronunciationAssessResponse(
+            provider=self.provider_name,
+            target_word=target_word,
+            recognized_text=recognized_text,
+            overall_score=overall_score,
+            stars=stars,
+            praise_zh=praise_zh,
+            praise_en=praise_en,
+            focus_viseme_id=focus_viseme,
+            mouth_tip_zh=mouth_tip_zh,
+            mouth_tip_en=mouth_tip_en,
+            phoneme_scores=phoneme_scores,
+        )
+
+
 class AzureSpeechAssessor(PronunciationAssessor):
-    """Azure AI Speech Pronunciation Assessment REST adapter (IPA phoneme granularity).
+    """Optional Azure AI Speech Pronunciation Assessment REST adapter (IPA phoneme granularity).
 
     Reads `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` from environment variables.
-    Falls back cleanly to `HeuristicLocalAssessor` if audio bytes are omitted.
+    Falls back cleanly to `HeuristicLocalAssessor` if audio bytes are omitted or errors occur.
     """
+
+    provider_name: str = "azure_speech"
 
     def __init__(
         self,
@@ -235,8 +600,12 @@ class AzureSpeechAssessor(PronunciationAssessor):
         timeout_seconds: float = 10.0,
     ) -> None:
         self.curriculum = curriculum
-        self.speech_key = speech_key or os.getenv("AZURE_SPEECH_KEY", "")
-        self.speech_region = speech_region or os.getenv("AZURE_SPEECH_REGION", "")
+        self.speech_key = (
+            os.getenv("AZURE_SPEECH_KEY", "") if speech_key is None else speech_key
+        ).strip()
+        self.speech_region = (
+            os.getenv("AZURE_SPEECH_REGION", "") if speech_region is None else speech_region
+        ).strip()
         self.fallback = fallback or HeuristicLocalAssessor(curriculum)
         self.timeout_seconds = timeout_seconds
 
@@ -274,10 +643,13 @@ class AzureSpeechAssessor(PronunciationAssessor):
             "Pronunciation-Assessment": self._build_assessment_header(request.target_word),
         }
 
-        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-            resp = await client.post(endpoint, headers=headers, content=audio_bytes)
-            resp.raise_for_status()
-            payload = resp.json()
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                resp = await client.post(endpoint, headers=headers, content=audio_bytes)
+                resp.raise_for_status()
+                payload = resp.json()
+        except Exception:
+            return await self.fallback.assess(request)
 
         return self._parse_azure_response(payload, request)
 
@@ -344,7 +716,41 @@ class AzureSpeechAssessor(PronunciationAssessor):
 
 
 def build_pronunciation_assessor(curriculum: CurriculumStore) -> PronunciationAssessor:
+    """Resolve active pronunciation assessor by priority:
+
+    1. Explicit `SPROUT_PRONUNCIATION_PROVIDER` (`vertex` / `gemini` / `gemini_api` / `azure` / `local`)
+    2. GCP Vertex AI (`GOOGLE_CLOUD_PROJECT`)
+    3. Google AI Studio / Gemini API (`GEMINI_API_KEY`)
+    4. Azure AI Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`)
+    5. Zero-key offline `HeuristicLocalAssessor`
+    """
+    explicit = os.getenv("SPROUT_PRONUNCIATION_PROVIDER", "").strip().lower()
+    if explicit:
+        if explicit in ("local", "heuristic", "heuristic_local"):
+            return HeuristicLocalAssessor(curriculum=curriculum)
+        if explicit in ("vertex", "gcp", "gemini_vertex", "vertex_ai"):
+            vertex_assessor = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="vertex")
+            return vertex_assessor if vertex_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
+        if explicit in ("gemini_api", "ai_studio", "aistudio"):
+            api_assessor = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="api_key")
+            return api_assessor if api_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
+        if explicit == "gemini":
+            gemini_assessor = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="auto")
+            return gemini_assessor if gemini_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
+        if explicit in ("azure", "azure_speech"):
+            azure_assessor = AzureSpeechAssessor(curriculum=curriculum)
+            return azure_assessor if azure_assessor.is_configured else HeuristicLocalAssessor(curriculum=curriculum)
+
+    gemini_vertex = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="vertex")
+    if gemini_vertex.is_configured:
+        return gemini_vertex
+
+    gemini_api = GeminiAudioPronunciationAssessor(curriculum=curriculum, auth_mode="api_key")
+    if gemini_api.is_configured:
+        return gemini_api
+
     azure = AzureSpeechAssessor(curriculum=curriculum)
     if azure.is_configured:
         return azure
+
     return HeuristicLocalAssessor(curriculum=curriculum)

@@ -51,6 +51,8 @@ def create_app(
             "service": "sprout-backend",
             "units_loaded": len(store.curriculum_catalog.units),
             "visemes_loaded": len(store.viseme_catalog.visemes),
+            "pronunciation_provider": getattr(pron_assessor, "provider_name", "unknown"),
+            "dialogue_provider": dlg_service.active_provider_name,
             "privacy_policy": "camera_strictly_on_device",
         }
 

@@ -1,14 +1,37 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
+
+import httpx
+import pytest
 
 from app.curriculum import CurriculumStore
 from app.models import MouthMetricsInput, PronunciationAssessRequest
 from app.services.pronunciation import (
     AzureSpeechAssessor,
+    GeminiAudioPronunciationAssessor,
     HeuristicLocalAssessor,
+    build_pronunciation_assessor,
     evaluate_mouth_metrics,
 )
+
+SAMPLE_WAV_B64 = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00").decode("ascii")
+
+
+def _clear_provider_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key in (
+        "SPROUT_PRONUNCIATION_PROVIDER",
+        "GOOGLE_CLOUD_PROJECT",
+        "GOOGLE_CLOUD_LOCATION",
+        "VERTEX_ACCESS_TOKEN",
+        "GEMINI_API_KEY",
+        "SPROUT_GEMINI_MODEL",
+        "AZURE_SPEECH_KEY",
+        "AZURE_SPEECH_REGION",
+    ):
+        monkeypatch.delenv(key, raising=False)
 
 
 def test_mouth_geometry_evaluator_rewards_target_and_relaxes_vision_2d() -> None:
@@ -68,6 +91,293 @@ def test_heuristic_assessor_maps_l1_substitution_to_viseme_with_positive_feedbac
     combined_text = f"{res.praise_en} {res.praise_zh}".lower()
     assert "wrong" not in combined_text
     assert "fail" not in combined_text
+
+
+def test_gemini_vertex_assessor_sends_multimodal_audio_and_mouth_metrics() -> None:
+    store = CurriculumStore()
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["headers"] = dict(request.headers)
+        captured["body"] = json.loads(request.content.decode("utf-8"))
+        gemini_json = {
+            "recognized_text": "sanks",
+            "overall_score": 68.5,
+            "stars": 2,
+            "focus_viseme_id": "TH_TONGUE",
+            "praise_zh": "好勇敢！声音很响亮，再把小舌头轻轻探出一点点就满分啦！",
+            "praise_en": "Brave voice! Peek your tiny tongue out just a bit!",
+            "mouth_tip_zh": "小舌头轻轻探出上下牙之间，像小蛇吐舌头一样发 /θ/！",
+            "mouth_tip_en": "Let your tongue peek gently between your teeth for /θ/!",
+            "phoneme_scores": [
+                {
+                    "phoneme": "/θ/",
+                    "viseme_id": "TH_TONGUE",
+                    "accuracy_score": 52.0,
+                    "needs_mouth_focus": True,
+                },
+                {
+                    "phoneme": "/æ/",
+                    "viseme_id": "AE_BIG_OPEN",
+                    "accuracy_score": 88.0,
+                    "needs_mouth_focus": False,
+                },
+            ],
+        }
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [{"text": json.dumps(gemini_json, ensure_ascii=False)}],
+                        }
+                    }
+                ]
+            },
+        )
+
+    assessor = GeminiAudioPronunciationAssessor(
+        curriculum=store,
+        project_id="sprout-gcp-proj",
+        location="asia-southeast1",
+        vertex_access_token="mock-vertex-token",
+        model="gemini-2.5-flash",
+        auth_mode="vertex",
+        transport=httpx.MockTransport(handler),
+    )
+    assert assessor.is_configured
+    assert assessor.provider_name == "gemini_vertex_audio"
+
+    req = PronunciationAssessRequest(
+        target_word="thanks",
+        audio_base64=SAMPLE_WAV_B64,
+        audio_mime_type="audio/wav",
+        mouth_metrics=MouthMetricsInput(jawOpen=0.22, tongueOut=0.05, tracking_mode="arkit_truedepth"),
+    )
+    res = asyncio.run(assessor.assess(req))
+
+    # Verify Vertex AI endpoint routing & bearer auth
+    assert captured["url"] == (
+        "https://asia-southeast1-aiplatform.googleapis.com/v1/projects/sprout-gcp-proj/"
+        "locations/asia-southeast1/publishers/google/models/gemini-2.5-flash:generateContent"
+    )
+    headers = captured["headers"]
+    assert isinstance(headers, dict)
+    assert headers["authorization"] == "Bearer mock-vertex-token"
+
+    # Verify multimodal payload contains BOTH text context (word + mouth metrics) AND raw audio inlineData
+    body = captured["body"]
+    assert isinstance(body, dict)
+    parts = body["contents"][0]["parts"]
+    assert len(parts) == 2
+    text_part = parts[0]["text"]
+    audio_part = parts[1]["inlineData"]
+    assert '"target_word": "thanks"' in text_part
+    assert '"tongueOut": 0.05' in text_part
+    assert '"tracking_mode": "arkit_truedepth"' in text_part
+    assert audio_part["mimeType"] == "audio/wav"
+    assert audio_part["data"] == SAMPLE_WAV_B64
+    assert body["generationConfig"]["responseMimeType"] == "application/json"
+
+    # Verify parsed structured response
+    assert res.provider == "gemini_vertex_audio"
+    assert res.recognized_text == "sanks"
+    assert res.overall_score == 68.5
+    assert res.stars == 2
+    assert res.focus_viseme_id == "TH_TONGUE"
+    assert res.phoneme_scores[0].viseme_id == "TH_TONGUE"
+    assert res.phoneme_scores[0].needs_mouth_focus is True
+
+
+def test_gemini_api_studio_routing_and_positive_only_sanitization() -> None:
+    store = CurriculumStore()
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["headers"] = dict(request.headers)
+        fenced_json = (
+            "```json\n"
+            + json.dumps(
+                {
+                    "recognized_text": "hish",
+                    "overall_score": 55.0,
+                    "stars": 1,
+                    "focus_viseme_id": "F_V_BITE",
+                    # Harsh model output must be stripped and replaced with positive child-safe cues
+                    "praise_zh": "错了，你读得太差了！",
+                    "praise_en": "Wrong! That was a bad fail!",
+                    "mouth_tip_zh": "上牙轻轻碰下唇，像小兔子吹微风！",
+                    "mouth_tip_en": "Touch your bottom lip gently with top teeth like a bunny!",
+                    "phoneme_scores": [
+                        {"phoneme": "/f/", "viseme_id": "F_V_BITE", "accuracy_score": 45.0}
+                    ],
+                },
+                ensure_ascii=False,
+            )
+            + "\n```"
+        )
+        return httpx.Response(
+            200,
+            json={"candidates": [{"content": {"parts": [{"text": fenced_json}]}}]},
+        )
+
+    assessor = GeminiAudioPronunciationAssessor(
+        curriculum=store,
+        project_id="",
+        api_key="mock-ai-studio-key",
+        model="gemini-2.5-flash",
+        auth_mode="api_key",
+        transport=httpx.MockTransport(handler),
+    )
+    assert assessor.is_configured
+    assert assessor.provider_name == "gemini_api_audio"
+
+    res = asyncio.run(
+        assessor.assess(
+            PronunciationAssessRequest(
+                target_word="fish",
+                audio_base64=f"data:audio/wav;base64,{SAMPLE_WAV_B64}",
+                mouth_metrics=MouthMetricsInput(jawOpen=0.14, mouthRollLower=0.10),
+            )
+        )
+    )
+
+    assert captured["url"] == (
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    )
+    headers = captured["headers"]
+    assert isinstance(headers, dict)
+    assert headers["x-goog-api-key"] == "mock-ai-studio-key"
+
+    assert res.provider == "gemini_api_audio"
+    assert res.focus_viseme_id == "F_V_BITE"
+    assert res.stars == 1
+    assert "wrong" not in res.praise_en.lower()
+    assert "fail" not in res.praise_en.lower()
+    assert "错了" not in res.praise_zh
+    assert "小兔子" in res.mouth_tip_zh
+
+
+def test_gemini_assessor_graceful_fallback_on_missing_creds_audio_or_errors() -> None:
+    store = CurriculumStore()
+
+    # 1. Unconfigured credentials -> HeuristicLocalAssessor
+    unconfigured = GeminiAudioPronunciationAssessor(curriculum=store, project_id="", api_key="")
+    assert not unconfigured.is_configured
+    res_no_creds = asyncio.run(
+        unconfigured.assess(
+            PronunciationAssessRequest(
+                target_word="apple",
+                recognized_text="apple",
+                audio_base64=SAMPLE_WAV_B64,
+            )
+        )
+    )
+    assert res_no_creds.provider == "heuristic_local"
+    assert res_no_creds.stars == 3
+
+    # 2. Configured, but no audio -> HeuristicLocalAssessor
+    configured_no_call = GeminiAudioPronunciationAssessor(
+        curriculum=store,
+        project_id="",
+        api_key="mock-key",
+        transport=httpx.MockTransport(lambda _: httpx.Response(500)),
+    )
+    res_no_audio = asyncio.run(
+        configured_no_call.assess(
+            PronunciationAssessRequest(target_word="apple", recognized_text="apple", audio_base64=None)
+        )
+    )
+    assert res_no_audio.provider == "heuristic_local"
+
+    # 3. Configured, invalid base64 -> HeuristicLocalAssessor
+    res_bad_b64 = asyncio.run(
+        configured_no_call.assess(
+            PronunciationAssessRequest(
+                target_word="apple",
+                recognized_text="apple",
+                audio_base64="!!!not-valid-base64!!!",
+            )
+        )
+    )
+    assert res_bad_b64.provider == "heuristic_local"
+
+    # 4. Configured, HTTP 503 error -> HeuristicLocalAssessor
+    res_http_err = asyncio.run(
+        configured_no_call.assess(
+            PronunciationAssessRequest(
+                target_word="apple",
+                recognized_text="apple",
+                audio_base64=SAMPLE_WAV_B64,
+            )
+        )
+    )
+    assert res_http_err.provider == "heuristic_local"
+
+    # 5. Configured, malformed non-JSON model text -> HeuristicLocalAssessor
+    malformed = GeminiAudioPronunciationAssessor(
+        curriculum=store,
+        project_id="",
+        api_key="mock-key",
+        transport=httpx.MockTransport(
+            lambda _: httpx.Response(
+                200,
+                json={"candidates": [{"content": {"parts": [{"text": "not json at all"}]}}]},
+            )
+        ),
+    )
+    res_bad_json = asyncio.run(
+        malformed.assess(
+            PronunciationAssessRequest(
+                target_word="apple",
+                recognized_text="apple",
+                audio_base64=SAMPLE_WAV_B64,
+            )
+        )
+    )
+    assert res_bad_json.provider == "heuristic_local"
+
+
+def test_pronunciation_provider_resolution_priority(monkeypatch: pytest.MonkeyPatch) -> None:
+    store = CurriculumStore()
+    _clear_provider_env(monkeypatch)
+
+    # Default with no env vars -> offline HeuristicLocalAssessor
+    assert isinstance(build_pronunciation_assessor(store), HeuristicLocalAssessor)
+
+    # Azure only -> AzureSpeechAssessor
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "az-key")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "eastasia")
+    assert isinstance(build_pronunciation_assessor(store), AzureSpeechAssessor)
+
+    # Gemini API overrides Azure
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
+    assessor = build_pronunciation_assessor(store)
+    assert isinstance(assessor, GeminiAudioPronunciationAssessor)
+    assert assessor.provider_name == "gemini_api_audio"
+
+    # GCP Vertex AI overrides Gemini API & Azure
+    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "my-gcp-project")
+    assessor = build_pronunciation_assessor(store)
+    assert isinstance(assessor, GeminiAudioPronunciationAssessor)
+    assert assessor.provider_name == "gemini_vertex_audio"
+
+    # Explicit SPROUT_PRONUNCIATION_PROVIDER=azure overrides GCP/Gemini
+    monkeypatch.setenv("SPROUT_PRONUNCIATION_PROVIDER", "azure")
+    assert isinstance(build_pronunciation_assessor(store), AzureSpeechAssessor)
+
+    # Explicit SPROUT_PRONUNCIATION_PROVIDER=gemini_api selects AI Studio over Vertex
+    monkeypatch.setenv("SPROUT_PRONUNCIATION_PROVIDER", "gemini_api")
+    assessor = build_pronunciation_assessor(store)
+    assert isinstance(assessor, GeminiAudioPronunciationAssessor)
+    assert assessor.provider_name == "gemini_api_audio"
+
+    # Explicit SPROUT_PRONUNCIATION_PROVIDER=local forces offline heuristic
+    monkeypatch.setenv("SPROUT_PRONUNCIATION_PROVIDER", "local")
+    assert isinstance(build_pronunciation_assessor(store), HeuristicLocalAssessor)
 
 
 def test_azure_assessor_parses_ipa_phonemes_and_falls_back_without_keys() -> None:

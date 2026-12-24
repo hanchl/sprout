@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import re
-from typing import Protocol
+from typing import Any, Protocol
 
 import httpx
 
@@ -14,6 +14,11 @@ from app.models import (
     LessonUnit,
     VisemeID,
     VisemeTimelineCue,
+)
+from app.services.gemini_client import (
+    GeminiAuthMode,
+    GeminiRESTClient,
+    TokenProvider,
 )
 
 # Strictly enforced blocklist to ensure child-safe 6-year-old responses even if an external LLM is enabled.
@@ -120,8 +125,104 @@ class ExternalDialogueProvider(Protocol):
         ...
 
 
+class GeminiDialogueProvider:
+    """Primary cloud dialogue provider using GCP Vertex AI (priority) or Gemini API.
+
+    Reads credentials strictly from official environment variables (`GOOGLE_CLOUD_PROJECT`,
+    `GOOGLE_CLOUD_LOCATION`, `VERTEX_ACCESS_TOKEN`/ADC, `GEMINI_API_KEY`, `SPROUT_GEMINI_MODEL`).
+    NEVER borrows or reuses `agy` Antigravity OAuth credentials.
+    """
+
+    def __init__(
+        self,
+        project_id: str | None = None,
+        location: str | None = None,
+        api_key: str | None = None,
+        model: str | None = None,
+        vertex_access_token: str | None = None,
+        auth_mode: GeminiAuthMode = "auto",
+        timeout_seconds: float = 10.0,
+        token_provider: TokenProvider | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        client: GeminiRESTClient | None = None,
+    ) -> None:
+        self.client = client or GeminiRESTClient(
+            project_id=project_id,
+            location=location,
+            api_key=api_key,
+            model=model,
+            vertex_access_token=vertex_access_token,
+            auth_mode=auth_mode,
+            timeout_seconds=timeout_seconds,
+            token_provider=token_provider,
+            transport=transport,
+        )
+
+    @property
+    def is_configured(self) -> bool:
+        return self.client.is_configured
+
+    @property
+    def provider_name(self) -> str:
+        if self.client.resolved_mode == "vertex":
+            return "gemini_vertex_safe"
+        if self.client.resolved_mode == "api_key":
+            return "gemini_api_safe"
+        return "curriculum_local"
+
+    def build_request_payload(
+        self,
+        unit: LessonUnit,
+        script: DialogueTurnScript,
+        child_utterance: str,
+    ) -> dict[str, Any]:
+        system_prompt = (
+            "You are Miss Sprout, a warm English teacher for a 6-year-old Chinese beginner. "
+            "Reply in 1-2 super short, cheerful English sentences (max 12 words total). "
+            "Use simple A0 vocabulary only. Never say wrong, fail, bad, or no. "
+            "If the child missed the target word, gently recast it in a fun sentence."
+        )
+        user_prompt = (
+            f"Unit: {unit.title_en}. Teacher asked: '{script.teacher_prompt_en}'. "
+            f"Target viseme: {script.target_viseme_id}. "
+            f"Expected keywords: {script.expected_keywords}. "
+            f"Child said: '{child_utterance or '(quiet smile)'}'."
+        )
+        return {
+            "systemInstruction": {
+                "parts": [{"text": system_prompt}],
+            },
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [{"text": user_prompt}],
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.4,
+                "maxOutputTokens": 64,
+            },
+        }
+
+    async def generate_reply(
+        self,
+        unit: LessonUnit,
+        script: DialogueTurnScript,
+        child_utterance: str,
+    ) -> str | None:
+        if not self.is_configured:
+            return None
+
+        payload = self.build_request_payload(unit, script, child_utterance)
+        response_json = await self.client.generate_content(payload)
+        text = GeminiRESTClient.extract_text(response_json)
+        return text or None
+
+
 class OpenAICompatibleDialogueProvider:
     """Optional external LLM adapter (disabled unless SPROUT_LLM_API_KEY is set)."""
+
+    provider_name: str = "external_llm_safe"
 
     def __init__(
         self,
@@ -129,9 +230,18 @@ class OpenAICompatibleDialogueProvider:
         base_url: str | None = None,
         model: str | None = None,
     ) -> None:
-        self.api_key = api_key or os.getenv("SPROUT_LLM_API_KEY", "")
-        self.base_url = (base_url or os.getenv("SPROUT_LLM_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
-        self.model = model or os.getenv("SPROUT_LLM_MODEL", "gpt-4o-mini")
+        self.api_key = (
+            os.getenv("SPROUT_LLM_API_KEY", "") if api_key is None else api_key
+        ).strip()
+        raw_base = (
+            os.getenv("SPROUT_LLM_BASE_URL", "https://api.openai.com/v1")
+            if base_url is None
+            else base_url
+        )
+        self.base_url = raw_base.rstrip("/")
+        self.model = (
+            os.getenv("SPROUT_LLM_MODEL", "gpt-4o-mini") if model is None else model
+        ).strip()
 
     @property
     def is_configured(self) -> bool:
@@ -188,6 +298,12 @@ class ChildSafeDialogueService:
         self.curriculum = curriculum
         self.external_provider = external_provider
 
+    @property
+    def active_provider_name(self) -> str:
+        if self.external_provider is None:
+            return "curriculum_local"
+        return str(getattr(self.external_provider, "provider_name", "external_llm_safe"))
+
     async def handle_turn(self, request: DialogueTurnRequest) -> DialogueTurnResponse:
         unit = self.curriculum.get_unit(request.unit_id)
         if unit is None:
@@ -208,9 +324,12 @@ class ChildSafeDialogueService:
             try:
                 llm_reply = await self.external_provider.generate_reply(unit, script, request.child_utterance)
                 if llm_reply:
+                    normalized_llm = " ".join(llm_reply.strip().split())
                     safe_reply = enforce_child_safe_reply(llm_reply, fallback_en=default_reply_en)
-                    if safe_reply == " ".join(llm_reply.strip().split()):
-                        provider_name = "external_llm_safe"
+                    if safe_reply == normalized_llm:
+                        provider_name = str(
+                            getattr(self.external_provider, "provider_name", "external_llm_safe")
+                        )
                     reply_en = safe_reply
             except Exception:
                 reply_en = default_reply_en
@@ -239,6 +358,51 @@ class ChildSafeDialogueService:
 
 
 def build_dialogue_service(curriculum: CurriculumStore) -> ChildSafeDialogueService:
+    """Resolve active child-safe dialogue provider by priority:
+
+    1. Explicit `SPROUT_DIALOGUE_PROVIDER` (`vertex` / `gemini` / `gemini_api` / `openai` / `local`)
+    2. GCP Vertex AI (`GOOGLE_CLOUD_PROJECT`)
+    3. Google AI Studio / Gemini API (`GEMINI_API_KEY`)
+    4. OpenAI-compatible external LLM (`SPROUT_LLM_API_KEY`)
+    5. Zero-key offline curriculum dialogue engine
+    """
+    explicit = os.getenv("SPROUT_DIALOGUE_PROVIDER", "").strip().lower()
+    if explicit:
+        if explicit in ("local", "curriculum", "curriculum_local"):
+            return ChildSafeDialogueService(curriculum=curriculum, external_provider=None)
+        if explicit in ("vertex", "gcp", "gemini_vertex", "vertex_ai"):
+            vertex_dlg = GeminiDialogueProvider(auth_mode="vertex")
+            return ChildSafeDialogueService(
+                curriculum=curriculum,
+                external_provider=vertex_dlg if vertex_dlg.is_configured else None,
+            )
+        if explicit in ("gemini_api", "ai_studio", "aistudio"):
+            api_dlg = GeminiDialogueProvider(auth_mode="api_key")
+            return ChildSafeDialogueService(
+                curriculum=curriculum,
+                external_provider=api_dlg if api_dlg.is_configured else None,
+            )
+        if explicit == "gemini":
+            gemini_dlg = GeminiDialogueProvider(auth_mode="auto")
+            return ChildSafeDialogueService(
+                curriculum=curriculum,
+                external_provider=gemini_dlg if gemini_dlg.is_configured else None,
+            )
+        if explicit in ("openai", "openai_compatible", "external_llm"):
+            openai_dlg = OpenAICompatibleDialogueProvider()
+            return ChildSafeDialogueService(
+                curriculum=curriculum,
+                external_provider=openai_dlg if openai_dlg.is_configured else None,
+            )
+
+    gemini_vertex = GeminiDialogueProvider(auth_mode="vertex")
+    if gemini_vertex.is_configured:
+        return ChildSafeDialogueService(curriculum=curriculum, external_provider=gemini_vertex)
+
+    gemini_api = GeminiDialogueProvider(auth_mode="api_key")
+    if gemini_api.is_configured:
+        return ChildSafeDialogueService(curriculum=curriculum, external_provider=gemini_api)
+
     llm = OpenAICompatibleDialogueProvider()
     return ChildSafeDialogueService(
         curriculum=curriculum,

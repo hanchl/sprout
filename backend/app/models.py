@@ -127,6 +127,7 @@ class PronunciationAssessRequest(BaseModel):
     primary_viseme_id: VisemeID | None = None
     recognized_text: str | None = Field(default=None, max_length=128)
     audio_base64: str | None = None
+    audio_mime_type: str = Field(default="audio/wav", max_length=64)
     mouth_metrics: MouthMetricsInput | None = None
 
 

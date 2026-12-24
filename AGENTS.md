@@ -10,12 +10,13 @@ Every engineering and design decision must respect the cognitive load, safety, a
 
 ---
 
-## 2. Hard Red Lines (Privacy, COPPA & Apple Kids Category)
+## 2. Hard Red Lines (Privacy, COPPA, Apple Kids Category & OAuth Compliance)
 1. **Camera strictly on-device**: Front-camera frames, ARKit face meshes, and Vision face landmarks MUST NEVER leave the iPad, be uploaded to any server, or be persisted to disk. Only coarse, anonymized numeric summaries (or local rule results) may be kept in transient memory during a session.
 2. **Audio minimization**: Microphone audio is captured only while the child actively presses/holds the speaking button. Do not record passively. Any audio sent to an optional cloud pronunciation provider must be transmitted over TLS, not stored for training, and stripped of child PII.
-3. **No third-party ad/tracking SDKs**: Never add analytics SDKs, ad networks, or external un-gated links in the child-facing iPad UI.
-4. **Parental Gate**: Settings, API endpoint configuration, privacy notices, and any external links must sit behind `ParentalGateView` (simple multiplication gate suitable for adults, opaque to a 6-year-old).
-5. **Eye-care guard**: Sessions are designed for 5–8 minutes; a gentle eye-rest break modal must trigger after 10 minutes of active screen time.
+3. **Strict OAuth & Credential Boundary (NEVER reuse `agy` OAuth)**: NEVER borrow, read, or reuse `agy` (Antigravity) OAuth credentials to power the Sprout backend API. Cloud AI calls must exclusively use official GCP Vertex AI credentials (ADC / `GOOGLE_APPLICATION_CREDENTIALS` / `VERTEX_ACCESS_TOKEN`) or an independent Google AI Studio `GEMINI_API_KEY` (or optional Azure/OpenAI keys) injected strictly via environment variables—never hardcoded, logged, or committed.
+4. **No third-party ad/tracking SDKs**: Never add analytics SDKs, ad networks, or external un-gated links in the child-facing iPad UI.
+5. **Parental Gate**: Settings, API endpoint configuration, privacy notices, and any external links must sit behind `ParentalGateView` (simple multiplication gate suitable for adults, opaque to a 6-year-old).
+6. **Eye-care guard**: Sessions are designed for 5–8 minutes; a gentle eye-rest break modal must trigger after 10 minutes of active screen time.
 
 ---
 
@@ -28,6 +29,11 @@ Every engineering and design decision must respect the cognitive load, safety, a
 
 ## 4. Architecture & Code Standards
 - **Shared Source of Truth (`curriculum/`)**: Both the iPad SwiftUI app and the Python FastAPI backend read `curriculum/phoneme_visemes.json` and `curriculum/units.json`. Keep JSON keys in `snake_case` and preserve schema compatibility across Swift `Codable` models and Pydantic models.
+- **Primary Cloud AI Route**:
+  - Default primary cloud stack is **GCP Vertex AI / Gemini 2.5 Flash native audio multimodality** (`GeminiAudioPronunciationAssessor` + `GeminiDialogueProvider`) paired with iPad on-device ARKit/Vision mouth-shape metrics.
+  - Send raw child audio + target word/phonemes + on-device mouth BlendShape numeric metrics directly to Gemini 2.5 Flash (avoiding generic STT text auto-correction that masks child mispronunciations).
+  - Provider resolution priority: explicit `SPROUT_PRONUNCIATION_PROVIDER` > GCP Vertex AI (`GOOGLE_CLOUD_PROJECT`) > Gemini API (`GEMINI_API_KEY`) > optional `AzureSpeechAssessor` (`AZURE_SPEECH_KEY`) > offline `HeuristicLocalAssessor`.
+  - Keep `AzureSpeechAssessor` and `OpenAICompatibleDialogueProvider` only as optional fallback adapters.
 - **iPad Client (`ipad/`)**:
   - Target **iPadOS 17.0+**, Swift 5.9+, SwiftUI, `@Observable` / `ObservableObject` MVVM.
   - Keep geometry/rule evaluation (`MouthRuleEvaluator`) in pure Swift with zero UIKit/ARKit dependencies so it can be unit-tested on macOS/iOS simulators.
