@@ -164,3 +164,53 @@ def test_sync_drive_assets_header_validator_rejects_corrupt_files() -> None:
     assert mod.validate_asset_bytes("bad.gif", b"not-a-gif")["valid"] is False
     assert mod.validate_asset_bytes("bad.mp3", b"tiny")["valid"] is False
     assert mod.validate_asset_bytes("ok.mp3", b"ID3" + (b"\x00" * 300))["valid"] is True
+
+
+def test_ipad_preview_has_live2d_face_mouth_overlay_and_analyser_lipsync() -> None:
+    app = create_app(gateway_token="")
+    client = TestClient(app)
+
+    preview = client.get("/")
+    assert preview.status_code == 200
+    html = preview.text
+
+    # 1. Live2D-style face mouth overlay + feathered skin patch + blink + multi-stage strip
+    for marker in (
+        "teacherFaceMouthOverlay",
+        "teacherFaceMouthGroup",
+        "faceMouthFeatherMask",
+        "teacherFaceBlinkOverlay",
+        "wordStageStrip",
+        "mouthDemoBtn",
+        "left: 50.4%",
+        "top: 40.4%",
+        "rotate(-6deg)",
+        "#fdd853",
+        "#f5bd43",
+        "#5a3318",
+        "#7a2431",
+        "#ff8fa3",
+    ):
+        assert marker in html, f"Missing Live2D mouth overlay marker: {marker}"
+
+    # 2. Dual-driven AnalyserNode RMS + 60fps parametric lerp engine covering all 10 visemes
+    for marker in (
+        "createAnalyser",
+        "createMediaElementSource",
+        "getByteTimeDomainData",
+        "ensureSpeechAnalyserConnected",
+        "sampleSpeechAnalyserRms",
+        "buildParametricMouthSvg",
+        "VISEME_POSES",
+        "AE_BIG_OPEN",
+        "TH_TONGUE",
+        "F_V_BITE",
+        "OO_ROUND_LIPS",
+        "EE_WIDE_SMILE",
+        "M_B_P_CLOSED",
+        "L_TIP_UP",
+        "S_Z_TEETH",
+        "R_CURL",
+        "SH_CH_FUNNEL",
+    ):
+        assert marker in html, f"Missing dual-driven lip-sync marker: {marker}"

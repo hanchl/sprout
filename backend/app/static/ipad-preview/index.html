@@ -259,7 +259,7 @@
       gap: 10px;
     }
 
-    /* Real Illustrated Sunflower Teacher Portrait Stage */
+    /* Real Illustrated Sunflower Teacher Portrait Stage (Live2D Face Rig) */
     .teacher-portrait-frame {
       position: relative;
       width: 248px;
@@ -279,38 +279,88 @@
       padding: 6px;
     }
 
+    .teacher-rig {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      transform-origin: 50% 88%;
+      animation: teacherBreatheSway 3.4s ease-in-out infinite;
+      will-change: transform;
+    }
+
     .teacher-art-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      display: block;
       border-radius: 22px;
-      transform-origin: 50% 88%;
-      animation: teacherBreatheSway 3.4s ease-in-out infinite;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.18s ease;
       user-select: none;
       -webkit-user-drag: none;
     }
 
-    .teacher-panel.speaking .teacher-art-img {
-      animation: teacherTalkBounce 0.46s ease-in-out infinite;
+    /* Live2D-style 60fps Face Mouth Overlay locked to teacher_sunny_sprout.png (x=50.4%, y=40.4%, -6deg) */
+    .teacher-face-mouth-overlay {
+      position: absolute;
+      left: 50.4%;
+      top: 40.4%;
+      width: 14.8%;
+      height: 10.6%;
+      transform: translate(-50%, -50%) rotate(-6deg);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      overflow: visible;
     }
-    .teacher-panel.listening .teacher-art-img {
+    .teacher-face-mouth-overlay.active {
+      opacity: 1;
+    }
+    .teacher-face-mouth-overlay svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    /* Natural Random Eyelid Blink Overlay locked to teacher_sunny_sprout.png glasses */
+    .teacher-face-blink-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.045s ease;
+    }
+    .teacher-face-blink-overlay.blinking {
+      opacity: 1;
+    }
+
+    .teacher-panel.speaking .teacher-rig {
+      animation: none;
+      transform: translate3d(0, var(--nod-y, 0px), 0) rotate(var(--nod-rot, 0deg)) scale(var(--nod-scale, 1));
+    }
+    .teacher-panel.listening .teacher-rig {
       animation: teacherListenTilt 1.5s ease-in-out infinite;
     }
-    .teacher-panel.celebrating .teacher-art-img {
+    .teacher-panel.celebrating .teacher-rig {
       animation: teacherCheerJump 0.52s ease-in-out 4;
     }
-    .teacher-panel.try-again .teacher-art-img {
+    .teacher-panel.try-again .teacher-rig {
       animation: teacherLeafWiggle 0.45s ease-in-out 3;
     }
 
     @keyframes teacherBreatheSway {
-      0%, 100% { transform: rotate(-1.8deg) translateY(0px) scale(1); }
-      50% { transform: rotate(1.8deg) translateY(-4px) scale(1.022); }
+      0%, 100% { transform: rotate(-1.6deg) translateY(0px) scale(1); }
+      50% { transform: rotate(1.6deg) translateY(-3.5px) scale(1.018); }
     }
     @keyframes teacherTalkBounce {
       0%, 100% { transform: scale(1) rotate(-1.2deg) translateY(0px); }
-      50% { transform: scale(1.038) rotate(1.2deg) translateY(-4px); }
+      50% { transform: scale(1.035) rotate(1.2deg) translateY(-3.5px); }
     }
     @keyframes teacherListenTilt {
       0%, 100% { transform: rotate(-2.5deg) scale(1.02); }
@@ -332,6 +382,7 @@
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
+      z-index: 5;
       background: rgba(255, 253, 244, 0.94);
       border: 2.5px solid var(--outline);
       border-radius: 999px;
@@ -349,8 +400,52 @@
       width: 224px;
       height: 238px;
     }
-    .teacher-portrait-frame.use-svg-fallback .teacher-art-img { display: none; }
+    .teacher-portrait-frame.use-svg-fallback .teacher-rig { display: none; }
     .teacher-portrait-frame.use-svg-fallback #teacherSvgFallback { display: block; }
+
+    /* Multi-Stage Phoneme Sequence Strip (e.g. Apple: /æ/ -> /p/ -> /l/) */
+    .word-stage-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(255, 253, 244, 0.92);
+      border: 2.5px solid var(--outline);
+      border-radius: 16px;
+      padding: 6px 10px;
+      box-shadow: 0 3px 0 rgba(53, 35, 16, 0.12);
+    }
+    .word-stage-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #5a3318;
+      margin-right: 2px;
+    }
+    .stage-pill {
+      border: 2px solid var(--outline);
+      background: #ffffff;
+      color: #5a3318;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .stage-pill.active {
+      background: linear-gradient(180deg, #ffe866 0%, #ffad1f 100%);
+      color: #422000;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px rgba(255, 217, 59, 0.55), 0 3px 0 #a95a00;
+    }
+    .stage-arrow {
+      font-size: 12px;
+      font-weight: 900;
+      color: #9e7540;
+      user-select: none;
+    }
 
     /* Sunflower Sway & Celebration Micro-Animations (SVG Fallback) */
     #sunflowerHeadGroup {
@@ -1239,14 +1334,69 @@
       <!-- Left Column: Sunflower Sprout Teacher & Sunny Mouth Magnifier -->
       <section class="panel teacher-panel" id="teacherPanel">
         <div class="avatar-stage">
-          <!-- Illustrated Sunny Sprout Teacher Portrait (with expression sprites & SVG fallback) -->
+          <!-- Illustrated Sunny Sprout Teacher Portrait (Live2D 60fps Mouth + Blink Rig & SVG Fallback) -->
           <div class="teacher-portrait-frame" id="teacherPortraitFrame">
-            <img
-              id="teacherArtImg"
-              class="teacher-art-img"
-              src="/assets/teacher/teacher_sunny_sprout.png"
-              alt="向日葵小芽老师 Miss Sprout"
-            />
+            <div class="teacher-rig" id="teacherRig">
+              <img
+                id="teacherArtImg"
+                class="teacher-art-img"
+                src="/assets/teacher/teacher_sunny_sprout.png"
+                alt="向日葵小芽老师 Miss Sprout"
+              />
+
+              <!-- Natural Random Eyelid Blink Overlay (aligned inside Miss Sprout's red glasses) -->
+              <svg
+                id="teacherFaceBlinkOverlay"
+                class="teacher-face-blink-overlay"
+                viewBox="0 0 1000 1000"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="blinkLidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fee272" />
+                    <stop offset="100%" stop-color="#f7c448" />
+                  </linearGradient>
+                </defs>
+                <!-- Left eye gentle blink lid -->
+                <g transform="rotate(-6 429 329)">
+                  <ellipse cx="429" cy="329" rx="45" ry="37" fill="url(#blinkLidGrad)" />
+                  <path d="M 390 332 Q 429 349 468 331" fill="none" stroke="#5a3318" stroke-width="11" stroke-linecap="round" />
+                  <path d="M 397 329 L 387 322 M 461 329 L 471 321" fill="none" stroke="#5a3318" stroke-width="7" stroke-linecap="round" />
+                </g>
+                <!-- Right eye gentle blink lid -->
+                <g transform="rotate(-6 569 312)">
+                  <ellipse cx="569" cy="312" rx="45" ry="39" fill="url(#blinkLidGrad)" />
+                  <path d="M 530 315 Q 569 332 608 314" fill="none" stroke="#5a3318" stroke-width="11" stroke-linecap="round" />
+                  <path d="M 537 312 L 527 305 M 601 312 L 611 304" fill="none" stroke="#5a3318" stroke-width="7" stroke-linecap="round" />
+                </g>
+              </svg>
+
+              <!-- Live2D 60fps Feathered Skin Patch + Real-Time Cartoon Mouth Layer (x=50.4%, y=40.4%, -6deg) -->
+              <div class="teacher-face-mouth-overlay" id="teacherFaceMouthOverlay" aria-hidden="true">
+                <svg id="teacherFaceMouthSvg" viewBox="0 0 100 68" overflow="visible">
+                  <defs>
+                    <linearGradient id="faceSkinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#fdd853" />
+                      <stop offset="55%" stop-color="#f9cb4b" />
+                      <stop offset="100%" stop-color="#f5bd43" />
+                    </linearGradient>
+                    <radialGradient id="faceMaskAlpha" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                      <stop offset="72%" stop-color="#ffffff" stop-opacity="1" />
+                      <stop offset="88%" stop-color="#ffffff" stop-opacity="0.62" />
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                    </radialGradient>
+                    <mask id="faceMouthFeatherMask">
+                      <ellipse cx="51" cy="37" rx="48" ry="27" fill="url(#faceMaskAlpha)" />
+                    </mask>
+                  </defs>
+                  <!-- Soft feathered sunflower skin patch hiding the static PNG mouth without touching glasses/cheeks -->
+                  <ellipse cx="51" cy="37" rx="48" ry="27" fill="url(#faceSkinGrad)" mask="url(#faceMouthFeatherMask)" />
+                  <!-- 60fps Live Cartoon Mouth synced 100% with Mouth Magnifier -->
+                  <g id="teacherFaceMouthGroup" transform="translate(50, 35) scale(0.86) translate(-50, -34)"></g>
+                </svg>
+              </div>
+            </div>
             <span class="teacher-mood-badge" id="teacherMoodBadge">🌻 向日葵小芽老师</span>
 
             <!-- Fallback Sunny Lawn Cartoon Sunflower Sprout Teacher SVG -->
@@ -1355,11 +1505,14 @@
             </div>
           </div>
 
+          <!-- Multi-Stage Word Phoneme Sequence Progress Strip -->
+          <div class="word-stage-strip" id="wordStageStrip" aria-label="当前单词多阶段口型序列"></div>
+
           <!-- 10-Phoneme Live Mouth Magnifier + Bilingual Cue Card -->
           <div class="magnifier-cue-row">
             <div class="magnifier-wrap">
               <div class="magnifier-ipa" id="magIpa">/θ/</div>
-              <svg viewBox="0 0 100 68" width="96" height="62" aria-label="口型放大镜">
+              <svg viewBox="0 0 100 68" width="96" height="62" overflow="visible" aria-label="口型放大镜">
                 <g id="magnifierMouthGroup"></g>
               </svg>
               <div class="magnifier-tag" id="magLabel">口型放大镜</div>
@@ -1378,8 +1531,9 @@
         </div>
 
         <div class="controls-row">
-          <button class="btn btn-gold btn-sm" id="slowMoBtn">🐢 慢放示范：开</button>
-          <button class="btn btn-sky btn-sm" id="replaySlowBtn">🔊 慢速听口型</button>
+          <button class="btn btn-green btn-sm" id="mouthDemoBtn" type="button">👄 口型示范</button>
+          <button class="btn btn-gold btn-sm" id="slowMoBtn" type="button">🐢 慢速示范：开</button>
+          <button class="btn btn-sky btn-sm" id="replaySlowBtn" type="button">🔊 慢速听口型</button>
         </div>
 
         <div class="viseme-chips" id="visemeChips"></div>
@@ -1658,6 +1812,103 @@
       juice: "jice"
     };
 
+    // Per-word multi-stage IPA phoneme labels (synced with curriculum word.viseme_sequence)
+    const WORD_STAGE_LABELS = {
+      u1_hello: ["/hɛ/", "/l/", "/oʊ/"],
+      u1_happy: ["/æ/", "/p/", "/i/"],
+      u1_thanks: ["/θ/", "/æ/", "/s/"],
+      u1_sad: ["/s/", "/æ/"],
+      u1_fine: ["/f/", "/aɪ/", "/n/"],
+      u2_apple: ["/æ/", "/p/", "/l/"],
+      u2_banana: ["/b/", "/æ/"],
+      u2_peach: ["/p/", "/iː/", "/tʃ/"],
+      u2_grape: ["/r/", "/eɪ/", "/p/"],
+      u2_juice: ["/dʒ/", "/uː/", "/s/"],
+      u3_fish: ["/f/", "/ɪ/", "/ʃ/"],
+      u3_sheep: ["/ʃ/", "/iː/", "/p/"],
+      u3_rabbit: ["/r/", "/æ/", "/b/"],
+      u3_lion: ["/l/", "/aɪ/"],
+      u3_monkey: ["/m/", "/ʌ/", "/i/"]
+    };
+
+    // 10-Phoneme Continuous Parametric Mouth Poses (open, width, roundness, tongueOut, teeth + blend weights)
+    const REST_POSE = {
+      open: 0.12,
+      width: 0.56,
+      roundness: 0.14,
+      tongueOut: 0.0,
+      teeth: 0.12,
+      lowerTeeth: 0.0,
+      bunnyBite: 0.0,
+      lipPress: 0.25,
+      tongueBetween: 0.0,
+      tongueLow: 0.0,
+      tongueUp: 0.0,
+      tongueCurl: 0.0
+    };
+
+    const VISEME_POSES = {
+      AE_BIG_OPEN: {
+        open: 0.96, width: 0.72, roundness: 0.24, tongueOut: 0.55, teeth: 0.92,
+        lowerTeeth: 0.72, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.92, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      TH_TONGUE: {
+        open: 0.44, width: 0.62, roundness: 0.14, tongueOut: 1.0, teeth: 0.96,
+        lowerTeeth: 0.12, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 1.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      F_V_BITE: {
+        open: 0.28, width: 0.66, roundness: 0.12, tongueOut: 0.0, teeth: 1.0,
+        lowerTeeth: 0.0, bunnyBite: 1.0, lipPress: 0.18,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      OO_ROUND_LIPS: {
+        open: 0.54, width: 0.20, roundness: 1.0, tongueOut: 0.0, teeth: 0.0,
+        lowerTeeth: 0.0, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      EE_WIDE_SMILE: {
+        open: 0.34, width: 0.98, roundness: 0.05, tongueOut: 0.0, teeth: 1.0,
+        lowerTeeth: 0.85, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      M_B_P_CLOSED: {
+        open: 0.02, width: 0.56, roundness: 0.14, tongueOut: 0.0, teeth: 0.0,
+        lowerTeeth: 0.0, bunnyBite: 0.0, lipPress: 1.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      L_TIP_UP: {
+        open: 0.62, width: 0.60, roundness: 0.18, tongueOut: 0.95, teeth: 0.86,
+        lowerTeeth: 0.20, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 1.0, tongueCurl: 0.0
+      },
+      S_Z_TEETH: {
+        open: 0.24, width: 0.80, roundness: 0.06, tongueOut: 0.0, teeth: 1.0,
+        lowerTeeth: 0.92, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      },
+      R_CURL: {
+        open: 0.52, width: 0.36, roundness: 0.78, tongueOut: 0.88, teeth: 0.15,
+        lowerTeeth: 0.0, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 1.0
+      },
+      SH_CH_FUNNEL: {
+        open: 0.48, width: 0.34, roundness: 0.90, tongueOut: 0.0, teeth: 0.74,
+        lowerTeeth: 0.32, bunnyBite: 0.0, lipPress: 0.0,
+        tongueBetween: 0.0, tongueLow: 0.0, tongueUp: 0.0, tongueCurl: 0.0
+      }
+    };
+
+    const POSE_KEYS = [
+      "open", "width", "roundness", "tongueOut", "teeth",
+      "lowerTeeth", "bunnyBite", "lipPress",
+      "tongueBetween", "tongueLow", "tongueUp", "tongueCurl"
+    ];
+
+    const DEMO_STAGE_MS = 1050;
+    const DEMO_LOOP_REST_MS = 260;
+
     const state = {
       visemes: [],
       visemeMap: {},
@@ -1666,6 +1917,10 @@
       wordIdx: 0,
       activeViseme: "TH_TONGUE",
       slowMo: true,
+      mouthDemoActive: false,
+      mouthDemoStartedAt: 0,
+      singleVisemePin: false,
+      activeStageIdx: -1,
       stars: 0,
       sunPoints: 50,
       dlgTurnIndex: 1,
@@ -1678,12 +1933,42 @@
       audioPlaying: false,
       speechSynthPlaying: false,
       sfxPlaying: false,
+      activeAudioId: "",
       activeAudioTimeline: [],
       activeAudioFocusViseme: "TH_TONGUE",
       teacherOverrideMode: null,
       celebrateTimer: null,
       rewardOverlayTimer: null,
       dialogueTimelineTimers: []
+    };
+
+    // Web Audio AnalyserNode for real-time audio RMS speech envelope (iOS Safari compatible + graceful fallback)
+    const speechAnalyser = {
+      ctx: null,
+      source: null,
+      analyser: null,
+      timeDomainBuf: null,
+      connected: false,
+      failed: false,
+      hasLiveSignal: false,
+      smoothedRms: 0,
+      lastRms: 0,
+      signalFrames: 0
+    };
+
+    // 60fps Continuous Lerp Mouth & Head-Nod Rig Engine
+    const mouthEngine = {
+      current: { ...REST_POSE },
+      target: { ...REST_POSE },
+      magCurrent: { ...VISEME_POSES.TH_TONGUE },
+      lastFrameTs: 0,
+      lastRenderedHash: "",
+      lastMagHash: "",
+      nodY: 0,
+      nodRot: 0,
+      nodScale: 1,
+      blinkTimer: null,
+      blinkEndTimer: null
     };
 
     // Real Microphone Recorder State (Web Audio API -> 16kHz 16-bit Mono WAV)
@@ -1893,31 +2178,64 @@
       }
     }
 
+    function isUsingHeroPortrait() {
+      return !state.teacherOverrideMode;
+    }
+
+    function shouldShowLiveFaceMouth() {
+      if (!isUsingHeroPortrait()) return false;
+      return Boolean(
+        state.audioPlaying ||
+        state.speechSynthPlaying ||
+        state.slowMo ||
+        state.mouthDemoActive
+      );
+    }
+
     function syncTeacherPortrait() {
       const panel = document.getElementById("teacherPanel");
+      const mouthOverlay = document.getElementById("teacherFaceMouthOverlay");
+      const blinkOverlay = document.getElementById("teacherFaceBlinkOverlay");
+      const isSpeakingNow = Boolean(state.audioPlaying || state.speechSynthPlaying);
+
+      panel.classList.toggle("speaking", isSpeakingNow);
       panel.classList.toggle("listening", state.teacherOverrideMode === "listening");
       panel.classList.toggle("celebrating", state.teacherOverrideMode === "cheering");
       panel.classList.toggle("try-again", state.teacherOverrideMode === "try_again");
 
       if (state.teacherOverrideMode === "listening") {
+        if (mouthOverlay) mouthOverlay.classList.remove("active");
+        if (blinkOverlay) blinkOverlay.classList.remove("blinking");
         setTeacherImageSrc(TEACHER_ASSETS.listening, "👂 正在认真听你说…");
         return;
       }
       if (state.teacherOverrideMode === "cheering") {
+        if (mouthOverlay) mouthOverlay.classList.remove("active");
+        if (blinkOverlay) blinkOverlay.classList.remove("blinking");
         setTeacherImageSrc(TEACHER_ASSETS.cheering, "🎉 太棒啦！收获满满阳光！");
         return;
       }
       if (state.teacherOverrideMode === "try_again") {
+        if (mouthOverlay) mouthOverlay.classList.remove("active");
+        if (blinkOverlay) blinkOverlay.classList.remove("blinking");
         setTeacherImageSrc(TEACHER_ASSETS.idle, "🌿 勇敢尝试！再来一次更棒～");
         return;
       }
 
-      const expr = VISEME_TO_EXPRESSION[state.activeViseme];
-      if (expr && (state.audioPlaying || state.slowMo)) {
-        setTeacherImageSrc(TEACHER_ASSETS[expr.key], expr.badge);
-        return;
+      // Speaking / mouth-demo / slow-mo mode keeps hand-drawn base portrait + Live2D 60fps mouth overlay
+      const liveMouthOn = shouldShowLiveFaceMouth();
+      if (mouthOverlay) {
+        mouthOverlay.classList.toggle("active", liveMouthOn);
       }
-      setTeacherImageSrc(TEACHER_ASSETS.hero, "🌻 向日葵小芽老师");
+
+      const spec = state.visemeMap[state.activeViseme];
+      const ipaText = spec ? spec.ipa : "";
+      const badgeLabel = isSpeakingNow
+        ? `🗣️ 实时口型同步 ${ipaText}`
+        : (liveMouthOn
+          ? `👄 口型示范 ${ipaText}${spec ? " · " + spec.display_name_zh : ""}`
+          : "🌻 向日葵小芽老师");
+      setTeacherImageSrc(TEACHER_ASSETS.hero, badgeLabel);
     }
 
     function hideRewardOverlay() {
@@ -1947,6 +2265,7 @@
       state.rewardOverlayTimer = setTimeout(hideRewardOverlay, 2000);
     }
 
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
     function lerp(a, b, t) { return a + (b - a) * t; }
 
     function authHeaders(extra = {}) {
@@ -1973,69 +2292,262 @@
     }
 
     // =========================================================================
-    // 1. Exaggerated Cartoon Mouth SVG (Synced on Sunflower Teacher + Magnifier)
+    // 1. Live2D Unified 60fps Parametric Cartoon Mouth SVG
+    //    (100% synced across Teacher Face Overlay + Mouth Magnifier + SVG Fallback)
+    //    Art palette unified with teacher_sunny_sprout.png:
+    //    outline #5a3318 | berry cavity #7a2431 | pink tongue #ff8fa3 | white teeth #ffffff
     // =========================================================================
-    function buildMouthSvgMarkup(viseme, p) {
-      const profiles = {
-        TH_TONGUE: { w: lerp(48, 60, p), h: lerp(15, 26, p), rx: 13, upperTeeth: true, lowerTeeth: false, tongue: "between", lipW: 5.5 },
-        F_V_BITE: { w: lerp(50, 64, p), h: lerp(12, 17, p), rx: 9, upperTeeth: true, lowerTeeth: false, tongue: "none", bunny: true, lipW: 5.8 },
-        AE_BIG_OPEN: { w: lerp(48, 68, p), h: lerp(15, 50, p), rx: 19, upperTeeth: true, lowerTeeth: true, tongue: "low", lipW: 6 },
-        EE_WIDE_SMILE: { w: lerp(50, 80, p), h: lerp(12, 20, p), rx: 10, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5.2 },
-        OO_ROUND_LIPS: { w: lerp(46, 28, p), h: lerp(16, 32, p), rx: 15, upperTeeth: false, lowerTeeth: false, tongue: "none", lipW: 7.5 },
-        R_CURL: { w: lerp(46, 39, p), h: lerp(14, 29, p), rx: 13, upperTeeth: false, lowerTeeth: false, tongue: "curl", lipW: 6.8 },
-        L_TIP_UP: { w: lerp(48, 60, p), h: lerp(14, 32, p), rx: 13, upperTeeth: true, lowerTeeth: false, tongue: "up", lipW: 5.5 },
-        S_Z_TEETH: { w: lerp(48, 70, p), h: lerp(12, 16, p), rx: 8, upperTeeth: true, lowerTeeth: true, tongue: "none", lipW: 5.2 },
-        M_B_P_CLOSED: { w: lerp(48, 60, p), h: lerp(12, 3, p), rx: 6, upperTeeth: false, lowerTeeth: false, tongue: "none", closed: p > 0.55, lipW: 6.8 },
-        SH_CH_FUNNEL: { w: lerp(46, 40, p), h: lerp(14, 28, p), rx: 12, upperTeeth: true, lowerTeeth: false, tongue: "none", lipW: 7.5 }
-      };
-      const cfg = profiles[viseme] || profiles.AE_BIG_OPEN;
-      const cx = 50, cy = 34;
-      const x = cx - cfg.w / 2, y = cy - cfg.h / 2;
+    function buildParametricMouthSvg(pose, variant = "magnifier") {
+      const open = clamp(pose.open ?? 0.12, 0, 1);
+      const widthParam = clamp(pose.width ?? 0.56, 0, 1);
+      const round = clamp(pose.roundness ?? 0.14, 0, 1);
+      const teeth = clamp(pose.teeth ?? 0, 0, 1);
+      const lowerTeeth = clamp(pose.lowerTeeth ?? 0, 0, 1);
+      const bunnyBite = clamp(pose.bunnyBite ?? 0, 0, 1);
+      const lipPress = clamp(pose.lipPress ?? 0, 0, 1);
+      const tBetween = clamp(pose.tongueBetween ?? 0, 0, 1);
+      const tLow = clamp(pose.tongueLow ?? 0, 0, 1);
+      const tUp = clamp(pose.tongueUp ?? 0, 0, 1);
+      const tCurl = clamp(pose.tongueCurl ?? 0, 0, 1);
 
-      if (cfg.closed) {
-        return `<path d="M ${cx - cfg.w / 2} ${cy} Q ${cx} ${cy + 6} ${cx + cfg.w / 2} ${cy}" fill="none" stroke="#352310" stroke-width="9.5" stroke-linecap="round" />`
-             + `<path d="M ${cx - cfg.w / 2} ${cy} Q ${cx} ${cy + 6} ${cx + cfg.w / 2} ${cy}" fill="none" stroke="#ff5d6c" stroke-width="5.5" stroke-linecap="round" />`;
+      const cx = 50;
+      const cy = 34;
+      const strokeW = variant === "face" ? 4.4 : 4.2;
+      const clipId = `mouthClip_${variant}`;
+
+      // Smooth horizontal width & vertical opening
+      const baseW = lerp(30, 82, widthParam);
+      const w = lerp(baseW, lerp(28, 42, widthParam), round * 0.85);
+      const halfW = w * 0.5;
+      const h = lerp(3.5, 48, open);
+
+      // Closed bilabial smile / press (M_B_P_CLOSED)
+      if (lipPress > 0.58 && open < 0.11) {
+        const smileDrop = lerp(5.5, 2.2, lipPress);
+        const yCorner = cy - 1.5;
+        const pressStroke = strokeW + 1.2 * lipPress;
+        return `
+          <path d="M ${(cx - halfW).toFixed(1)} ${yCorner.toFixed(1)} Q ${cx} ${(cy + smileDrop).toFixed(1)} ${(cx + halfW).toFixed(1)} ${yCorner.toFixed(1)}"
+                fill="none" stroke="#e47d6c" stroke-width="${(pressStroke + 2.8).toFixed(1)}" stroke-linecap="round" opacity="0.52" />
+          <path d="M ${(cx - halfW).toFixed(1)} ${yCorner.toFixed(1)} Q ${cx} ${(cy + smileDrop).toFixed(1)} ${(cx + halfW).toFixed(1)} ${yCorner.toFixed(1)}"
+                fill="none" stroke="#5a3318" stroke-width="${pressStroke.toFixed(1)}" stroke-linecap="round" />
+          <path d="M ${(cx - halfW - 1.5).toFixed(1)} ${(yCorner - 2.5).toFixed(1)} Q ${(cx - halfW - 3.5).toFixed(1)} ${(yCorner + 0.5).toFixed(1)} ${(cx - halfW - 0.5).toFixed(1)} ${(yCorner + 3.2).toFixed(1)}"
+                fill="none" stroke="#5a3318" stroke-width="2.2" stroke-linecap="round" opacity="0.72" />
+          <path d="M ${(cx + halfW + 1.5).toFixed(1)} ${(yCorner - 2.5).toFixed(1)} Q ${(cx + halfW + 3.5).toFixed(1)} ${(yCorner + 0.5).toFixed(1)} ${(cx + halfW + 0.5).toFixed(1)} ${(yCorner + 3.2).toFixed(1)}"
+                fill="none" stroke="#5a3318" stroke-width="2.2" stroke-linecap="round" opacity="0.72" />
+        `;
       }
 
-      let html = `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="#6e1622" />`;
-      if (cfg.upperTeeth) {
-        const th = Math.max(5.5, cfg.h * 0.28);
-        html += `<rect x="${x + cfg.w * 0.13}" y="${y + 1.5}" width="${cfg.w * 0.74}" height="${th}" rx="3.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8" />`;
-      }
-      if (cfg.lowerTeeth) {
-        const th = Math.max(4.5, cfg.h * 0.24);
-        html += `<rect x="${x + cfg.w * 0.16}" y="${y + cfg.h - th - 1.5}" width="${cfg.w * 0.68}" height="${th}" rx="3" fill="#ffffff" />`;
-      }
-      if (cfg.tongue === "between") {
-        const tw = cfg.w * 0.54, th = Math.max(10, cfg.h * 0.56 * p);
-        html += `<rect x="${cx - tw / 2}" y="${cy - th * 0.2}" width="${tw}" height="${th}" rx="${th / 2}" fill="#ff8599" stroke="#352310" stroke-width="2" />`;
-      } else if (cfg.tongue === "curl") {
-        html += `<path d="M ${cx - cfg.w * 0.3} ${y + cfg.h - 3} Q ${cx} ${cy - cfg.h * 0.3 * p} ${cx + cfg.w * 0.3} ${y + cfg.h - 3} Z" fill="#ff8599" stroke="#9e2a3b" stroke-width="1.4" />`;
-      } else if (cfg.tongue === "up") {
-        html += `<ellipse cx="${cx}" cy="${y + cfg.h * 0.38}" rx="${cfg.w * 0.22}" ry="${cfg.h * 0.28 * p}" fill="#ff8599" stroke="#9e2a3b" stroke-width="1.2" />`;
-      } else if (cfg.tongue === "low") {
-        html += `<ellipse cx="${cx}" cy="${y + cfg.h - 7}" rx="${cfg.w * 0.32}" ry="${cfg.h * 0.17}" fill="#ff8599" />`;
+      // Organic cartoon mouth contour path that morphs smoothly between wide smile, big open, and round O/funnel
+      const xL = cx - halfW;
+      const xR = cx + halfW;
+      const yTopCenter = cy - h * lerp(0.36, 0.50, round);
+      const yBotCenter = cy + h * lerp(0.64, 0.50, round);
+      const yCorner = lerp(cy - h * 0.24, cy, round);
+
+      // Control points for smooth cubic bezier cartoon mouth
+      const ctrlTopX = halfW * lerp(0.54, 0.68, round);
+      const ctrlBotX = halfW * lerp(0.62, 0.72, round);
+      const yTopCtrl = yTopCenter - h * lerp(0.03, 0.14, round);
+      const yBotCtrl = yBotCenter + h * lerp(0.18, 0.14, round);
+
+      const mouthPath = [
+        `M ${xL.toFixed(1)} ${yCorner.toFixed(1)}`,
+        `C ${(cx - ctrlTopX).toFixed(1)} ${yTopCtrl.toFixed(1)}, ${(cx + ctrlTopX).toFixed(1)} ${yTopCtrl.toFixed(1)}, ${xR.toFixed(1)} ${yCorner.toFixed(1)}`,
+        `C ${(cx + ctrlBotX).toFixed(1)} ${yBotCtrl.toFixed(1)}, ${(cx - ctrlBotX).toFixed(1)} ${yBotCtrl.toFixed(1)}, ${xL.toFixed(1)} ${yCorner.toFixed(1)}`,
+        "Z"
+      ].join(" ");
+
+      let inner = "";
+
+      // Deep berry-red cavity + subtle inner top throat shadow for 2.5D warmth
+      inner += `<path d="${mouthPath}" fill="#7a2431" />`;
+      inner += `<ellipse cx="${cx}" cy="${(yTopCenter + h * 0.22).toFixed(1)}" rx="${(halfW * 0.85).toFixed(1)}" ry="${(Math.max(3, h * 0.34)).toFixed(1)}" fill="#5a1722" opacity="0.55" />`;
+
+      // Interior low tongue (AE_BIG_OPEN)
+      if (tLow > 0.08 && h > 10) {
+        const ty = yBotCenter - h * 0.12;
+        const trx = halfW * (0.58 + 0.16 * tLow);
+        const tryVal = Math.max(4, h * 0.30 * tLow);
+        inner += `<ellipse cx="${cx}" cy="${ty.toFixed(1)}" rx="${trx.toFixed(1)}" ry="${tryVal.toFixed(1)}" fill="#ff8fa3" stroke="#b9485d" stroke-width="1.3" />`;
+        inner += `<ellipse cx="${cx}" cy="${(ty - tryVal * 0.25).toFixed(1)}" rx="${(trx * 0.45).toFixed(1)}" ry="${(tryVal * 0.26).toFixed(1)}" fill="#ffb8c6" opacity="0.65" />`;
       }
 
-      // Thick cartoon outline + bright lip border
-      html += `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="none" stroke="#352310" stroke-width="${cfg.lipW + 3}" />`;
-      html += `<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" rx="${cfg.rx}" fill="none" stroke="#ff5d6c" stroke-width="${cfg.lipW - 0.5}" />`;
-
-      if (cfg.bunny && p > 0.3) {
-        const bw = cfg.w * 0.48;
-        html += `<rect x="${cx - bw / 2}" y="${cy - 4.5}" width="${bw}" height="${10 * p}" rx="3" fill="#ffffff" stroke="#352310" stroke-width="1.6" />`;
+      // Interior lifted rocket tongue tip (L_TIP_UP)
+      if (tUp > 0.08 && h > 9) {
+        const tipY = lerp(yBotCenter, yTopCenter + Math.max(5.5, h * 0.26), tUp);
+        const tw = halfW * 0.44;
+        inner += `<path d="M ${(cx - tw).toFixed(1)} ${(yBotCenter + 4).toFixed(1)} Q ${cx} ${(tipY - 4).toFixed(1)} ${(cx + tw).toFixed(1)} ${(yBotCenter + 4).toFixed(1)} Z" fill="#ff8fa3" stroke="#b9485d" stroke-width="1.5" />`;
+        inner += `<ellipse cx="${cx}" cy="${(tipY + 3.5).toFixed(1)}" rx="${(tw * 0.42).toFixed(1)}" ry="3.2" fill="#ffb8c6" opacity="0.72" />`;
       }
-      return html;
+
+      // Interior curled slide tongue (R_CURL)
+      if (tCurl > 0.08 && h > 8) {
+        const curlPeakY = lerp(yBotCenter, cy - h * 0.08, tCurl);
+        const cw = halfW * 0.62;
+        inner += `<path d="M ${(cx - cw).toFixed(1)} ${(yBotCenter + 4).toFixed(1)} C ${(cx - cw * 0.6).toFixed(1)} ${(curlPeakY - 2).toFixed(1)}, ${(cx + cw * 0.6).toFixed(1)} ${(curlPeakY - 2).toFixed(1)}, ${(cx + cw).toFixed(1)} ${(yBotCenter + 4).toFixed(1)} Z" fill="#ff8fa3" stroke="#b9485d" stroke-width="1.5" />`;
+        inner += `<path d="M ${(cx - cw * 0.42).toFixed(1)} ${(curlPeakY + 4).toFixed(1)} Q ${cx} ${(curlPeakY - 1.5).toFixed(1)} ${(cx + cw * 0.42).toFixed(1)} ${(curlPeakY + 4).toFixed(1)}" fill="none" stroke="#ffd0d9" stroke-width="2" stroke-linecap="round" opacity="0.78" />`;
+      }
+
+      // Crisp white upper teeth bar (clipped neatly inside mouth cavity)
+      if (teeth > 0.08 && h > 5) {
+        const teethH = Math.max(4.5, Math.min(11.5, h * 0.30)) * teeth;
+        const teethW = w * 0.76;
+        const tx = cx - teethW * 0.5;
+        const ty = yTopCenter - 1.5;
+        inner += `<rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${teethW.toFixed(1)}" height="${(teethH + 2).toFixed(1)}" rx="3.5" fill="#ffffff" stroke="#e4dbd2" stroke-width="0.9" />`;
+      }
+
+      // Crisp white lower teeth bar (for AE_BIG_OPEN, EE_WIDE_SMILE, S_Z_TEETH, SH_CH_FUNNEL)
+      if (lowerTeeth > 0.10 && h > 8) {
+        const ltH = Math.max(3.8, Math.min(9.5, h * 0.25)) * lowerTeeth;
+        const ltW = w * 0.68;
+        const ltx = cx - ltW * 0.5;
+        const lty = yBotCenter - ltH + 1.2;
+        inner += `<rect x="${ltx.toFixed(1)}" y="${lty.toFixed(1)}" width="${ltW.toFixed(1)}" height="${(ltH + 2).toFixed(1)}" rx="3" fill="#ffffff" stroke="#e4dbd2" stroke-width="0.8" />`;
+      }
+
+      // Soft pink lip cushion ring when puckered / funneled (OO_ROUND_LIPS, SH_CH_FUNNEL, R_CURL)
+      let outerLipHalo = "";
+      if (round > 0.35) {
+        const haloOpacity = clamp((round - 0.35) * 0.9, 0, 0.62);
+        const haloW = strokeW + 3.4 * round;
+        outerLipHalo = `<path d="${mouthPath}" fill="none" stroke="#ef8675" stroke-width="${haloW.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" opacity="${haloOpacity.toFixed(2)}" />`;
+      }
+
+      // Overlay elements ABOVE lip outline for unmistakable phonics demonstration:
+      let frontOverlay = "";
+
+      // 1) TH_TONGUE: cute pink tongue tip peeking gently out between upper teeth & lower lip!
+      if (tBetween > 0.14) {
+        const tw = lerp(18, Math.min(34, w * 0.58), tBetween);
+        const th = lerp(6, Math.max(12.5, h * 0.62), tBetween);
+        const ty = cy + 0.5 - th * 0.32;
+        frontOverlay += `
+          <rect x="${(cx - tw * 0.5).toFixed(1)}" y="${ty.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}"
+                rx="${(th * 0.5).toFixed(1)}" fill="#ff8fa3" stroke="#5a3318" stroke-width="2.4" />
+          <path d="M ${cx} ${(ty + 2.2).toFixed(1)} L ${cx} ${(ty + th * 0.58).toFixed(1)}"
+                stroke="#d6657a" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+          <rect x="${(cx - tw * 0.44).toFixed(1)}" y="${(ty - 4.2).toFixed(1)}" width="${(tw * 0.88).toFixed(1)}" height="5.5"
+                rx="2.4" fill="#ffffff" stroke="#5a3318" stroke-width="1.6" />
+        `;
+      }
+
+      // 2) F_V_BITE: cute bunny upper front teeth gently touching rolled lower lip!
+      if (bunnyBite > 0.16) {
+        const bw = lerp(14, Math.min(28, w * 0.46), bunnyBite);
+        const bh = lerp(5, 11.2, bunnyBite);
+        const by = cy - 4.2;
+        frontOverlay += `
+          <path d="M ${(cx - halfW * 0.72).toFixed(1)} ${(cy + 4.5).toFixed(1)} Q ${cx} ${(cy + 9.5).toFixed(1)} ${(cx + halfW * 0.72).toFixed(1)} ${(cy + 4.5).toFixed(1)}"
+                fill="none" stroke="#ef8675" stroke-width="4.2" stroke-linecap="round" opacity="${(0.8 * bunnyBite).toFixed(2)}" />
+          <rect x="${(cx - bw * 0.5).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"
+                rx="3.2" fill="#ffffff" stroke="#5a3318" stroke-width="2.1" />
+          <line x1="${cx}" y1="${(by + 1.2).toFixed(1)}" x2="${cx}" y2="${(by + bh - 1.2).toFixed(1)}"
+                stroke="#d8cfc6" stroke-width="1.3" />
+        `;
+      }
+
+      return `
+        <defs><clipPath id="${clipId}"><path d="${mouthPath}" /></clipPath></defs>
+        ${outerLipHalo}
+        <g clip-path="url(#${clipId})">${inner}</g>
+        <path d="${mouthPath}" fill="none" stroke="#5a3318" stroke-width="${strokeW.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" />
+        ${frontOverlay}
+      `;
     }
 
-    function renderMouth(progress, overrideViseme = null) {
-      const viseme = overrideViseme || state.activeViseme;
-      const svg = buildMouthSvgMarkup(viseme, progress);
-      document.getElementById("magnifierMouthGroup").innerHTML = svg;
-      document.getElementById("teacherMouthGroup").innerHTML = svg;
+    function poseHash(pose) {
+      return POSE_KEYS.map(k => Math.round((pose[k] || 0) * 100)).join(",");
     }
 
-    function selectViseme(visemeId, updateMouthNow = true) {
+    function renderFaceAndFallbackMouth(pose) {
+      const h = poseHash(pose);
+      if (h === mouthEngine.lastRenderedHash) return;
+      mouthEngine.lastRenderedHash = h;
+      const faceGroup = document.getElementById("teacherFaceMouthGroup");
+      if (faceGroup) {
+        faceGroup.innerHTML = buildParametricMouthSvg(pose, "face");
+      }
+      const fallbackGroup = document.getElementById("teacherMouthGroup");
+      if (fallbackGroup) {
+        fallbackGroup.innerHTML = buildParametricMouthSvg(pose, "fallback");
+      }
+    }
+
+    function renderMagnifierMouth(pose) {
+      const h = poseHash(pose);
+      if (h === mouthEngine.lastMagHash) return;
+      mouthEngine.lastMagHash = h;
+      const magGroup = document.getElementById("magnifierMouthGroup");
+      if (magGroup) {
+        magGroup.innerHTML = buildParametricMouthSvg(pose, "magnifier");
+      }
+    }
+
+    function getCurrentWordStages() {
+      if (!state.units.length) {
+        return [{ visemeId: state.activeViseme, label: (state.visemeMap[state.activeViseme] || {}).ipa || "/θ/" }];
+      }
+      const word = currentWord();
+      const seq = Array.isArray(word.viseme_sequence) && word.viseme_sequence.length
+        ? word.viseme_sequence
+        : [word.primary_viseme_id || "AE_BIG_OPEN"];
+      const customLabels = WORD_STAGE_LABELS[word.word_id] || [];
+      return seq.map((vid, i) => ({
+        visemeId: vid,
+        label: customLabels[i] || ((state.visemeMap[vid] || {}).ipa || vid)
+      }));
+    }
+
+    function renderWordStageStrip() {
+      const strip = document.getElementById("wordStageStrip");
+      if (!strip || !state.units.length) return;
+      const word = currentWord();
+      const stages = getCurrentWordStages();
+      strip.innerHTML = "";
+
+      const title = document.createElement("span");
+      title.className = "word-stage-title";
+      title.textContent = `${word.emoji} ${word.word}:`;
+      strip.appendChild(title);
+
+      stages.forEach((stage, idx) => {
+        if (idx > 0) {
+          const arrow = document.createElement("span");
+          arrow.className = "stage-arrow";
+          arrow.textContent = "→";
+          strip.appendChild(arrow);
+        }
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "stage-pill" + (idx === state.activeStageIdx ? " active" : "");
+        pill.dataset.stageIdx = String(idx);
+        pill.dataset.viseme = stage.visemeId;
+        pill.textContent = stage.label;
+        pill.onclick = () => {
+          stopAllTeacherAudio();
+          state.singleVisemePin = false;
+          state.mouthDemoActive = true;
+          // Jump demo clock straight to this clicked stage!
+          state.mouthDemoStartedAt = performance.now() - idx * DEMO_STAGE_MS;
+          highlightWordStage(idx);
+          selectViseme(stage.visemeId, false);
+          syncTeacherPortrait();
+        };
+        strip.appendChild(pill);
+      });
+    }
+
+    function highlightWordStage(idx) {
+      if (state.activeStageIdx === idx) return;
+      state.activeStageIdx = idx;
+      document.querySelectorAll("#wordStageStrip .stage-pill").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+    }
+
+    function selectViseme(visemeId, snapNow = false) {
       if (!visemeId) return;
       state.activeViseme = visemeId;
       const spec = state.visemeMap[visemeId];
@@ -2048,10 +2560,66 @@
       document.querySelectorAll(".viseme-chip").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.viseme === visemeId);
       });
-      if (updateMouthNow) {
-        renderMouth(1.0);
+      const basePose = VISEME_POSES[visemeId] || VISEME_POSES.AE_BIG_OPEN;
+      Object.assign(mouthEngine.target, basePose);
+      if (snapNow) {
+        Object.assign(mouthEngine.current, basePose);
+        Object.assign(mouthEngine.magCurrent, basePose);
+        renderFaceAndFallbackMouth(mouthEngine.current);
+        renderMagnifierMouth(mouthEngine.magCurrent);
       }
       syncTeacherPortrait();
+    }
+
+    function startWordMouthDemo() {
+      stopAllTeacherAudio();
+      state.singleVisemePin = false;
+      state.mouthDemoActive = true;
+      state.mouthDemoStartedAt = performance.now();
+      const stages = getCurrentWordStages();
+      if (stages.length) {
+        highlightWordStage(0);
+        selectViseme(stages[0].visemeId, false);
+      }
+      syncTeacherPortrait();
+    }
+
+    // Natural Random Eyelid Blink Controller (Live2D portrait + SVG fallback)
+    function triggerNaturalBlink(isDouble = false) {
+      const blinkOverlay = document.getElementById("teacherFaceBlinkOverlay");
+      const eyesOpen = document.getElementById("eyesOpen");
+      const eyesBlink = document.getElementById("eyesBlink");
+      const eyesHappy = document.getElementById("eyesHappy");
+      const canBlinkHero = isUsingHeroPortrait();
+
+      if (canBlinkHero && blinkOverlay) {
+        blinkOverlay.classList.add("blinking");
+      }
+      if (eyesHappy && eyesHappy.style.display !== "inline" && eyesOpen && eyesBlink) {
+        eyesOpen.style.display = "none";
+        eyesBlink.style.display = "inline";
+      }
+
+      if (mouthEngine.blinkEndTimer) clearTimeout(mouthEngine.blinkEndTimer);
+      mouthEngine.blinkEndTimer = setTimeout(() => {
+        if (blinkOverlay) blinkOverlay.classList.remove("blinking");
+        if (eyesHappy && eyesHappy.style.display !== "inline" && eyesOpen && eyesBlink) {
+          eyesOpen.style.display = "inline";
+          eyesBlink.style.display = "none";
+        }
+        if (isDouble) {
+          mouthEngine.blinkTimer = setTimeout(() => triggerNaturalBlink(false), 160);
+        } else {
+          scheduleNextBlink();
+        }
+      }, 135);
+    }
+
+    function scheduleNextBlink() {
+      if (mouthEngine.blinkTimer) clearTimeout(mouthEngine.blinkTimer);
+      const nextDelay = 2400 + Math.random() * 3200;
+      const doDouble = Math.random() < 0.22;
+      mouthEngine.blinkTimer = setTimeout(() => triggerNaturalBlink(doDouble), nextDelay);
     }
 
     function triggerTeacherCelebration(stars, bonusSun) {
@@ -2117,8 +2685,81 @@
     }
 
     // =========================================================================
-    // 2. Offline MP3 Audio + Millisecond Viseme Lip-Sync (Web Speech fallback)
+    // 2. Dual-Driven Lip-Sync Audio Engine (Web Audio AnalyserNode RMS + Viseme Timeline)
     // =========================================================================
+    function ensureSpeechAnalyserConnected() {
+      if (speechAnalyser.failed) return false;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          speechAnalyser.failed = true;
+          return false;
+        }
+        if (!speechAnalyser.connected) {
+          const ctx = new AudioCtx();
+          const source = ctx.createMediaElementSource(audioEl);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 512;
+          analyser.smoothingTimeConstant = 0.52;
+          source.connect(analyser);
+          analyser.connect(ctx.destination);
+
+          speechAnalyser.ctx = ctx;
+          speechAnalyser.source = source;
+          speechAnalyser.analyser = analyser;
+          speechAnalyser.timeDomainBuf = new Uint8Array(analyser.fftSize);
+          speechAnalyser.connected = true;
+        }
+        if (speechAnalyser.ctx && speechAnalyser.ctx.state === "suspended") {
+          speechAnalyser.ctx.resume().catch(() => {});
+        }
+        return true;
+      } catch (_) {
+        speechAnalyser.failed = true;
+        return false;
+      }
+    }
+
+    function sampleSpeechAnalyserRms(dt) {
+      if (
+        !speechAnalyser.connected ||
+        !speechAnalyser.analyser ||
+        !speechAnalyser.timeDomainBuf ||
+        !speechAnalyser.ctx ||
+        speechAnalyser.ctx.state !== "running"
+      ) {
+        speechAnalyser.smoothedRms = lerp(speechAnalyser.smoothedRms, 0, clamp(dt * 12, 0, 1));
+        return { live: false, energy: 0 };
+      }
+
+      try {
+        speechAnalyser.analyser.getByteTimeDomainData(speechAnalyser.timeDomainBuf);
+        const buf = speechAnalyser.timeDomainBuf;
+        let sumSq = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const sample = (buf[i] - 128) / 128;
+          sumSq += sample * sample;
+        }
+        const rawRms = Math.sqrt(sumSq / buf.length);
+        if (rawRms > 0.004) {
+          speechAnalyser.signalFrames += 1;
+          if (speechAnalyser.signalFrames >= 1) {
+            speechAnalyser.hasLiveSignal = true;
+          }
+        }
+        // Normalize typical Edge-TTS / speech RMS (0.01..0.19) to crisp 0..1 envelope
+        const normalized = clamp((rawRms - 0.007) / 0.145, 0, 1);
+        const shaped = Math.pow(normalized, 0.72);
+        const rate = shaped > speechAnalyser.smoothedRms ? 26 : 13;
+        const alpha = 1 - Math.exp(-rate * dt);
+        speechAnalyser.smoothedRms = lerp(speechAnalyser.smoothedRms, shaped, alpha);
+        speechAnalyser.lastRms = rawRms;
+        return { live: speechAnalyser.hasLiveSignal, energy: speechAnalyser.smoothedRms };
+      } catch (_) {
+        return { live: false, energy: 0 };
+      }
+    }
+
     function clearDialogueTimers() {
       state.dialogueTimelineTimers.forEach(t => clearTimeout(t));
       state.dialogueTimelineTimers = [];
@@ -2132,7 +2773,9 @@
       } catch (_) {}
       state.audioPlaying = false;
       state.speechSynthPlaying = false;
+      state.activeAudioId = "";
       state.activeAudioTimeline = [];
+      speechAnalyser.smoothedRms = 0;
       document.getElementById("teacherPanel").classList.remove("speaking");
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -2152,19 +2795,24 @@
         state.speechSynthPlaying = true;
         document.getElementById("teacherPanel").classList.add("speaking");
         applyBgmGainNow();
+        syncTeacherPortrait();
       };
       const done = () => {
         state.speechSynthPlaying = false;
         document.getElementById("teacherPanel").classList.remove("speaking");
         applyBgmGainNow();
+        syncTeacherPortrait();
       };
       u.onend = done;
       u.onerror = done;
       window.speechSynthesis.speak(u);
     }
 
-    function playManifestTrack(audioId, fallbackText, fallbackSlow = false, labelHint = "") {
+    function playManifestTrack(audioId, fallbackText, fallbackSlow = false, labelHint = "", preservePin = false) {
       stopAllTeacherAudio();
+      if (!preservePin) {
+        state.singleVisemePin = false;
+      }
       const item = state.audioManifest && state.audioManifest.items ? state.audioManifest.items[audioId] : null;
       if (!item || !item.url) {
         document.getElementById("audioStatusPill").textContent = "🔊 降级系统语音朗读";
@@ -2172,9 +2820,16 @@
         return;
       }
 
+      // Attach Web Audio AnalyserNode inside user gesture (safe fallback if unsupported)
+      ensureSpeechAnalyserConnected();
+      speechAnalyser.hasLiveSignal = false;
+      speechAnalyser.signalFrames = 0;
+      speechAnalyser.smoothedRms = 0;
+
+      state.activeAudioId = audioId;
       state.activeAudioTimeline = Array.isArray(item.viseme_timeline) ? item.viseme_timeline : [];
       state.activeAudioFocusViseme = item.focus_viseme_id || state.activeViseme;
-      selectViseme(state.activeAudioFocusViseme, true);
+      selectViseme(state.activeAudioFocusViseme, false);
 
       audioEl.src = item.url;
       audioEl.currentTime = 0;
@@ -2204,14 +2859,23 @@
 
     audioEl.addEventListener("ended", () => {
       state.audioPlaying = false;
+      state.activeAudioId = "";
       state.activeAudioTimeline = [];
+      speechAnalyser.smoothedRms = 0;
       document.getElementById("teacherPanel").classList.remove("speaking");
       applyBgmGainNow();
-      selectViseme(state.activeAudioFocusViseme, true);
+      if (state.slowMo || state.mouthDemoActive) {
+        state.mouthDemoStartedAt = performance.now();
+      } else {
+        highlightWordStage(-1);
+      }
+      selectViseme(state.activeAudioFocusViseme, false);
     });
     audioEl.addEventListener("error", () => {
       state.audioPlaying = false;
+      state.activeAudioId = "";
       state.activeAudioTimeline = [];
+      speechAnalyser.smoothedRms = 0;
       document.getElementById("teacherPanel").classList.remove("speaking");
       applyBgmGainNow();
       syncTeacherPortrait();
@@ -2222,33 +2886,191 @@
       for (let i = 0; i < timeline.length; i++) {
         const c = timeline[i];
         if (tMs >= c.start_ms && tMs < c.start_ms + c.duration_ms) {
-          const ratio = (tMs - c.start_ms) / Math.max(1, c.duration_ms);
+          const ratio = clamp((tMs - c.start_ms) / Math.max(1, c.duration_ms), 0, 1);
           // Smooth bell articulation curve inside each viseme cue
-          const env = 0.42 + 0.58 * Math.sin(Math.PI * Math.min(1, Math.max(0, ratio)));
-          return { cue: c, progress: Math.min(1, env * (c.intensity || 1.0)) };
+          const env = 0.34 + 0.66 * Math.sin(Math.PI * ratio);
+          return {
+            index: i,
+            cue: c,
+            ratio,
+            progress: clamp(env * (c.intensity || 1.0), 0, 1)
+          };
         }
       }
       return null;
     }
 
-    // 60fps requestAnimationFrame loop driving real-time audio viseme lip-sync & slow-mo magnifier
-    function animationTick(ts) {
-      if (state.audioPlaying && !audioEl.paused) {
-        const tMs = audioEl.currentTime * 1000;
-        const hit = findActiveCueAtMs(state.activeAudioTimeline, tMs);
-        if (hit) {
-          if (hit.cue.viseme_id !== state.activeViseme) {
-            selectViseme(hit.cue.viseme_id, false);
-          }
-          renderMouth(hit.progress, hit.cue.viseme_id);
-        } else {
-          // Gentle smiling rest during silence padding
-          renderMouth(0.28, state.activeAudioFocusViseme);
-        }
-      } else if (state.slowMo) {
-        const p = 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(ts * 0.0024));
-        renderMouth(p);
+    function computeBlendedPose(visemeId, articulation, energyFactor) {
+      const base = VISEME_POSES[visemeId] || VISEME_POSES.AE_BIG_OPEN;
+      const art = clamp(articulation, 0, 1);
+      const eng = clamp(energyFactor, 0, 1);
+      const out = {};
+      for (let i = 0; i < POSE_KEYS.length; i++) {
+        const k = POSE_KEYS[i];
+        out[k] = lerp(REST_POSE[k], base[k], art);
       }
+      // Fuse audio energy directly into jaw openness (preserve tight lip closure for M_B_P_CLOSED)
+      if (visemeId === "M_B_P_CLOSED") {
+        out.open = lerp(0.02, 0.22, clamp((eng - 0.55) * 1.4, 0, 1));
+        out.lipPress = lerp(base.lipPress, 0.25, clamp((eng - 0.6) * 1.6, 0, 1));
+      } else {
+        const minOpen = REST_POSE.open * 0.7;
+        const energyBoost = 0.22 + 0.92 * eng;
+        out.open = clamp(lerp(minOpen, base.open * energyBoost, art), 0.04, 1.0);
+        out.teeth = clamp(out.teeth * (0.45 + 0.55 * Math.max(art, eng)), 0, 1);
+      }
+      return out;
+    }
+
+    function updateSpeakingHeadNod(dt, ts, speechEnergy, isSpeaking) {
+      const rig = document.getElementById("teacherRig");
+      if (!rig) return;
+      const targetY = isSpeaking
+        ? (-3.6 * speechEnergy + Math.sin(ts * 0.011) * 1.2 * (0.3 + speechEnergy))
+        : 0;
+      const targetRot = isSpeaking
+        ? (Math.sin(ts * 0.0075) * (1.2 + 1.8 * speechEnergy))
+        : 0;
+      const targetScale = isSpeaking
+        ? (1 + 0.026 * speechEnergy)
+        : 1;
+      const alpha = 1 - Math.exp(-14 * dt);
+      mouthEngine.nodY = lerp(mouthEngine.nodY, targetY, alpha);
+      mouthEngine.nodRot = lerp(mouthEngine.nodRot, targetRot, alpha);
+      mouthEngine.nodScale = lerp(mouthEngine.nodScale, targetScale, alpha);
+      if (isSpeaking) {
+        rig.style.setProperty("--nod-y", `${mouthEngine.nodY.toFixed(2)}px`);
+        rig.style.setProperty("--nod-rot", `${mouthEngine.nodRot.toFixed(2)}deg`);
+        rig.style.setProperty("--nod-scale", mouthEngine.nodScale.toFixed(4));
+      }
+    }
+
+    // 60fps requestAnimationFrame loop: dual-driven (viseme_timeline + live AnalyserNode RMS) with dt-lerp smoothing
+    function animationTick(ts) {
+      if (!mouthEngine.lastFrameTs) mouthEngine.lastFrameTs = ts;
+      const dt = clamp((ts - mouthEngine.lastFrameTs) / 1000, 0.001, 0.05);
+      mouthEngine.lastFrameTs = ts;
+
+      let targetPose = REST_POSE;
+      let magTargetPose = VISEME_POSES[state.activeViseme] || VISEME_POSES.AE_BIG_OPEN;
+      let lerpSpeed = 14;
+      let speechEnergy = 0;
+      const isSpeaking = Boolean((state.audioPlaying && !audioEl.paused) || state.speechSynthPlaying);
+
+      if (state.audioPlaying && !audioEl.paused) {
+        // 1) Dual-driven real-time audio lip-sync (timeline + AnalyserNode RMS envelope)
+        const tMs = audioEl.currentTime * 1000;
+        const rmsSample = sampleSpeechAnalyserRms(dt);
+        // 28ms co-articulation lookahead makes mouth shape anticipate each phoneme naturally
+        const hit = findActiveCueAtMs(state.activeAudioTimeline, tMs + 28);
+
+        if (hit) {
+          const visId = hit.cue.viseme_id;
+          if (visId !== state.activeViseme) {
+            selectViseme(visId, false);
+          }
+          // Highlight current phoneme stage strip when playing current word's audio
+          if (state.units.length && state.activeAudioId.startsWith(`word:${currentWord().word_id}:`)) {
+            const stages = getCurrentWordStages();
+            if (hit.index < stages.length) {
+              highlightWordStage(hit.index);
+            }
+          }
+          // Timeline fallback syllable pulse if AnalyserNode isn't delivering PCM (e.g. muted/unsupported)
+          const syllablePulse = clamp(hit.progress * (0.78 + 0.22 * Math.sin(hit.ratio * Math.PI * 2)), 0, 1);
+          speechEnergy = rmsSample.live
+            ? clamp(rmsSample.energy * 0.82 + hit.progress * 0.28, 0, 1)
+            : syllablePulse;
+
+          // If real RMS drops into silence during a pause tail, smoothly close mouth
+          const articulation = (rmsSample.live && rmsSample.energy < 0.055)
+            ? 0.12
+            : clamp(0.45 + 0.55 * Math.max(hit.progress, speechEnergy), 0, 1);
+
+          targetPose = computeBlendedPose(visId, articulation, speechEnergy);
+          magTargetPose = targetPose;
+          lerpSpeed = speechEnergy > mouthEngine.current.open ? 24 : 15;
+        } else if (rmsSample.live && rmsSample.energy > 0.09) {
+          // Real sound still audible outside timeline window -> keep articulating naturally with RMS!
+          speechEnergy = rmsSample.energy;
+          targetPose = computeBlendedPose(state.activeViseme || state.activeAudioFocusViseme, 0.72, speechEnergy);
+          magTargetPose = targetPose;
+          lerpSpeed = 20;
+        } else {
+          // Inter-word silence / pause -> smoothly relax to natural gentle smile
+          speechEnergy = 0;
+          targetPose = REST_POSE;
+          magTargetPose = REST_POSE;
+          lerpSpeed = 13;
+        }
+      } else if (state.speechSynthPlaying) {
+        // 2) Graceful Web Speech synthesis fallback: rhythmic syllable cycling across word stages
+        const stages = getCurrentWordStages();
+        const stageIdx = Math.floor(ts / 340) % Math.max(1, stages.length);
+        const stage = stages[stageIdx];
+        if (stage && stage.visemeId !== state.activeViseme) {
+          selectViseme(stage.visemeId, false);
+        }
+        highlightWordStage(stageIdx);
+        const wave = 0.25 + 0.75 * Math.abs(Math.sin(ts * 0.011));
+        speechEnergy = wave;
+        targetPose = computeBlendedPose(stage ? stage.visemeId : state.activeViseme, 0.85, wave);
+        magTargetPose = targetPose;
+        lerpSpeed = 18;
+      } else if (state.slowMo || state.mouthDemoActive) {
+        // 3) Slow-mo / Mouth Demo Mode: auto-cycle full multi-stage word phoneme sequence!
+        if (state.singleVisemePin) {
+          const p = 0.22 + 0.78 * (0.5 - 0.5 * Math.cos(ts * 0.0028));
+          targetPose = computeBlendedPose(state.activeViseme, p, 0.35 + 0.65 * p);
+          magTargetPose = targetPose;
+          lerpSpeed = 12;
+        } else {
+          const stages = getCurrentWordStages();
+          const totalCycleMs = stages.length * DEMO_STAGE_MS + DEMO_LOOP_REST_MS;
+          const elapsed = Math.max(0, (ts - state.mouthDemoStartedAt) % totalCycleMs);
+          const stageIdx = Math.floor(elapsed / DEMO_STAGE_MS);
+
+          if (stageIdx < stages.length) {
+            const stage = stages[stageIdx];
+            const localRatio = (elapsed - stageIdx * DEMO_STAGE_MS) / DEMO_STAGE_MS;
+            // Smooth enter -> clear hold -> smooth release curve inside each phoneme stage
+            const bell = Math.sin(Math.PI * clamp(localRatio, 0, 1));
+            const holdCurve = clamp(Math.pow(bell, 0.55), 0.18, 1.0);
+
+            if (stage.visemeId !== state.activeViseme) {
+              selectViseme(stage.visemeId, false);
+            }
+            highlightWordStage(stageIdx);
+            targetPose = computeBlendedPose(stage.visemeId, holdCurve, 0.32 + 0.68 * holdCurve);
+            magTargetPose = targetPose;
+            lerpSpeed = 13;
+          } else {
+            // Brief natural smile rest between word loops
+            highlightWordStage(-1);
+            targetPose = REST_POSE;
+            magTargetPose = REST_POSE;
+            lerpSpeed = 11;
+          }
+        }
+      } else {
+        // 4) Non-speaking idle: hide face overlay (handled in syncTeacherPortrait), keep magnifier clear
+        targetPose = REST_POSE;
+        magTargetPose = VISEME_POSES[state.activeViseme] || VISEME_POSES.AE_BIG_OPEN;
+        lerpSpeed = 11;
+      }
+
+      // Framerate-independent exponential lerp across all mouth parameters
+      const alpha = 1 - Math.exp(-lerpSpeed * dt);
+      for (let i = 0; i < POSE_KEYS.length; i++) {
+        const k = POSE_KEYS[i];
+        mouthEngine.current[k] = lerp(mouthEngine.current[k], targetPose[k], alpha);
+        mouthEngine.magCurrent[k] = lerp(mouthEngine.magCurrent[k], magTargetPose[k], alpha);
+      }
+
+      renderFaceAndFallbackMouth(mouthEngine.current);
+      renderMagnifierMouth(mouthEngine.magCurrent);
+      updateSpeakingHeadNod(dt, ts, speechEnergy, isSpeaking);
+
       requestAnimationFrame(animationTick);
     }
 
@@ -2773,7 +3595,17 @@
       document.getElementById("spokenInput").value = word.word;
       state.metrics = { ...(IDEAL_METRICS[word.primary_viseme_id] || IDEAL_METRICS.AE_BIG_OPEN) };
       renderSliders();
-      selectViseme(word.primary_viseme_id, true);
+      state.singleVisemePin = false;
+      state.mouthDemoStartedAt = performance.now();
+      state.activeStageIdx = -1;
+      renderWordStageStrip();
+      const stages = getCurrentWordStages();
+      if (stages.length && (state.slowMo || state.mouthDemoActive)) {
+        highlightWordStage(0);
+        selectViseme(stages[0].visemeId, true);
+      } else {
+        selectViseme(word.primary_viseme_id, true);
+      }
       document.getElementById("assessFeedback").classList.remove("visible");
 
       renderDialogueTurn();
@@ -2829,12 +3661,15 @@
         btn.dataset.viseme = v.viseme_id;
         btn.textContent = `${v.ipa} ${v.display_name_zh}`;
         btn.onclick = () => {
-          selectViseme(v.viseme_id, true);
+          state.singleVisemePin = true;
+          state.mouthDemoActive = true;
+          highlightWordStage(-1);
+          selectViseme(v.viseme_id, false);
           // Find a matching curriculum word for this viseme so tapping plays real AnaNeural MP3!
           const allWords = state.units.flatMap(u => u.words);
           const match = allWords.find(w => w.primary_viseme_id === v.viseme_id);
           if (match) {
-            playManifestTrack(`word:${match.word_id}:slow`, match.word, true, "口型慢速示范");
+            playManifestTrack(`word:${match.word_id}:slow`, match.word, true, "口型慢速示范", true);
           } else {
             speakWebSpeechFallback(v.example_words[0] || "", true);
           }
@@ -2904,6 +3739,9 @@
 
       const unlockBgmOnFirstGesture = (ev) => {
         if (ev.target && ev.target.closest && ev.target.closest("#bgmToggleBtn, #micRecordBtn")) return;
+        if (speechAnalyser.ctx && speechAnalyser.ctx.state === "suspended") {
+          speechAnalyser.ctx.resume().catch(() => {});
+        }
         if (bgm.enabled && !bgm.started && !rec.isRecording && !bgm.pausedForMic) {
           startBgmPlayback();
         }
@@ -2915,26 +3753,25 @@
       await Promise.all([refreshHealthTelemetry(), loadAudioManifest()]);
       await loadCurriculum();
 
+      state.mouthDemoStartedAt = performance.now();
       requestAnimationFrame(animationTick);
-
-      // Natural Sunflower Teacher eye blink every 3.4s (SVG fallback)
-      setInterval(() => {
-        if (document.getElementById("eyesHappy").style.display === "inline") return;
-        document.getElementById("eyesOpen").style.display = "none";
-        document.getElementById("eyesBlink").style.display = "inline";
-        setTimeout(() => {
-          if (document.getElementById("eyesHappy").style.display === "inline") return;
-          document.getElementById("eyesOpen").style.display = "inline";
-          document.getElementById("eyesBlink").style.display = "none";
-        }, 150);
-      }, 3400);
+      scheduleNextBlink();
     }
 
-    // Audio Demo Controls
+    // Audio & Multi-Stage Lip-Sync Demo Controls
+    document.getElementById("mouthDemoBtn").onclick = () => {
+      startWordMouthDemo();
+    };
     document.getElementById("slowMoBtn").onclick = () => {
       state.slowMo = !state.slowMo;
-      document.getElementById("slowMoBtn").textContent = state.slowMo ? "🐢 慢放示范：开" : "🐢 慢放示范：关";
-      if (!state.slowMo) renderMouth(1.0);
+      state.singleVisemePin = false;
+      if (state.slowMo) {
+        state.mouthDemoStartedAt = performance.now();
+      } else {
+        state.mouthDemoActive = false;
+        highlightWordStage(-1);
+      }
+      document.getElementById("slowMoBtn").textContent = state.slowMo ? "🐢 慢速示范：开" : "🐢 慢速示范：关";
       syncTeacherPortrait();
     };
     document.getElementById("playNormalBtn").onclick = () => {
