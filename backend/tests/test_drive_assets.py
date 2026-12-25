@@ -87,8 +87,8 @@ def _assert_valid_binary_header(path: Path, raw: bytes) -> None:
 def test_all_21_drive_assets_and_sliced_expressions_exist_with_valid_headers() -> None:
     assert MANIFEST_PATH.is_file(), "assets/manifest.json must exist"
     manifest_text = MANIFEST_PATH.read_text(encoding="utf-8")
-    # Ensure zero OAuth secrets ever leak into manifest.json
-    for forbidden in ("refresh_token", "client_secret", "access_token", "client_id"):
+    # Ensure zero OAuth secrets or private Drive folder IDs ever leak into manifest.json
+    for forbidden in ("refresh_token", "client_secret", "access_token", "client_id", "source_folder_id"):
         assert forbidden not in manifest_text
 
     manifest = json.loads(manifest_text)
@@ -158,12 +158,18 @@ def test_all_21_drive_assets_served_http_200_via_fastapi_assets(
         assert expected_ref in preview.text, f"Missing preview reference: {expected_ref}"
 
 
-def test_sync_drive_assets_header_validator_rejects_corrupt_files() -> None:
+def test_sync_drive_assets_header_validator_rejects_corrupt_files(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     mod = _load_sync_module()
     assert mod.validate_asset_bytes("bad.png", b"not-a-png")["valid"] is False
     assert mod.validate_asset_bytes("bad.gif", b"not-a-gif")["valid"] is False
     assert mod.validate_asset_bytes("bad.mp3", b"tiny")["valid"] is False
     assert mod.validate_asset_bytes("ok.mp3", b"ID3" + (b"\x00" * 300))["valid"] is True
+
+    monkeypatch.delenv("SPROUT_DRIVE_FOLDER_ID", raising=False)
+    with pytest.raises(ValueError, match="SPROUT_DRIVE_FOLDER_ID"):
+        mod.sync_drive_assets(folder_id="")
 
 
 def test_ipad_preview_has_live2d_face_mouth_overlay_and_analyser_lipsync() -> None:
