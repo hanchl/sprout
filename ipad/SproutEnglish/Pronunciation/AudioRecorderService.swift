@@ -31,12 +31,22 @@ public final class AudioRecorderService: ObservableObject {
         try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
         try session.setActive(true)
 
+        // Reset AVAudioEngine after switching AVAudioSession categories (e.g. .playback -> .playAndRecord
+        // or Bluetooth HFP route changes) so the input node refreshes its hardware sample rate.
+        audioEngine.stop()
+        audioEngine.reset()
+
         bufferLock.lock()
         pcmChunks.removeAll(keepingCapacity: true)
         bufferLock.unlock()
 
         let inputNode = audioEngine.inputNode
-        let inputFormat = inputNode.outputFormat(forBus: 0)
+        inputNode.removeTap(onBus: 0)
+
+        let hwFormat = inputNode.inputFormat(forBus: 0)
+        guard hwFormat.sampleRate > 0, hwFormat.channelCount > 0 else {
+            throw AudioRecorderError.inputUnavailable
+        }
         guard let outputFormat = AVAudioFormat(
             commonFormat: .pcmFormatInt16,
             sampleRate: targetSampleRate,
@@ -45,19 +55,20 @@ public final class AudioRecorderService: ObservableObject {
         ) else {
             throw AudioRecorderError.formatCreationFailed
         }
-        guard let converter = AVAudioConverter(from: inputFormat, to: outputFormat) else {
-            throw AudioRecorderError.converterCreationFailed
-        }
 
-        inputNode.removeTap(onBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
+        let converterBox = TapConverterBox(outputFormat: outputFormat)
+
+        // Pass `format: nil` so AVAudioEngine uses the live bus hardware format without throwing
+        // NSInvalidArgumentException (`format.sampleRate == hwFormat.sampleRate`) on route changes.
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in
             guard let self else { return }
 
             let rms = Self.computeRMS(buffer: buffer)
             let normalized = min(max(Double(rms * 8.0), 0.0), 1.0)
             let speechNow = rms >= self.vadEnergyThreshold
 
-            if let converted = Self.convertBuffer(buffer, using: converter, targetFormat: outputFormat),
+            if let converter = converterBox.converter(for: buffer.format),
+               let converted = Self.convertBuffer(buffer, using: converter, targetFormat: outputFormat),
                let channelData = converted.int16ChannelData {
                 let byteCount = Int(converted.frameLength) * MemoryLayout<Int16>.size
                 let chunk = Data(bytes: channelData[0], count: byteCount)
@@ -91,6 +102,7 @@ public final class AudioRecorderService: ObservableObject {
         #if canImport(AVFoundation)
         audioEngine.inputNode.removeTap(onBus: 0)
         audioEngine.stop()
+        audioEngine.reset()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
 
         bufferLock.lock()
@@ -105,16 +117,64 @@ public final class AudioRecorderService: ObservableObject {
     }
 
     #if canImport(AVFoundation)
-    nonisolated private static func computeRMS(buffer: AVAudioPCMBuffer) -> Float {
-        guard let channelData = buffer.floatChannelData?[0] else { return 0 }
+    private final class TapConverterBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private let outputFormat: AVAudioFormat
+        private var cachedInputFormat: AVAudioFormat?
+        private var cachedConverter: AVAudioConverter?
+
+        init(outputFormat: AVAudioFormat) {
+            self.outputFormat = outputFormat
+        }
+
+        func converter(for inputFormat: AVAudioFormat) -> AVAudioConverter? {
+            lock.lock()
+            defer { lock.unlock() }
+            if let existing = cachedConverter, cachedInputFormat == inputFormat {
+                return existing
+            }
+            let created = AVAudioConverter(from: inputFormat, to: outputFormat)
+            cachedInputFormat = inputFormat
+            cachedConverter = created
+            return created
+        }
+    }
+
+    nonisolated internal static func computeRMS(buffer: AVAudioPCMBuffer) -> Float {
         let frameCount = Int(buffer.frameLength)
         guard frameCount > 0 else { return 0 }
-        var sumSquares: Float = 0
-        for i in 0..<frameCount {
-            let sample = channelData[i]
-            sumSquares += sample * sample
+        let step = max(1, buffer.stride)
+
+        if let floatData = buffer.floatChannelData?[0] {
+            var sumSquares: Float = 0
+            for i in 0..<frameCount {
+                let sample = floatData[i * step]
+                sumSquares += sample * sample
+            }
+            return sqrt(sumSquares / Float(frameCount))
         }
-        return sqrt(sumSquares / Float(frameCount))
+
+        if let int16Data = buffer.int16ChannelData?[0] {
+            var sumSquares: Float = 0
+            let scale: Float = 1.0 / 32768.0
+            for i in 0..<frameCount {
+                let sample = Float(int16Data[i * step]) * scale
+                sumSquares += sample * sample
+            }
+            return sqrt(sumSquares / Float(frameCount))
+        }
+
+        if let int32Data = buffer.int32ChannelData?[0] {
+            var sumSquares: Float = 0
+            let scale: Float = 1.0 / 2_147_483_648.0
+            for i in 0..<frameCount {
+                let sample = Float(int32Data[i * step]) * scale
+                sumSquares += sample * sample
+            }
+            return sqrt(sumSquares / Float(frameCount))
+        }
+
+        return 0
     }
 
     nonisolated private static func convertBuffer(
@@ -173,11 +233,13 @@ public final class AudioRecorderService: ObservableObject {
 }
 
 public enum AudioRecorderError: Error, LocalizedError {
+    case inputUnavailable
     case formatCreationFailed
     case converterCreationFailed
 
     public var errorDescription: String? {
         switch self {
+        case .inputUnavailable: return "当前设备未检测到可用麦克风输入。"
         case .formatCreationFailed: return "无法初始化 16kHz 录音格式。"
         case .converterCreationFailed: return "无法初始化音频重采样器。"
         }

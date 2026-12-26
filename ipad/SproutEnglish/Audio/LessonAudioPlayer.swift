@@ -86,6 +86,7 @@ public final class LessonAudioPlayer: ObservableObject {
     @Published public private(set) var isPlaying: Bool = false
     @Published public private(set) var activeTrackId: String?
     @Published public private(set) var isManifestLoaded: Bool = false
+    @Published public private(set) var allowRemoteFetch: Bool = true
 
     public var onVisemeChange: ((VisemeID) -> Void)?
     public var onPlaybackStateChange: ((Bool) -> Void)?
@@ -105,14 +106,18 @@ public final class LessonAudioPlayer: ObservableObject {
     private var audioPlayer: AVAudioPlayer?
     private var playerDelegate: PlayerDelegateProxy?
     private let speechSynthesizer = AVSpeechSynthesizer()
+    private var speechDelegate: SpeechSynthesizerDelegateProxy?
+    private var activeUtterance: AVSpeechUtterance?
     #endif
 
     public init(
         gatewayBaseURL: URL = BackendPronunciationClient.defaultGatewayBaseURL,
+        allowRemoteFetch: Bool = true,
         bundle: Bundle = .main,
         session: URLSession = .shared
     ) {
         self.gatewayBaseURL = gatewayBaseURL
+        self.allowRemoteFetch = allowRemoteFetch
         self.bundle = bundle
         self.session = session
 
@@ -120,15 +125,34 @@ public final class LessonAudioPlayer: ObservableObject {
             ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
         self.cacheDirectory = baseCache.appendingPathComponent("SproutAudioCache", isDirectory: true)
 
+        #if canImport(AVFoundation)
+        let delegate = SpeechSynthesizerDelegateProxy(
+            onStart: { [weak self] utterance in
+                self?.handleSpeechUtteranceStarted(utterance)
+            },
+            onFinish: { [weak self] utterance in
+                self?.handleSpeechUtteranceEnded(utterance)
+            }
+        )
+        self.speechDelegate = delegate
+        self.speechSynthesizer.delegate = delegate
+        #endif
+
         loadLocalManifest()
     }
 
-    public func configureGateway(baseURL: URL) {
+    public func configureGateway(baseURL: URL, allowRemoteFetch: Bool = true) {
         self.gatewayBaseURL = baseURL
+        self.allowRemoteFetch = allowRemoteFetch
+    }
+
+    public func setRemoteFetchEnabled(_ enabled: Bool) {
+        self.allowRemoteFetch = enabled
     }
 
     /// Loads `assets/audio/manifest.json` from bundle or disk cache, and refreshes from SG `/assets/audio/manifest.json`.
     public func refreshManifestFromGateway() async {
+        guard allowRemoteFetch else { return }
         let manifestURL = gatewayBaseURL.appendingPathComponent("assets/audio/manifest.json")
         var request = URLRequest(url: manifestURL)
         request.timeoutInterval = 8
@@ -195,7 +219,7 @@ public final class LessonAudioPlayer: ObservableObject {
 
         loadTask = Task { [weak self] in
             guard let self else { return }
-            if self.manifest == nil {
+            if self.manifest == nil, self.allowRemoteFetch {
                 await self.refreshManifestFromGateway()
             }
             if Task.isCancelled { return }
@@ -217,12 +241,29 @@ public final class LessonAudioPlayer: ObservableObject {
     /// Direct system TTS fallback for dynamic replies (e.g. live Gemini feedback sentences).
     public func speakWithSystemTTS(_ text: String, slowRate: Bool) {
         stopAudioEngineOnly()
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
         #if canImport(AVFoundation)
-        let utterance = AVSpeechUtterance(string: text)
+        activeUtterance = nil
+        if speechSynthesizer.isSpeaking {
+            speechSynthesizer.stopSpeaking(at: .immediate)
+        }
+
+        let audioSession = AVAudioSession.sharedInstance()
+        try? audioSession.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? audioSession.setActive(true)
+
+        let utterance = AVSpeechUtterance(string: trimmed)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = slowRate ? 0.36 : 0.44
         utterance.pitchMultiplier = 1.12
-        speechSynthesizer.stopSpeaking(at: .immediate)
+
+        activeUtterance = utterance
+        if !isPlaying {
+            isPlaying = true
+            onPlaybackStateChange?(true)
+        }
         speechSynthesizer.speak(utterance)
         #endif
     }
@@ -230,10 +271,13 @@ public final class LessonAudioPlayer: ObservableObject {
     public func stop() {
         loadTask?.cancel()
         loadTask = nil
-        stopAudioEngineOnly()
         #if canImport(AVFoundation)
-        speechSynthesizer.stopSpeaking(at: .immediate)
+        activeUtterance = nil
+        if speechSynthesizer.isSpeaking {
+            speechSynthesizer.stopSpeaking(at: .immediate)
+        }
         #endif
+        stopAudioEngineOnly()
     }
 
     // MARK: - Internal Playback & 60Hz Viseme Driver
@@ -333,6 +377,25 @@ public final class LessonAudioPlayer: ObservableObject {
         onVisemeChange?(focusViseme)
     }
 
+    #if canImport(AVFoundation)
+    private func handleSpeechUtteranceStarted(_ utterance: AVSpeechUtterance) {
+        guard activeUtterance === utterance else { return }
+        if !isPlaying {
+            isPlaying = true
+            onPlaybackStateChange?(true)
+        }
+    }
+
+    private func handleSpeechUtteranceEnded(_ utterance: AVSpeechUtterance) {
+        guard activeUtterance === utterance else { return }
+        activeUtterance = nil
+        if audioPlayer == nil, isPlaying {
+            isPlaying = false
+            onPlaybackStateChange?(false)
+        }
+    }
+    #endif
+
     /// Pure lookup helper for locating the active Viseme cue at `timeMs`.
     nonisolated public static func activeCue(
         at timeMs: Int,
@@ -368,16 +431,38 @@ public final class LessonAudioPlayer: ObservableObject {
         }
     }
 
+    /// Splits a manifest `relative_path` (e.g. `"words/u1_thanks_normal.mp3"`) into
+    /// `(subDir, fileName, fileExt)` without `URL(fileURLWithPath:)` CWD contamination.
+    nonisolated internal static func splitRelativeResourcePath(
+        _ relativePath: String
+    ) -> (subDir: String, fileName: String, fileExt: String) {
+        let trimmed = relativePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let components = trimmed.split(separator: "/").map(String.init)
+        let lastComponent = components.last ?? trimmed
+        let subDir = components.dropLast().joined(separator: "/")
+
+        let dotParts = lastComponent.split(separator: ".", omittingEmptySubsequences: false)
+        if dotParts.count >= 2, let rawExt = dotParts.last, !rawExt.isEmpty {
+            let stem = dotParts.dropLast().joined(separator: ".")
+            if !stem.isEmpty {
+                return (subDir, stem, String(rawExt))
+            }
+        }
+        return (subDir, lastComponent, "mp3")
+    }
+
     private func resolveAudioData(for item: AudioManifestItem) async -> Data? {
         // 1. Check App Bundle
-        let relURL = URL(fileURLWithPath: item.relativePath)
-        let fileName = relURL.deletingPathExtension().lastPathComponent
-        let fileExt = relURL.pathExtension.isEmpty ? "mp3" : relURL.pathExtension
-        let subDir = relURL.deletingLastPathComponent().path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let parsed = Self.splitRelativeResourcePath(item.relativePath)
+        let fileName = parsed.fileName
+        let fileExt = parsed.fileExt
+        let subDir = parsed.subDir
+        let audioSubdir = subDir.isEmpty ? "audio" : "audio/\(subDir)"
+        let assetsAudioSubdir = subDir.isEmpty ? "assets/audio" : "assets/audio/\(subDir)"
 
         let bundleCandidates: [URL?] = [
-            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: "audio/\(subDir)"),
-            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: "assets/audio/\(subDir)"),
+            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: audioSubdir),
+            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: assetsAudioSubdir),
             bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: subDir.isEmpty ? nil : subDir),
             bundle.url(forResource: fileName, withExtension: fileExt),
         ]
@@ -393,7 +478,12 @@ public final class LessonAudioPlayer: ObservableObject {
             return data
         }
 
-        // 3. Download once from `oci-main-sg` static `/assets/audio/...` endpoint (anonymous, 0 GCP cost)
+        // 3. Respect offline mode before making any remote network request
+        guard allowRemoteFetch else {
+            return nil
+        }
+
+        // 4. Download once from `oci-main-sg` static `/assets/audio/...` endpoint (anonymous, 0 GCP cost)
         let remotePath = item.url.hasPrefix("/") ? String(item.url.dropFirst()) : item.url
         let remoteURL = gatewayBaseURL.appendingPathComponent(remotePath)
         var request = URLRequest(url: remoteURL)
@@ -437,6 +527,39 @@ private final class PlayerDelegateProxy: NSObject, AVAudioPlayerDelegate, @unche
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         onFinish()
+    }
+}
+
+private final class SpeechSynthesizerDelegateProxy: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {
+    private let onStart: @Sendable (AVSpeechUtterance) -> Void
+    private let onFinish: @Sendable (AVSpeechUtterance) -> Void
+
+    init(
+        onStart: @escaping @MainActor (AVSpeechUtterance) -> Void,
+        onFinish: @escaping @MainActor (AVSpeechUtterance) -> Void
+    ) {
+        self.onStart = { utterance in
+            Task { @MainActor in
+                onStart(utterance)
+            }
+        }
+        self.onFinish = { utterance in
+            Task { @MainActor in
+                onFinish(utterance)
+            }
+        }
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        onStart(utterance)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        onFinish(utterance)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        onFinish(utterance)
     }
 }
 #endif

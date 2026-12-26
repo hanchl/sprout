@@ -100,6 +100,27 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
         raise
 
 
+def sanitize_drive_entry_name(raw_name: str) -> str:
+    """Sanitize a remote Google Drive file/folder title into a safe single path segment.
+
+    Rejects empty names, NUL-only names, or `.` / `..` path traversal components, and
+    replaces `/` or `\\` inside Drive titles with `_` so remote filenames cannot escape
+    or inject nested directories outside the expected category folder.
+    """
+    if not isinstance(raw_name, str):
+        raise ValueError("Google Drive entry name must be a string")
+    cleaned = raw_name.replace("\x00", "").strip()
+    if not cleaned:
+        raise ValueError(f"Unsafe empty Google Drive entry name: {raw_name!r}")
+    raw_segments = [seg for seg in cleaned.replace("\\", "/").split("/") if seg]
+    if not raw_segments or any(seg in (".", "..") for seg in raw_segments):
+        raise ValueError(f"Unsafe path traversal in Google Drive entry name: {raw_name!r}")
+    safe_name = cleaned.replace("/", "_").replace("\\", "_")
+    if safe_name in (".", "..") or Path(safe_name).name != safe_name:
+        raise ValueError(f"Unsafe Google Drive entry name: {raw_name!r}")
+    return safe_name
+
+
 def validate_asset_bytes(filename: str, raw: bytes) -> dict[str, Any]:
     """Verify binary header integrity and return non-secret metadata."""
     ext = Path(filename).suffix.lower()
@@ -204,6 +225,7 @@ class GoogleDriveClient:
 
         updated = dict(self._token_data)
         updated["token"] = new_token
+        updated["access_token"] = new_token
         updated["expiry"] = expiry_iso
         if refreshed.get("refresh_token"):
             updated["refresh_token"] = refreshed["refresh_token"]
@@ -373,18 +395,26 @@ def sync_drive_assets(
 
     def walk_folder(cat_name: str, current_folder_id: str, rel_prefix: Path) -> None:
         nonlocal total_bytes
+        category_root = (output_dir / cat_name).resolve()
         for child in client.list_children(current_folder_id):
-            name = child["name"]
+            raw_name = child.get("name", "")
+            safe_name = sanitize_drive_entry_name(raw_name)
             mime = child.get("mimeType", "")
             if mime == FOLDER_MIME:
-                walk_folder(cat_name, child["id"], rel_prefix / name)
+                next_rel = rel_prefix / safe_name
+                next_local = (output_dir / next_rel).resolve()
+                if not next_local.is_relative_to(category_root):
+                    raise ValueError(f"Refusing to traverse outside category directory: {next_rel}")
+                walk_folder(cat_name, child["id"], next_rel)
                 continue
             if mime.startswith("application/vnd.google-apps."):
                 # Skip native Google Docs/Sheets shortcuts if any
                 continue
 
-            rel_path = (rel_prefix / name).as_posix()
-            local_path = output_dir / rel_path
+            rel_path = (rel_prefix / safe_name).as_posix()
+            local_path = (output_dir / rel_path).resolve()
+            if not local_path.is_relative_to(category_root):
+                raise ValueError(f"Refusing to write asset outside category directory: {rel_path}")
             remote_md5 = child.get("md5Checksum")
 
             need_download = force or not local_path.is_file()
@@ -399,7 +429,7 @@ def sync_drive_assets(
                 raw = local_path.read_bytes()
                 status_tag = "cached"
 
-            validation = validate_asset_bytes(name, raw)
+            validation = validate_asset_bytes(safe_name, raw)
             if not validation["valid"]:
                 raise ValueError(f"Asset failed header validation: {rel_path}")
 
@@ -407,7 +437,7 @@ def sync_drive_assets(
                 "relative_path": rel_path,
                 "url": f"/assets/{rel_path}",
                 "category": cat_name,
-                "filename": name,
+                "filename": safe_name,
                 "mime_type": mime,
                 "file_size_bytes": len(raw),
                 "modified_time": child.get("modifiedTime"),

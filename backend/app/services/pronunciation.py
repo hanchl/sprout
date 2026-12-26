@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import re
 from abc import ABC, abstractmethod
@@ -150,11 +151,20 @@ def _normalize_audio_base64(
     raw = audio_base64.strip()
     mime_type = (default_mime_type or "audio/wav").strip() or "audio/wav"
 
-    if raw.startswith("data:") and "," in raw:
+    if raw.startswith("data:"):
+        if "," not in raw:
+            return None
         header, payload = raw.split(",", 1)
-        match = re.match(r"^data:([^;]+);base64$", header, flags=re.IGNORECASE)
-        if match:
-            mime_type = match.group(1).strip()
+        match = re.match(
+            r"^data:([^;,]+)(?:;[^;,]*)*;base64$",
+            header.strip(),
+            flags=re.IGNORECASE,
+        )
+        if not match:
+            return None
+        extracted_mime = match.group(1).strip()
+        if extracted_mime:
+            mime_type = extracted_mime
         raw = payload.strip()
 
     compact = "".join(raw.split())
@@ -167,6 +177,20 @@ def _normalize_audio_base64(
     if not decoded:
         return None
     return compact, mime_type, len(decoded)
+
+
+def _first_numeric_score(*candidates: Any, default: float) -> float:
+    """Return the first finite numeric score without treating `0` / `0.0` as falsy."""
+    for value in candidates:
+        if value is None or isinstance(value, bool):
+            continue
+        try:
+            num = float(value)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(num):
+            return num
+    return default
 
 
 def infer_viseme_for_unknown_word(word: str) -> VisemeID:
@@ -648,11 +672,19 @@ class AzureSpeechAssessor(PronunciationAssessor):
         return base64.b64encode(json.dumps(config).encode("utf-8")).decode("ascii")
 
     async def assess(self, request: PronunciationAssessRequest) -> PronunciationAssessResponse:
-        if not self.is_configured or not request.audio_base64:
+        if not self.is_configured:
             return await self.fallback.assess(request)
 
+        normalized_audio = _normalize_audio_base64(
+            request.audio_base64,
+            default_mime_type=request.audio_mime_type,
+        )
+        if normalized_audio is None:
+            return await self.fallback.assess(request)
+
+        compact_b64, _, _ = normalized_audio
         try:
-            audio_bytes = base64.b64decode(request.audio_base64)
+            audio_bytes = base64.b64decode(compact_b64, validate=True)
         except Exception:
             return await self.fallback.assess(request)
 
@@ -672,20 +704,26 @@ class AzureSpeechAssessor(PronunciationAssessor):
                 resp = await client.post(endpoint, headers=headers, content=audio_bytes)
                 resp.raise_for_status()
                 payload = resp.json()
+            return self._parse_azure_response(payload, request)
         except Exception:
             return await self.fallback.assess(request)
-
-        return self._parse_azure_response(payload, request)
 
     def _parse_azure_response(
         self,
         payload: dict,
         request: PronunciationAssessRequest,
     ) -> PronunciationAssessResponse:
-        nbest = (payload.get("NBest") or [{}])[0]
+        nbest_list = payload.get("NBest")
+        nbest = nbest_list[0] if isinstance(nbest_list, list) and nbest_list and isinstance(nbest_list[0], dict) else {}
         recognized_text = nbest.get("Display") or payload.get("DisplayText") or request.target_word
-        pa = nbest.get("PronunciationAssessment") or {}
-        overall_score = float(pa.get("PronScore") or pa.get("AccuracyScore") or 75.0)
+        pa_raw = nbest.get("PronunciationAssessment")
+        pa = pa_raw if isinstance(pa_raw, dict) else {}
+        raw_overall = _first_numeric_score(
+            pa.get("PronScore"),
+            pa.get("AccuracyScore"),
+            default=75.0,
+        )
+        overall_score = round(max(35.0, min(100.0, raw_overall)), 1)
 
         word_item = self.curriculum.find_word(request.target_word)
         default_viseme: VisemeID = (
@@ -695,15 +733,24 @@ class AzureSpeechAssessor(PronunciationAssessor):
 
         phoneme_scores: list[PhonemeScoreResult] = []
         for word_entry in nbest.get("Words") or []:
+            if not isinstance(word_entry, dict):
+                continue
             for ph in word_entry.get("Phonemes") or []:
+                if not isinstance(ph, dict):
+                    continue
                 symbol = str(ph.get("Phoneme") or "").strip()
-                acc = float((ph.get("PronunciationAssessment") or {}).get("AccuracyScore", overall_score))
+                ph_pa = ph.get("PronunciationAssessment")
+                raw_acc = _first_numeric_score(
+                    ph_pa.get("AccuracyScore") if isinstance(ph_pa, dict) else None,
+                    default=raw_overall,
+                )
+                acc = round(max(0.0, min(100.0, raw_acc)), 1)
                 viseme_id = self.curriculum.map_ipa_to_viseme(symbol, default=default_viseme)
                 phoneme_scores.append(
                     PhonemeScoreResult(
                         phoneme=f"/{symbol}/" if symbol else self.curriculum.get_viseme(viseme_id).ipa,
                         viseme_id=viseme_id,
-                        accuracy_score=round(acc, 1),
+                        accuracy_score=acc,
                         needs_mouth_focus=acc < 80.0,
                     )
                 )
@@ -714,7 +761,7 @@ class AzureSpeechAssessor(PronunciationAssessor):
                 PhonemeScoreResult(
                     phoneme=spec.ipa,
                     viseme_id=default_viseme,
-                    accuracy_score=round(overall_score, 1),
+                    accuracy_score=overall_score,
                     needs_mouth_focus=overall_score < 80.0,
                 )
             )
@@ -728,7 +775,7 @@ class AzureSpeechAssessor(PronunciationAssessor):
             provider="azure_speech",
             target_word=request.target_word.strip(),
             recognized_text=recognized_text,
-            overall_score=round(max(35.0, min(100.0, overall_score)), 1),
+            overall_score=overall_score,
             stars=stars,
             praise_zh=praise_zh,
             praise_en=praise_en,

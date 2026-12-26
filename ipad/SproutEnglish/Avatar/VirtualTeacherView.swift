@@ -9,32 +9,60 @@ import AppKit
 /// (`assets/teacher`, `assets/cards`) inside the iPad app bundle, returning `nil`
 /// cleanly when invoked outside an app bundle so views fall back to vectors/emoji.
 public enum SproutBundleArtwork {
+    private enum CachedArtworkEntry {
+        case loaded(Image)
+        case missing
+    }
+
+    private static let cacheLock = NSLock()
+    private static var artworkCache: [String: CachedArtworkEntry] = [:]
+
     public static func loadPNG(
         named resourceName: String,
         subdirectory: String? = nil,
         bundle: Bundle = .main
     ) -> Image? {
+        let cacheKey = "\(bundle.bundlePath)|\(subdirectory ?? "")|\(resourceName)"
+        cacheLock.lock()
+        if let cached = artworkCache[cacheKey] {
+            cacheLock.unlock()
+            switch cached {
+            case .loaded(let image):
+                return image
+            case .missing:
+                return nil
+            }
+        }
+        cacheLock.unlock()
+
         let candidateURLs: [URL?] = [
             subdirectory.flatMap { bundle.url(forResource: resourceName, withExtension: "png", subdirectory: $0) },
             subdirectory.flatMap { bundle.resourceURL?.appendingPathComponent("\($0)/\(resourceName).png") },
             bundle.url(forResource: resourceName, withExtension: "png"),
         ]
 
+        var loadedImage: Image?
         for candidate in candidateURLs {
             guard let url = candidate, FileManager.default.fileExists(atPath: url.path) else {
                 continue
             }
             #if canImport(UIKit)
             if let uiImage = UIImage(contentsOfFile: url.path) {
-                return Image(uiImage: uiImage)
+                loadedImage = Image(uiImage: uiImage)
+                break
             }
             #elseif canImport(AppKit)
             if let nsImage = NSImage(contentsOf: url) {
-                return Image(nsImage: nsImage)
+                loadedImage = Image(nsImage: nsImage)
+                break
             }
             #endif
         }
-        return nil
+
+        cacheLock.lock()
+        artworkCache[cacheKey] = loadedImage.map(CachedArtworkEntry.loaded) ?? .missing
+        cacheLock.unlock()
+        return loadedImage
     }
 
     public static func teacherImage(
@@ -57,7 +85,11 @@ public enum SproutBundleArtwork {
             if let visemeImg = teacherVisemeExpression(for: activeViseme, bundle: bundle) {
                 return visemeImg
             }
-        case .welcoming, .encouraging, .resting:
+        case .resting:
+            if let idleImg = loadPNG(named: "idle", subdirectory: "teacher/expressions", bundle: bundle) {
+                return idleImg
+            }
+        case .welcoming, .encouraging:
             if (isSpeaking || isSlowMotionDemo),
                let visemeImg = teacherVisemeExpression(for: activeViseme, bundle: bundle) {
                 return visemeImg
@@ -75,18 +107,19 @@ public enum SproutBundleArtwork {
     }
 
     private static func teacherVisemeExpression(for viseme: VisemeID, bundle: Bundle) -> Image? {
-        let name: String?
+        let name: String
         switch viseme {
-        case .thTongue:
+        case .thTongue, .sZTeeth:
             name = "viseme_th"
-        case .aeBigOpen:
+        case .aeBigOpen, .lTipUp, .ooRoundLips, .rCurl, .shChFunnel:
             name = "viseme_ae"
         case .fVBite:
             name = "viseme_f"
-        default:
-            name = nil
+        case .eeWideSmile:
+            name = "cheering"
+        case .mBPClosed:
+            name = "idle"
         }
-        guard let name else { return nil }
         return loadPNG(named: name, subdirectory: "teacher/expressions", bundle: bundle)
     }
 }
@@ -147,13 +180,21 @@ public struct VirtualTeacherView: View {
                 swayToggle = true
             }
         }
-        .task {
+        .task(id: resolvedTeacherArtwork == nil) {
+            // Only drive 3.2s blink @State toggles when rendering the vector fallback avatar;
+            // bundled PNG sprites do not consume `isBlinking`, avoiding redundant @MainActor body invalidations.
+            guard resolvedTeacherArtwork == nil else {
+                isBlinking = false
+                return
+            }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3.2))
+                if Task.isCancelled { break }
                 withAnimation(.easeInOut(duration: 0.12)) {
                     isBlinking = true
                 }
                 try? await Task.sleep(for: .milliseconds(150))
+                if Task.isCancelled { break }
                 withAnimation(.easeInOut(duration: 0.12)) {
                     isBlinking = false
                 }
@@ -161,14 +202,18 @@ public struct VirtualTeacherView: View {
         }
     }
 
-    @ViewBuilder
-    private var avatarFace: some View {
-        if let artwork = SproutBundleArtwork.teacherImage(
+    private var resolvedTeacherArtwork: Image? {
+        SproutBundleArtwork.teacherImage(
             mood: mood,
             activeViseme: activeViseme,
             isSpeaking: isSpeaking,
             isSlowMotionDemo: isSlowMotionDemo
-        ) {
+        )
+    }
+
+    @ViewBuilder
+    private var avatarFace: some View {
+        if let artwork = resolvedTeacherArtwork {
             ZStack {
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(

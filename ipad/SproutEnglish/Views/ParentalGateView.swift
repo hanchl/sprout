@@ -28,7 +28,17 @@ public struct ParentalGateView: View {
             .navigationTitle(isUnlocked ? "家长设置与隐私保护" : "家长验证")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("关闭") {
+                        if isUnlocked {
+                            viewModel.syncGatewaySettingsNow()
+                        }
+                        dismiss()
+                    }
+                }
+            }
+            .onDisappear {
+                if isUnlocked {
+                    viewModel.syncGatewaySettingsNow()
                 }
             }
         }
@@ -116,10 +126,14 @@ public struct ParentalGateView: View {
                 TextField("SG 网关地址 (例如 https://sprout.your-domain.com)", text: $viewModel.backendBaseURLString)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .onSubmit {
+                        viewModel.syncGatewaySettingsNow()
+                    }
                 SecureField("中转网关 Bearer Token（对应 SPROUT_GATEWAY_TOKEN，可选）", text: $viewModel.gatewayToken)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Text("iPad 不直连 Google/GCP 且不保存任何 GCP 密钥；所有云端请求均经 HTTPS 转发至 oci-main-sg 网关。关闭或网络不可达时自动降级为零费用离线评测器。")
+                Text("iPad 不直连 Google/GCP 且不保存任何 GCP 密钥；所有云端请求均经 HTTPS 转发至 oci-main-sg 网关（配置自动加密持久化保存）。关闭或网络不可达时自动降级为零费用离线评测器。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

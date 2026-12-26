@@ -1626,16 +1626,16 @@
           <!-- Positive-Only Star & Sun Feedback -->
           <div class="feedback-box" id="assessFeedback">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div class="stars-big" id="fbStars">⭐️⭐️⭐️</div>
+              <div class="stars-big" id="fbStars"></div>
               <div class="meta-badges">
-                <span class="meta-badge" id="fbSunBonus">+75 ☀️ 阳光</span>
-                <span class="meta-badge" id="fbScore">得分 95</span>
-                <span class="meta-badge model" id="fbModel">model: local</span>
+                <span class="meta-badge" id="fbSunBonus"></span>
+                <span class="meta-badge" id="fbScore"></span>
+                <span class="meta-badge model" id="fbModel"></span>
               </div>
             </div>
             <p style="margin:6px 0 2px; font-weight:900; font-size:17px;" id="fbPraiseZh"></p>
             <p style="margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:700;" id="fbPraiseEn"></p>
-            <div style="font-size:13px; background:#fff; border:2px solid var(--outline); padding:8px 12px; border-radius:14px;">
+            <div id="fbTipBox" style="font-size:13px; background:#fff; border:2px solid var(--outline); padding:8px 12px; border-radius:14px;">
               <strong>🌻 小嘴巴魔法提示（<span id="fbViseme"></span>）：</strong>
               <span id="fbTipZh"></span>
             </div>
@@ -1925,6 +1925,7 @@
       sunPoints: 50,
       dlgTurnIndex: 1,
       dlgNextTurn: null,
+      dlgSubmitting: false,
       metrics: { ...IDEAL_METRICS.TH_TONGUE },
       gatewayToken: (localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim(),
       health: null,
@@ -1973,6 +1974,8 @@
 
     // Real Microphone Recorder State (Web Audio API -> 16kHz 16-bit Mono WAV)
     const rec = {
+      isStarting: false,
+      cancelPendingStart: false,
       isRecording: false,
       isSubmitting: false,
       audioCtx: null,
@@ -1986,6 +1989,20 @@
       pointerDownAt: 0,
       pointerTriggeredStart: false
     };
+
+    function isAudioContextResumable(ctx) {
+      return Boolean(
+        ctx &&
+        (ctx.state === "suspended" || ctx.state === "interrupted")
+      );
+    }
+
+    function resumeAudioContextIfNeeded(ctx) {
+      if (isAudioContextResumable(ctx)) {
+        return ctx.resume().catch(() => {});
+      }
+      return Promise.resolve();
+    }
 
     const audioEl = document.getElementById("lessonAudio");
     const bgmAudioEl = document.getElementById("bgmAudio");
@@ -2023,7 +2040,7 @@
     }
 
     function applyBgmGainNow() {
-      const shouldMuteForMic = rec.isRecording || bgm.pausedForMic;
+      const shouldMuteForMic = rec.isStarting || rec.isRecording || bgm.pausedForMic;
       const shouldDuck = state.audioPlaying || state.speechSynthPlaying || state.sfxPlaying;
       const targetVol = (!bgm.enabled || shouldMuteForMic)
         ? 0
@@ -2034,7 +2051,7 @@
           if (shouldMuteForMic || !bgm.enabled) {
             bgm.gainNode.gain.setTargetAtTime(0.0, bgm.ctx.currentTime, 0.04);
           } else {
-            if (bgm.ctx.state === "suspended") bgm.ctx.resume().catch(() => {});
+            resumeAudioContextIfNeeded(bgm.ctx);
             bgm.gainNode.gain.setTargetAtTime(targetVol, bgm.ctx.currentTime, 0.08);
           }
         } catch (_) {}
@@ -2068,7 +2085,7 @@
           if (!bgm.ctx) {
             bgm.ctx = new AudioCtx();
           }
-          if (bgm.ctx.state === "suspended") {
+          if (isAudioContextResumable(bgm.ctx)) {
             await bgm.ctx.resume();
           }
           if (!bgm.buffer) {
@@ -2710,9 +2727,7 @@
           speechAnalyser.timeDomainBuf = new Uint8Array(analyser.fftSize);
           speechAnalyser.connected = true;
         }
-        if (speechAnalyser.ctx && speechAnalyser.ctx.state === "suspended") {
-          speechAnalyser.ctx.resume().catch(() => {});
-        }
+        resumeAudioContextIfNeeded(speechAnalyser.ctx);
         return true;
       } catch (_) {
         speechAnalyser.failed = true;
@@ -2822,6 +2837,7 @@
 
       // Attach Web Audio AnalyserNode inside user gesture (safe fallback if unsupported)
       ensureSpeechAnalyserConnected();
+      resumeAudioContextIfNeeded(speechAnalyser.ctx);
       speechAnalyser.hasLiveSignal = false;
       speechAnalyser.signalFrames = 0;
       speechAnalyser.smoothedRms = 0;
@@ -3174,13 +3190,38 @@
       if (hintText) document.getElementById("micStatusHint").textContent = hintText;
     }
 
+    async function releaseRecordingMediaResources(stream, ctx, source, processor) {
+      try {
+        if (processor) {
+          processor.onaudioprocess = null;
+          try { processor.disconnect(); } catch (_) {}
+        }
+        if (source) {
+          try { source.disconnect(); } catch (_) {}
+        }
+        if (stream) {
+          stream.getTracks().forEach(t => {
+            try { t.stop(); } catch (_) {}
+          });
+        }
+        if (ctx && ctx.state !== "closed") {
+          await ctx.close().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
     async function startRealRecording() {
-      if (rec.isRecording || rec.isSubmitting) return;
+      if (rec.isStarting || rec.isRecording || rec.isSubmitting) return;
+      rec.isStarting = true;
+      rec.cancelPendingStart = false;
       stopAllTeacherAudio();
       bgm.pausedForMic = true;
       applyBgmGainNow();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        rec.isStarting = false;
+        rec.cancelPendingStart = false;
+        rec.pointerTriggeredStart = false;
         bgm.pausedForMic = false;
         applyBgmGainNow();
         setMicUIState(
@@ -3193,9 +3234,20 @@
         return;
       }
 
+      setMicUIState(
+        "recording",
+        `🎙️ 正在准备麦克风听你说「${currentWord().word}」…`,
+        "如浏览器弹出麦克风权限请点允许；松开长按或再点一次即可取消。"
+      );
+
+      let stream = null;
+      let ctx = null;
+      let source = null;
+      let processor = null;
+
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             channelCount: 1,
             echoCancellation: true,
@@ -3204,11 +3256,47 @@
           }
         });
 
-        const ctx = new AudioCtx();
-        if (ctx.state === "suspended") await ctx.resume();
+        if (rec.cancelPendingStart) {
+          await releaseRecordingMediaResources(stream, null, null, null);
+          rec.isStarting = false;
+          rec.cancelPendingStart = false;
+          rec.pointerTriggeredStart = false;
+          bgm.pausedForMic = false;
+          state.teacherOverrideMode = null;
+          syncTeacherPortrait();
+          applyBgmGainNow();
+          resumeAudioContextIfNeeded(speechAnalyser.ctx);
+          setMicUIState(
+            "idle",
+            "已取消本次录音，准备好再试一次吧！",
+            "点一下绿色大麦克风开始说话，或按住说话松手提交。"
+          );
+          return;
+        }
 
-        const source = ctx.createMediaStreamSource(stream);
-        const processor = ctx.createScriptProcessor(4096, 1, 1);
+        ctx = new AudioCtx();
+        if (isAudioContextResumable(ctx)) await ctx.resume();
+
+        if (rec.cancelPendingStart) {
+          await releaseRecordingMediaResources(stream, ctx, null, null);
+          rec.isStarting = false;
+          rec.cancelPendingStart = false;
+          rec.pointerTriggeredStart = false;
+          bgm.pausedForMic = false;
+          state.teacherOverrideMode = null;
+          syncTeacherPortrait();
+          applyBgmGainNow();
+          resumeAudioContextIfNeeded(speechAnalyser.ctx);
+          setMicUIState(
+            "idle",
+            "已取消本次录音，准备好再试一次吧！",
+            "点一下绿色大麦克风开始说话，或按住说话松手提交。"
+          );
+          return;
+        }
+
+        source = ctx.createMediaStreamSource(stream);
+        processor = ctx.createScriptProcessor(4096, 1, 1);
 
         rec.chunks = [];
         rec.sampleRate = ctx.sampleRate || 48000;
@@ -3217,6 +3305,7 @@
         rec.sourceNode = source;
         rec.processorNode = processor;
         rec.startedAt = performance.now();
+        rec.isStarting = false;
         rec.isRecording = true;
 
         state.teacherOverrideMode = "listening";
@@ -3255,10 +3344,15 @@
           if (rec.isRecording) stopRealRecordingAndSubmit();
         }, MAX_RECORD_MS);
       } catch (err) {
+        rec.isStarting = false;
+        rec.cancelPendingStart = false;
+        rec.pointerTriggeredStart = false;
+        await releaseRecordingMediaResources(stream, ctx, source, processor);
         bgm.pausedForMic = false;
         state.teacherOverrideMode = null;
         syncTeacherPortrait();
         applyBgmGainNow();
+        resumeAudioContextIfNeeded(speechAnalyser.ctx);
         setMicUIState(
           "idle",
           "麦克风未授权，已为您准备静音模拟模式",
@@ -3268,34 +3362,40 @@
     }
 
     async function stopRealRecordingAndSubmit() {
+      if (rec.isStarting) {
+        rec.cancelPendingStart = true;
+        rec.pointerTriggeredStart = false;
+        return;
+      }
       if (!rec.isRecording) return;
       rec.isRecording = false;
+      rec.pointerTriggeredStart = false;
       bgm.pausedForMic = false;
       if (state.teacherOverrideMode === "listening") {
         state.teacherOverrideMode = null;
         syncTeacherPortrait();
       }
-      applyBgmGainNow();
       if (rec.autoStopTimer) {
         clearTimeout(rec.autoStopTimer);
         rec.autoStopTimer = null;
       }
 
       const elapsedMs = performance.now() - rec.startedAt;
-      try {
-        if (rec.processorNode) {
-          rec.processorNode.disconnect();
-          rec.processorNode.onaudioprocess = null;
-        }
-        if (rec.sourceNode) rec.sourceNode.disconnect();
-        if (rec.mediaStream) rec.mediaStream.getTracks().forEach(t => t.stop());
-        if (rec.audioCtx && rec.audioCtx.state !== "closed") await rec.audioCtx.close();
-      } catch (_) {}
+      await releaseRecordingMediaResources(
+        rec.mediaStream,
+        rec.audioCtx,
+        rec.sourceNode,
+        rec.processorNode
+      );
 
       rec.processorNode = null;
       rec.sourceNode = null;
       rec.mediaStream = null;
       rec.audioCtx = null;
+
+      // WebKit/iPadOS Safari transitions playback AudioContexts to "interrupted" during mic capture
+      resumeAudioContextIfNeeded(speechAnalyser.ctx);
+      applyBgmGainNow();
 
       if (rec.chunks.length === 0 || elapsedMs < 220) {
         setMicUIState(
@@ -3347,6 +3447,13 @@
     // 4. API Calls & Positive-Only UI Rendering
     // =========================================================================
     async function submitPronunciationPayload(payload) {
+      const fbSunEl = document.getElementById("fbSunBonus");
+      const fbScoreEl = document.getElementById("fbScore");
+      const fbModelEl = document.getElementById("fbModel");
+      const fbVisemeEl = document.getElementById("fbViseme");
+      const fbTipEl = document.getElementById("fbTipZh");
+      const fbTipBoxEl = document.getElementById("fbTipBox");
+
       try {
         const res = await apiFetch("/api/v1/assess-pronunciation", {
           method: "POST",
@@ -3366,23 +3473,36 @@
         selectViseme(data.focus_viseme_id, true);
 
         document.getElementById("fbStars").textContent = "⭐️".repeat(data.stars);
-        document.getElementById("fbSunBonus").textContent = `+${bonusSun} ☀️ 阳光`;
-        document.getElementById("fbScore").textContent = `综合得分 ${data.overall_score} (${data.provider})`;
-        document.getElementById("fbModel").textContent = data.model_used
+        fbSunEl.textContent = `+${bonusSun} ☀️ 阳光`;
+        fbSunEl.style.display = "";
+        fbScoreEl.textContent = `综合得分 ${data.overall_score} (${data.provider})`;
+        fbScoreEl.style.display = "";
+        fbModelEl.textContent = data.model_used
           ? `model: ${data.model_used}`
           : (data.budget_fallback ? "model: local (预算保护降级)" : `model: ${data.provider}`);
+        fbModelEl.style.display = "";
         document.getElementById("fbPraiseZh").textContent = data.praise_zh;
         document.getElementById("fbPraiseEn").textContent = data.praise_en;
-        document.getElementById("fbViseme").textContent = data.focus_viseme_id;
-        document.getElementById("fbTipZh").textContent = `${data.mouth_tip_zh} (${data.mouth_tip_en})`;
+        fbVisemeEl.textContent = data.focus_viseme_id;
+        fbTipEl.textContent = `${data.mouth_tip_zh} (${data.mouth_tip_en})`;
+        if (fbTipBoxEl) fbTipBoxEl.style.display = "";
         document.getElementById("assessFeedback").classList.add("visible");
 
         speakWebSpeechFallback(data.praise_en, false);
         await refreshHealthTelemetry();
       } catch (err) {
-        document.getElementById("fbStars").textContent = "⭐️⭐️";
+        document.getElementById("fbStars").textContent = "🌱";
+        fbSunEl.textContent = "";
+        fbSunEl.style.display = "none";
+        fbScoreEl.textContent = "";
+        fbScoreEl.style.display = "none";
+        fbModelEl.textContent = "状态：连接未完成";
+        fbModelEl.style.display = "";
+        fbVisemeEl.textContent = "";
+        fbTipEl.textContent = "";
+        if (fbTipBoxEl) fbTipBoxEl.style.display = "none";
         document.getElementById("fbPraiseZh").textContent = "网络打了个小盹！先检查一下网关连接或稍后再试吧～";
-        document.getElementById("fbPraiseEn").textContent = `Connection note: ${err.message || err}`;
+        document.getElementById("fbPraiseEn").textContent = `Connection note: ${err && err.message ? err.message : err}`;
         document.getElementById("assessFeedback").classList.add("visible");
       }
     }
@@ -3400,45 +3520,68 @@
     }
 
     async function submitDialogue(text) {
+      if (state.dlgSubmitting || !state.units.length) return;
       const unit = currentUnit();
-      const res = await apiFetch("/api/v1/dialogue/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          unit_id: unit.unit_id,
-          turn_index: state.dlgTurnIndex,
-          child_utterance: text
-        })
-      });
-      if (res.status === 401) {
-        openParentModal();
-        return;
+      const dlgSunEl = document.getElementById("dlgSunBonus");
+      const dlgModelEl = document.getElementById("dlgModel");
+      const dlgNextBtnEl = document.getElementById("dlgNextBtn");
+      state.dlgSubmitting = true;
+
+      try {
+        const res = await apiFetch("/api/v1/dialogue/turn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            unit_id: unit.unit_id,
+            turn_index: state.dlgTurnIndex,
+            child_utterance: text
+          })
+        });
+        if (res.status === 401) {
+          openParentModal();
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const bonusSun = addSunAndStars(data.stars);
+        if (data.model_used) state.lastModelUsed = data.model_used;
+        state.dlgNextTurn = data.next_turn_index;
+
+        document.getElementById("dlgStars").textContent = "⭐️".repeat(data.stars);
+        dlgSunEl.textContent = `+${bonusSun} ☀️ 阳光`;
+        dlgSunEl.style.display = "";
+        dlgModelEl.textContent = data.model_used
+          ? `model: ${data.model_used}`
+          : `provider: ${data.provider}`;
+        document.getElementById("dlgReplyEn").textContent = data.teacher_reply_en;
+        document.getElementById("dlgReplyZh").textContent = data.teacher_reply_zh;
+        dlgNextBtnEl.textContent = data.is_unit_complete
+          ? "🏆 完成本单元对话！再玩一次"
+          : "➡️ 进入下一轮对话";
+        dlgNextBtnEl.style.display = "";
+        document.getElementById("dlgFeedback").classList.add("visible");
+
+        stopAllTeacherAudio();
+        speakWebSpeechFallback(data.teacher_reply_en, false);
+        (data.viseme_timeline || []).forEach(cue => {
+          const timerId = setTimeout(() => selectViseme(cue.viseme_id, true), cue.start_ms);
+          state.dialogueTimelineTimers.push(timerId);
+        });
+        await refreshHealthTelemetry();
+      } catch (err) {
+        document.getElementById("dlgStars").textContent = "🌱";
+        dlgSunEl.textContent = "";
+        dlgSunEl.style.display = "none";
+        dlgModelEl.textContent = "状态：连接未完成";
+        document.getElementById("dlgReplyEn").textContent = "网络打了个小盹！先检查一下网关连接后再点一次回复卡片吧～";
+        document.getElementById("dlgReplyZh").textContent = `Connection note: ${err && err.message ? err.message : err}`;
+        dlgNextBtnEl.style.display = "none";
+        document.getElementById("dlgFeedback").classList.add("visible");
+      } finally {
+        state.dlgSubmitting = false;
       }
-      if (!res.ok) return;
-      const data = await res.json();
-      const bonusSun = addSunAndStars(data.stars);
-      if (data.model_used) state.lastModelUsed = data.model_used;
-      state.dlgNextTurn = data.next_turn_index;
-
-      document.getElementById("dlgStars").textContent = "⭐️".repeat(data.stars);
-      document.getElementById("dlgSunBonus").textContent = `+${bonusSun} ☀️ 阳光`;
-      document.getElementById("dlgModel").textContent = data.model_used
-        ? `model: ${data.model_used}`
-        : `provider: ${data.provider}`;
-      document.getElementById("dlgReplyEn").textContent = data.teacher_reply_en;
-      document.getElementById("dlgReplyZh").textContent = data.teacher_reply_zh;
-      document.getElementById("dlgNextBtn").textContent = data.is_unit_complete
-        ? "🏆 完成本单元对话！再玩一次"
-        : "➡️ 进入下一轮对话";
-      document.getElementById("dlgFeedback").classList.add("visible");
-
-      stopAllTeacherAudio();
-      speakWebSpeechFallback(data.teacher_reply_en, false);
-      (data.viseme_timeline || []).forEach(cue => {
-        const timerId = setTimeout(() => selectViseme(cue.viseme_id, true), cue.start_ms);
-        state.dialogueTimelineTimers.push(timerId);
-      });
-      await refreshHealthTelemetry();
     }
 
     // =========================================================================
@@ -3739,15 +3882,30 @@
 
       const unlockBgmOnFirstGesture = (ev) => {
         if (ev.target && ev.target.closest && ev.target.closest("#bgmToggleBtn, #micRecordBtn")) return;
-        if (speechAnalyser.ctx && speechAnalyser.ctx.state === "suspended") {
-          speechAnalyser.ctx.resume().catch(() => {});
-        }
-        if (bgm.enabled && !bgm.started && !rec.isRecording && !bgm.pausedForMic) {
-          startBgmPlayback();
+        resumeAudioContextIfNeeded(speechAnalyser.ctx);
+        if (bgm.enabled && !rec.isStarting && !rec.isRecording && !bgm.pausedForMic) {
+          if (!bgm.started) {
+            startBgmPlayback();
+          } else if (bgm.useWebAudio && bgm.ctx) {
+            resumeAudioContextIfNeeded(bgm.ctx);
+          }
         }
       };
       document.addEventListener("pointerdown", unlockBgmOnFirstGesture, { passive: true });
       document.addEventListener("click", unlockBgmOnFirstGesture, { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (rec.isStarting) {
+            rec.cancelPendingStart = true;
+            rec.pointerTriggeredStart = false;
+          }
+        } else if (!rec.isStarting && !rec.isRecording) {
+          resumeAudioContextIfNeeded(speechAnalyser.ctx);
+          if (bgm.enabled && bgm.started && bgm.useWebAudio && !bgm.pausedForMic) {
+            resumeAudioContextIfNeeded(bgm.ctx);
+          }
+        }
+      });
 
       preloadTeacherExpressions();
       await Promise.all([refreshHealthTelemetry(), loadAudioManifest()]);
@@ -3807,6 +3965,11 @@
     micBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       if (rec.isSubmitting) return;
+      if (rec.isStarting) {
+        rec.cancelPendingStart = true;
+        rec.pointerTriggeredStart = false;
+        return;
+      }
       rec.pointerDownAt = performance.now();
       if (!rec.isRecording) {
         rec.pointerTriggeredStart = true;
@@ -3816,15 +3979,27 @@
         stopRealRecordingAndSubmit();
       }
     });
-    micBtn.addEventListener("pointerup", () => {
-      if (!rec.isRecording || !rec.pointerTriggeredStart) return;
+    const handleMicPointerRelease = (forceCancelPending = false) => {
+      if (!rec.pointerTriggeredStart) return;
       const heldMs = performance.now() - rec.pointerDownAt;
-      if (heldMs >= 380) {
+      if (rec.isStarting) {
+        if (forceCancelPending || heldMs >= 380) {
+          // User released press-and-hold (or touch cancelled) before getUserMedia resolved
+          rec.cancelPendingStart = true;
+          rec.pointerTriggeredStart = false;
+        }
+        return;
+      }
+      if (!rec.isRecording) return;
+      if (forceCancelPending || heldMs >= 380) {
         // User held the button while speaking -> release submits immediately
+        rec.pointerTriggeredStart = false;
         stopRealRecordingAndSubmit();
       }
       // If quick tap (< 380ms), keep recording until second tap or 6s auto-stop
-    });
+    };
+    micBtn.addEventListener("pointerup", () => handleMicPointerRelease(false));
+    micBtn.addEventListener("pointercancel", () => handleMicPointerRelease(true));
 
     // Quiet Simulation Mode Switch
     document.getElementById("quietModeSwitch").addEventListener("change", (e) => {

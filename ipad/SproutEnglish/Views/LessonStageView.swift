@@ -500,9 +500,16 @@ public struct LessonStageView: View {
                                     .padding(.horizontal, 22)
                                     .frame(minHeight: 68)
                                     .background(Color(red: 0.88, green: 0.97, blue: 0.94), in: RoundedRectangle(cornerRadius: 22))
+                                    .opacity(viewModel.isEvaluating ? 0.55 : 1.0)
                             }
                             .buttonStyle(.plain)
+                            .disabled(viewModel.isEvaluating)
                         }
+                    }
+
+                    if viewModel.isEvaluating {
+                        ProgressView("小芽老师正在认真听你的回答…")
+                            .font(.headline)
                     }
                 }
             }

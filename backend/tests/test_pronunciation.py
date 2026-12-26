@@ -424,3 +424,95 @@ def test_azure_assessor_parses_ipa_phonemes_and_falls_back_without_keys() -> Non
     assert parsed.focus_viseme_id == "TH_TONGUE"
     assert parsed.phoneme_scores[0].viseme_id == "TH_TONGUE"
     assert parsed.phoneme_scores[0].needs_mouth_focus is True
+
+
+def test_azure_assessor_strips_data_uri_headers_and_preserves_wav_bytes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store = CurriculumStore()
+    raw_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00"
+    b64_wav = base64.b64encode(raw_wav).decode("ascii")
+    received_bodies: list[bytes] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        received_bodies.append(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "DisplayText": "Thanks",
+                "NBest": [
+                    {
+                        "Display": "Thanks",
+                        "PronunciationAssessment": {"PronScore": 88.0, "AccuracyScore": 88.0},
+                        "Words": [],
+                    }
+                ],
+            },
+        )
+
+    orig_async_client = httpx.AsyncClient
+
+    def mock_client_factory(*args: object, **kwargs: object) -> httpx.AsyncClient:
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return orig_async_client(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(httpx, "AsyncClient", mock_client_factory)
+
+    assessor = AzureSpeechAssessor(
+        curriculum=store,
+        speech_key="mock-azure-key",
+        speech_region="southeastasia",
+    )
+
+    # Test both 19-char (`data:audio/wav;base64,`) and 20-char (`data:audio/webm;base64,`, 0 mod 4) prefixes
+    for prefix in ("data:audio/wav;base64,", "data:audio/webm;base64,", "data:audio/wav;codecs=pcm;base64,"):
+        res = asyncio.run(
+            assessor.assess(
+                PronunciationAssessRequest(
+                    target_word="thanks",
+                    audio_base64=f"{prefix}{b64_wav}",
+                )
+            )
+        )
+        assert res.provider == "azure_speech"
+        assert res.stars == 3
+
+    assert received_bodies == [raw_wav, raw_wav, raw_wav]
+
+
+def test_azure_assessor_preserves_zero_score_and_clamps_invalid_phoneme_accuracy() -> None:
+    store = CurriculumStore()
+    assessor = AzureSpeechAssessor(
+        curriculum=store,
+        speech_key="mock-azure-key",
+        speech_region="southeastasia",
+    )
+
+    # Numeric 0.0 from Azure on silence/unintelligible speech must NOT inflate to 75.0 (2 stars)
+    zero_payload = {
+        "DisplayText": "",
+        "NBest": [
+            {
+                "Display": "",
+                "PronunciationAssessment": {"PronScore": 0.0, "AccuracyScore": 0.0},
+                "Words": [
+                    {
+                        "Word": "thanks",
+                        "Phonemes": [
+                            {"Phoneme": "θ", "PronunciationAssessment": {"AccuracyScore": -1.0}},
+                            {"Phoneme": "æ", "PronunciationAssessment": {"AccuracyScore": None}},
+                            {"Phoneme": "s", "PronunciationAssessment": {"AccuracyScore": 135.0}},
+                        ],
+                    }
+                ],
+            }
+        ],
+    }
+    parsed = assessor._parse_azure_response(
+        zero_payload,
+        PronunciationAssessRequest(target_word="thanks"),
+    )
+    assert parsed.provider == "azure_speech"
+    assert parsed.overall_score == 35.0
+    assert parsed.stars == 1
+    assert [p.accuracy_score for p in parsed.phoneme_scores] == [0.0, 0.0, 100.0]

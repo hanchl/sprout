@@ -8,6 +8,12 @@ import AVFoundation
 #if canImport(Vision)
 import Vision
 #endif
+#if canImport(ImageIO)
+import ImageIO
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // MARK: - Pure Swift Mouth Geometry Rule Engine (100% Unit-Testable)
 
@@ -202,14 +208,39 @@ public final class VisionMouthAnalyzer: NSObject, MouthShapeAnalyzer {
     public let trackingMode: MouthTrackingMode = .vision2DFallback
     public var onSample: (@MainActor (MouthBlendShapeSample) -> Void)?
 
+    private final class OrientationStateBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var orientation: CGImagePropertyOrientation = .downMirrored
+
+        func get() -> CGImagePropertyOrientation {
+            lock.lock()
+            defer { lock.unlock() }
+            return orientation
+        }
+
+        func set(_ newValue: CGImagePropertyOrientation) {
+            lock.lock()
+            orientation = newValue
+            lock.unlock()
+        }
+    }
+
     private let captureSession = AVCaptureSession()
     private let videoQueue = DispatchQueue(label: "com.sprout.english.vision.mouth", qos: .userInitiated)
+    private let orientationBox = OrientationStateBox()
+    private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
+    private var rotationObservation: NSKeyValueObservation?
     private var isConfigured = false
 
     public func start() throws {
         if !isConfigured {
             try configureCaptureSession()
             isConfigured = true
+        }
+        if let coordinator = rotationCoordinator {
+            updateVisionOrientation(forRotationAngle: coordinator.videoRotationAngleForHorizonLevelCapture)
+        } else {
+            setVisionOrientation(fallbackInterfaceVisionOrientation())
         }
         let session = captureSession
         videoQueue.async {
@@ -247,6 +278,80 @@ public final class VisionMouthAnalyzer: NSObject, MouthShapeAnalyzer {
             throw MouthAnalyzerError.cameraUnavailable
         }
         captureSession.addOutput(output)
+
+        setVisionOrientation(fallbackInterfaceVisionOrientation())
+        let coordinator = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: nil)
+        self.rotationCoordinator = coordinator
+        updateVisionOrientation(forRotationAngle: coordinator.videoRotationAngleForHorizonLevelCapture)
+        self.rotationObservation = coordinator.observe(
+            \.videoRotationAngleForHorizonLevelCapture,
+            options: [.initial, .new]
+        ) { [weak self] coord, _ in
+            self?.updateVisionOrientation(forRotationAngle: coord.videoRotationAngleForHorizonLevelCapture)
+        }
+    }
+
+    /// Maps `AVCaptureDevice.RotationCoordinator.videoRotationAngleForHorizonLevelCapture`
+    /// (clockwise degrees needed to level the raw sensor buffer) to Vision's `CGImagePropertyOrientation`.
+    nonisolated internal static func visionOrientation(
+        forRotationAngle angle: CGFloat,
+        isFrontMirrored: Bool = true
+    ) -> CGImagePropertyOrientation {
+        let normalized = ((Int(angle.rounded()) % 360) + 360) % 360
+        switch normalized {
+        case 0:
+            return isFrontMirrored ? .upMirrored : .up
+        case 90:
+            return isFrontMirrored ? .leftMirrored : .right
+        case 180:
+            return isFrontMirrored ? .downMirrored : .down
+        case 270:
+            return isFrontMirrored ? .rightMirrored : .left
+        default:
+            return isFrontMirrored ? .downMirrored : .up
+        }
+    }
+
+    nonisolated private func updateVisionOrientation(forRotationAngle angle: CGFloat) {
+        orientationBox.set(Self.visionOrientation(forRotationAngle: angle, isFrontMirrored: true))
+    }
+
+    nonisolated private func setVisionOrientation(_ orientation: CGImagePropertyOrientation) {
+        orientationBox.set(orientation)
+    }
+
+    nonisolated private func currentOrientationSnapshot() -> CGImagePropertyOrientation {
+        orientationBox.get()
+    }
+
+    private func fallbackInterfaceVisionOrientation() -> CGImagePropertyOrientation {
+        #if canImport(UIKit)
+        let activeOrientation = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }?
+            .interfaceOrientation
+            ?? UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .first?
+                .interfaceOrientation
+
+        switch activeOrientation {
+        case .landscapeLeft:
+            // UIInterfaceOrientation.landscapeLeft == UIDeviceOrientation.landscapeRight
+            return .upMirrored
+        case .landscapeRight:
+            // UIInterfaceOrientation.landscapeRight == UIDeviceOrientation.landscapeLeft
+            return .downMirrored
+        case .portrait:
+            return .leftMirrored
+        case .portraitUpsideDown:
+            return .rightMirrored
+        default:
+            return .downMirrored
+        }
+        #else
+        return .upMirrored
+        #endif
     }
 
     /// Converts 2D normalized lip contour points into approximate blendshape coefficients.
@@ -300,8 +405,9 @@ extension VisionMouthAnalyzer: AVCaptureVideoDataOutputSampleBufferDelegate {
     ) {
         // Strictly on-device processing: buffer is discarded immediately after landmark extraction.
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let orientation = currentOrientationSnapshot()
         let request = VNDetectFaceLandmarksRequest()
-        let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .leftMirrored, options: [:])
+        let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: orientation, options: [:])
         try? handler.perform([request])
 
         guard let face = request.results?.first,

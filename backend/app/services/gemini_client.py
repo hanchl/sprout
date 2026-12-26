@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import os
 import threading
 import time
+import weakref
 from collections.abc import Awaitable, Callable, Sequence
+from datetime import datetime, timezone
 from typing import Any, Literal
 
 import httpx
@@ -26,6 +29,15 @@ GCP_CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 TRANSIENT_COOLDOWN_SECONDS = 60.0
 NOT_FOUND_COOLDOWN_SECONDS = 3600.0
 DEEP_THINKING_TIMEOUT_SECONDS = 10.0
+ADC_TOKEN_CACHE_TTL_SECONDS = 300.0
+ADC_EXPIRY_SAFETY_MARGIN_SECONDS = 120.0
+
+THINKING_CONFIG_ERROR_MARKERS: tuple[str, ...] = (
+    "thinkingconfig",
+    "thinking_config",
+    "thinkingbudget",
+    "thinking_budget",
+)
 
 DEEP_THINKING_EXACT_MODELS: frozenset[str] = frozenset(
     {
@@ -196,46 +208,156 @@ def get_model_chain_status(
     }
 
 
+_adc_cache_lock = threading.Lock()
+_adc_cached_token: tuple[str, float] | None = None
+_adc_cached_google_creds: Any | None = None
+_adc_inflight_locks: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def clear_adc_token_cache() -> None:
+    """Clear cached Vertex ADC token and google.auth credentials (used on 401 or in tests)."""
+    global _adc_cached_token, _adc_cached_google_creds
+    with _adc_cache_lock:
+        _adc_cached_token = None
+        _adc_cached_google_creds = None
+
+
+def _get_cached_adc_token() -> str | None:
+    now = time.monotonic()
+    with _adc_cache_lock:
+        if _adc_cached_token is not None and _adc_cached_token[1] > now:
+            return _adc_cached_token[0]
+        return None
+
+
+def _store_cached_adc_token(token: str, ttl_seconds: float = ADC_TOKEN_CACHE_TTL_SECONDS) -> None:
+    if not token or ttl_seconds <= 0:
+        return
+    expires_at = time.monotonic() + ttl_seconds
+    with _adc_cache_lock:
+        global _adc_cached_token
+        _adc_cached_token = (token, expires_at)
+
+
+def _get_adc_loop_lock() -> asyncio.Lock:
+    loop = asyncio.get_running_loop()
+    with _adc_cache_lock:
+        lock = _adc_inflight_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _adc_inflight_locks[loop] = lock
+        return lock
+
+
+def _compute_creds_remaining_seconds(creds: Any) -> float | None:
+    expiry = getattr(creds, "expiry", None)
+    if not isinstance(expiry, datetime):
+        return None
+    expiry_utc = (
+        expiry.replace(tzinfo=timezone.utc)
+        if expiry.tzinfo is None
+        else expiry.astimezone(timezone.utc)
+    )
+    return (expiry_utc - datetime.now(timezone.utc)).total_seconds()
+
+
 async def _default_adc_token_lookup() -> str | None:
     """Resolve an official GCP Application Default Credentials (ADC) access token.
 
-    Strictly uses standard GCP ADC (`google.auth` or `gcloud auth application-default`).
+    Strictly uses standard GCP ADC (`google.auth` or `gcloud auth application-default`)
+    with bounded in-memory TTL caching and proper subprocess cleanup on timeout.
     NEVER reads or reuses `agy` / Antigravity OAuth credentials.
     """
-    try:
-        import google.auth  # type: ignore[import-not-found]
-        from google.auth.transport.requests import Request  # type: ignore[import-not-found]
+    cached = _get_cached_adc_token()
+    if cached:
+        return cached
 
-        def _fetch_sync() -> str | None:
-            creds, _ = google.auth.default(scopes=[GCP_CLOUD_PLATFORM_SCOPE])
-            creds.refresh(Request())
-            token = getattr(creds, "token", None)
-            return str(token).strip() if token else None
+    async with _get_adc_loop_lock():
+        cached = _get_cached_adc_token()
+        if cached:
+            return cached
 
-        token = await asyncio.to_thread(_fetch_sync)
-        if token:
-            return token
-    except Exception:
-        pass
+        try:
+            import google.auth  # type: ignore[import-not-found]
+            from google.auth.transport.requests import Request  # type: ignore[import-not-found]
 
-    try:
-        proc = await asyncio.create_subprocess_exec(
-            "gcloud",
-            "auth",
-            "application-default",
-            "print-access-token",
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
-        )
-        stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=5.0)
-        if proc.returncode == 0:
-            token = stdout.decode("utf-8", errors="ignore").strip()
+            def _fetch_sync() -> tuple[str | None, float]:
+                global _adc_cached_google_creds
+                with _adc_cache_lock:
+                    creds = _adc_cached_google_creds
+                if creds is None:
+                    creds, _ = google.auth.default(scopes=[GCP_CLOUD_PLATFORM_SCOPE])
+                    with _adc_cache_lock:
+                        _adc_cached_google_creds = creds
+
+                token = getattr(creds, "token", None)
+                remaining = _compute_creds_remaining_seconds(creds)
+                needs_refresh = (
+                    not token
+                    or not bool(getattr(creds, "valid", False))
+                    or (remaining is not None and remaining <= ADC_EXPIRY_SAFETY_MARGIN_SECONDS)
+                )
+                if needs_refresh:
+                    creds.refresh(Request())
+                    token = getattr(creds, "token", None)
+                    remaining = _compute_creds_remaining_seconds(creds)
+
+                clean_token = str(token).strip() if token else None
+                if not clean_token:
+                    return None, 0.0
+                if remaining is not None:
+                    ttl = min(
+                        ADC_TOKEN_CACHE_TTL_SECONDS,
+                        max(1.0, remaining - ADC_EXPIRY_SAFETY_MARGIN_SECONDS),
+                    )
+                else:
+                    ttl = ADC_TOKEN_CACHE_TTL_SECONDS
+                return clean_token, ttl
+
+            token, ttl = await asyncio.to_thread(_fetch_sync)
             if token:
+                _store_cached_adc_token(token, ttl_seconds=ttl)
                 return token
-    except Exception:
-        pass
+        except Exception:
+            pass
 
-    return None
+        proc: asyncio.subprocess.Process | None = None
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "gcloud",
+                "auth",
+                "application-default",
+                "print-access-token",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=5.0)
+            if proc.returncode == 0:
+                token = stdout.decode("utf-8", errors="ignore").strip()
+                if token:
+                    _store_cached_adc_token(token, ttl_seconds=ADC_TOKEN_CACHE_TTL_SECONDS)
+                    return token
+        except BaseException as exc:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                with contextlib.suppress(Exception):
+                    await proc.wait()
+            if isinstance(exc, asyncio.CancelledError):
+                raise
+
+        return None
+
+
+def _is_thinking_config_rejection(resp: httpx.Response) -> bool:
+    """Return True only when an HTTP 400 body specifically rejects thinkingConfig/thinkingBudget."""
+    try:
+        body_lower = resp.text.lower()
+    except Exception:
+        return False
+    return any(marker in body_lower for marker in THINKING_CONFIG_ERROR_MARKERS)
 
 
 class GeminiRESTClient:
@@ -445,12 +567,16 @@ class GeminiRESTClient:
                     )
                     continue
 
-                # If we auto-injected thinkingConfig and the model rejected it with HTTP 400,
-                # strip thinkingConfig and retry once on the SAME model so we never mis-kill it.
-                if resp.status_code == 400 and injected_thinking:
+                # If we auto-injected thinkingConfig and the model explicitly rejected
+                # thinkingConfig/thinkingBudget with HTTP 400, strip it and retry once on the SAME model.
+                if (
+                    resp.status_code == 400
+                    and injected_thinking
+                    and _is_thinking_config_rejection(resp)
+                ):
                     self.cooldown_registry.mark_thinking_config_unsupported(model_name)
                     logger.info(
-                        "Gemini model=%s returned HTTP 400 with thinkingConfig; retrying once without it",
+                        "Gemini model=%s rejected thinkingConfig with HTTP 400; retrying once without it",
                         model_name,
                     )
                     try:
@@ -536,8 +662,23 @@ class GeminiRESTClient:
                     continue
 
                 if status in (401, 403):
+                    if (
+                        status == 401
+                        and self.resolved_mode == "vertex"
+                        and not self.vertex_access_token
+                        and self._token_provider is None
+                    ):
+                        clear_adc_token_cache()
                     logger.warning(
                         "Gemini auth failed with HTTP %d on model=%s; aborting fallback chain",
+                        status,
+                        model_name,
+                    )
+                    raise last_error
+
+                if 400 <= status < 500 and status not in (404, 408, 429):
+                    logger.warning(
+                        "Gemini client payload rejected with HTTP %d on model=%s; aborting fallback chain",
                         status,
                         model_name,
                     )
