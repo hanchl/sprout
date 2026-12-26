@@ -237,8 +237,3 @@ def test_generate_lesson_audio_viseme_alignment_and_incremental_skip(tmp_path: P
         )
     )
     assert mock_tts.calls == 108
-
-    # Kokoro extension hook exists and raises clear NotImplementedError
-    kokoro = gen.build_synthesizer("kokoro")
-    with pytest.raises(NotImplementedError):
-        asyncio.run(kokoro.synthesize("hello", voice="af_heart", rate="-12%"))

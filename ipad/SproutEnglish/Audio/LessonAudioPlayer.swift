@@ -181,16 +181,6 @@ public final class LessonAudioPlayer: ObservableObject {
         )
     }
 
-    public func playSentence(for word: WordItem) {
-        let audioId = "sentence:\(word.wordId)"
-        playTrack(
-            audioId: audioId,
-            fallbackText: word.exampleSentence,
-            fallbackSlowRate: false,
-            fallbackViseme: word.primaryVisemeId
-        )
-    }
-
     public func playDialoguePrompt(
         unitId: String,
         turnIndex: Int,

@@ -198,9 +198,10 @@ public struct LocalPreviewAssessor: PronunciationAssessing {
 
     /// Inspects 16-bit PCM WAV data to verify real voiced energy and reject 0-byte or silent recordings.
     internal static func analyzeWavSpeech(_ wavData: Data?) -> WavSpeechAnalysis {
-        guard let data = wavData, data.count >= 46 else {
+        guard let rawWavData = wavData, rawWavData.count >= 46 else {
             return WavSpeechAnalysis(hasAudibleSpeech: false, activeSpeechSeconds: 0, activeRMS: 0, peakRMS: 0)
         }
+        let data = Data(rawWavData)
 
         func readUInt16LE(_ offset: Int) -> UInt16? {
             guard offset >= 0, offset + 2 <= data.count else { return nil }

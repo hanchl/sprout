@@ -39,13 +39,6 @@ THINKING_CONFIG_ERROR_MARKERS: tuple[str, ...] = (
     "thinking_budget",
 )
 
-DEEP_THINKING_EXACT_MODELS: frozenset[str] = frozenset(
-    {
-        "gemini-3.5-flash",
-        "gemini-3.7-flash",
-    }
-)
-
 GeminiAuthMode = Literal["auto", "vertex", "api_key"]
 ResolvedGeminiMode = Literal["vertex", "api_key", "none"]
 TokenProvider = Callable[[], Awaitable[str | None]]
@@ -54,8 +47,6 @@ TokenProvider = Callable[[], Awaitable[str | None]]
 def is_deep_thinking_model(model: str) -> bool:
     """Identify models that enable deep thinking by default and need tighter latency guards."""
     lower = model.strip().lower()
-    if lower in DEEP_THINKING_EXACT_MODELS:
-        return True
     return lower.startswith(("gemini-3.5-flash", "gemini-3.7-flash")) and "lite" not in lower
 
 
@@ -174,16 +165,12 @@ class GeminiModelCooldownRegistry:
         now = self._clock()
         with self._lock:
             self._prune_expired_locked(now)
-            result: dict[str, float] = {}
-            ordered_keys = list(models) if models is not None else list(self._cooldowns.keys())
-            for name in ordered_keys:
-                entry = self._cooldowns.get(name)
-                if entry is not None and entry[0] > now:
-                    result[name] = round(max(0.1, entry[0] - now), 1)
-            for name, entry in self._cooldowns.items():
-                if name not in result and entry[0] > now:
-                    result[name] = round(max(0.1, entry[0] - now), 1)
-            return result
+            ordered_keys = dict.fromkeys([*(models or ()), *self._cooldowns])
+            return {
+                name: round(max(0.1, self._cooldowns[name][0] - now), 1)
+                for name in ordered_keys
+                if name in self._cooldowns
+            }
 
 
 def get_model_chain_status(
@@ -693,10 +680,6 @@ class GeminiRESTClient:
         if last_error is not None:
             raise last_error
         raise RuntimeError("All configured Gemini fallback models failed.")
-
-    async def generate_content(self, payload: dict[str, Any]) -> dict[str, Any]:
-        data, _ = await self.generate_content_with_model(payload)
-        return data
 
     @staticmethod
     def extract_text(response_json: dict[str, Any]) -> str:

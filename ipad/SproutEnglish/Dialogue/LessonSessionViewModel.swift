@@ -83,7 +83,7 @@ internal struct ParentalGatewaySettingsStore {
             kSecAttrAccount as String: Self.keychainAccount,
         ]
         guard !trimmed.isEmpty, let tokenData = trimmed.data(using: .utf8) else {
-            SecItemDelete(baseQuery as CFDictionary)
+            _ = SecItemDelete(baseQuery as CFDictionary)
             defaults.removeObject(forKey: Self.fallbackTokenDefaultsKey)
             return
         }
@@ -290,12 +290,6 @@ public final class LessonSessionViewModel: ObservableObject {
         configureAudioPlayerGateway()
         cancelVisemeTimeline()
         audioPlayer.playWord(currentWord, slow: slow)
-    }
-
-    public func playCurrentExampleSentence() {
-        configureAudioPlayerGateway()
-        cancelVisemeTimeline()
-        audioPlayer.playSentence(for: currentWord)
     }
 
     public func startHoldToSpeak() {

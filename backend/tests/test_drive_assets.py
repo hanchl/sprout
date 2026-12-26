@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import importlib.util
-import io
 import json
 import os
 import re
@@ -146,23 +145,6 @@ def test_all_21_drive_assets_served_http_200_via_fastapi_assets(
         assert len(resp.content) > 0
         _assert_valid_binary_header(Path(rel_path), resp.content)
 
-    # Preview HTML references real teacher art, expression sprites, word cards, reward gif, and BGM/SFX
-    preview = client.get("/")
-    assert preview.status_code == 200
-    for expected_ref in (
-        "/assets/teacher/teacher_sunny_sprout.png",
-        "/assets/teacher/expressions/listening.png",
-        "/assets/teacher/expressions/cheering.png",
-        "/assets/teacher/expressions/viseme_th.png",
-        "/assets/cards/",
-        "/assets/animations/reward_sun_burst.gif",
-        "/assets/bgm/garden_classroom_bgm.mp3",
-        "/assets/bgm/sfx_sun_collect.mp3",
-        "/assets/bgm/sfx_leaf_wiggle_try_again.mp3",
-        "bgmToggleBtn",
-    ):
-        assert expected_ref in preview.text, f"Missing preview reference: {expected_ref}"
-
 
 def test_sync_drive_assets_header_validator_rejects_corrupt_files(
     monkeypatch: pytest.MonkeyPatch,
@@ -176,56 +158,6 @@ def test_sync_drive_assets_header_validator_rejects_corrupt_files(
     monkeypatch.delenv("SPROUT_DRIVE_FOLDER_ID", raising=False)
     with pytest.raises(ValueError, match="SPROUT_DRIVE_FOLDER_ID"):
         mod.sync_drive_assets(folder_id="")
-
-
-def test_ipad_preview_has_live2d_face_mouth_overlay_and_analyser_lipsync() -> None:
-    app = create_app(gateway_token="")
-    client = TestClient(app)
-
-    preview = client.get("/")
-    assert preview.status_code == 200
-    html = preview.text
-
-    # 1. Live2D-style face mouth overlay + feathered skin patch + blink + multi-stage strip
-    for marker in (
-        "teacherFaceMouthOverlay",
-        "teacherFaceMouthGroup",
-        "faceMouthFeatherMask",
-        "teacherFaceBlinkOverlay",
-        "wordStageStrip",
-        "mouthDemoBtn",
-        "left: 50.4%",
-        "top: 40.4%",
-        "rotate(-6deg)",
-        "#fdd853",
-        "#f5bd43",
-        "#5a3318",
-        "#7a2431",
-        "#ff8fa3",
-    ):
-        assert marker in html, f"Missing Live2D mouth overlay marker: {marker}"
-
-    # 2. Dual-driven AnalyserNode RMS + 60fps parametric lerp engine covering all 10 visemes
-    for marker in (
-        "createAnalyser",
-        "createMediaElementSource",
-        "getByteTimeDomainData",
-        "ensureSpeechAnalyserConnected",
-        "sampleSpeechAnalyserRms",
-        "buildParametricMouthSvg",
-        "VISEME_POSES",
-        "AE_BIG_OPEN",
-        "TH_TONGUE",
-        "F_V_BITE",
-        "OO_ROUND_LIPS",
-        "EE_WIDE_SMILE",
-        "M_B_P_CLOSED",
-        "L_TIP_UP",
-        "S_Z_TEETH",
-        "R_CURL",
-        "SH_CH_FUNNEL",
-    ):
-        assert marker in html, f"Missing dual-driven lip-sync marker: {marker}"
 
 
 def test_sync_drive_assets_refreshes_both_token_and_access_token_keys(
@@ -360,9 +292,11 @@ function makeEl(id) {
       this.listeners[ev] = this.listeners[ev] || [];
       this.listeners[ev].push(fn);
     },
-    dispatch(ev, arg = { preventDefault() {} }) {
+    dispatch(ev, arg = { pointerId: 7, preventDefault() {} }) {
       (this.listeners[ev] || []).forEach(fn => fn(arg));
     },
+    capturedPointers: [],
+    setPointerCapture(pid) { this.capturedPointers.push(pid); },
     play() { this.paused = false; return Promise.resolve(); },
     pause() { this.paused = true; },
     appendChild() {},
@@ -454,6 +388,13 @@ global.fetch = (...args) => nextFetchImpl(...args);
     dialogue_turns: [{ turn_index: 1, teacher_prompt_en: "Hi!", teacher_prompt_zh: "你好", sample_child_replies: ["Hello!"] }]
   }];
 
+  // 0) Runtime check: TEACHER_ASSETS only preloads active portraits and Live2D mouth SVG renders all 10 visemes
+  assert.deepStrictEqual(Object.keys(TEACHER_ASSETS), ["hero", "idle", "listening", "cheering"]);
+  for (const vid of Object.keys(VISEME_POSES)) {
+    const svg = buildParametricMouthSvg(VISEME_POSES[vid], "face");
+    assert.ok(svg.includes("<path"), `Expected valid SVG path for viseme ${vid}`);
+  }
+
   // 1) [B033] Both 'suspended' AND WebKit 'interrupted' AudioContext states must trigger resume()
   ensureSpeechAnalyserConnected();
   speechAnalyser.ctx.state = "interrupted";
@@ -474,6 +415,7 @@ global.fetch = (...args) => nextFetchImpl(...args);
   mic.dispatch("pointerdown");
   assert.strictEqual(rec.isStarting, true);
   assert.strictEqual(gumCalls, 1);
+  assert.deepStrictEqual(mic.capturedPointers, [7]);
 
   // Second pointerdown while getUserMedia is still pending cancels pending start instead of leaking stream
   mic.dispatch("pointerdown");

@@ -418,16 +418,6 @@ def align_viseme_timeline(
 
         cursor_floor = seg_cursor
 
-    if not cues:
-        cues.append(
-            {
-                "start_ms": 0,
-                "duration_ms": max(240, audio_duration_ms or 400),
-                "viseme_id": focus_viseme_id,
-                "intensity": 1.0,
-            }
-        )
-
     return cues
 
 

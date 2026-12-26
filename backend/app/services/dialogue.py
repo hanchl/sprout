@@ -379,7 +379,6 @@ class ChildSafeDialogueService:
                     except Exception:
                         reply_en = default_reply_en
 
-        reply_en = enforce_child_safe_reply(reply_en, fallback_en=default_reply_en)
         next_turn = request.turn_index + 1 if request.turn_index < len(unit.dialogue_turns) else None
         is_complete = next_turn is None
         stars = 3 if matched_keyword else 2

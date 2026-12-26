@@ -358,10 +358,6 @@
       0%, 100% { transform: rotate(-1.6deg) translateY(0px) scale(1); }
       50% { transform: rotate(1.6deg) translateY(-3.5px) scale(1.018); }
     }
-    @keyframes teacherTalkBounce {
-      0%, 100% { transform: scale(1) rotate(-1.2deg) translateY(0px); }
-      50% { transform: scale(1.035) rotate(1.2deg) translateY(-3.5px); }
-    }
     @keyframes teacherListenTilt {
       0%, 100% { transform: rotate(-2.5deg) scale(1.02); }
       50% { transform: rotate(2deg) scale(1.045) translateY(-3px); }
@@ -1766,16 +1762,7 @@
       hero: "/assets/teacher/teacher_sunny_sprout.png",
       idle: "/assets/teacher/expressions/idle.png",
       listening: "/assets/teacher/expressions/listening.png",
-      cheering: "/assets/teacher/expressions/cheering.png",
-      viseme_ae: "/assets/teacher/expressions/viseme_ae.png",
-      viseme_th: "/assets/teacher/expressions/viseme_th.png",
-      viseme_f: "/assets/teacher/expressions/viseme_f.png"
-    };
-
-    const VISEME_TO_EXPRESSION = {
-      AE_BIG_OPEN: { key: "viseme_ae", badge: "🍎 示范 /æ/ 大口咬苹果" },
-      TH_TONGUE: { key: "viseme_th", badge: "👅 示范 /θ/ 轻咬小舌尖" },
-      F_V_BITE: { key: "viseme_f", badge: "🐰 示范 /f/ 兔牙轻碰下唇" }
+      cheering: "/assets/teacher/expressions/cheering.png"
     };
 
     const SLIDER_KEYS = [
@@ -1953,8 +1940,7 @@
       failed: false,
       hasLiveSignal: false,
       smoothedRms: 0,
-      lastRms: 0,
-      signalFrames: 0
+      lastRms: 0
     };
 
     // 60fps Continuous Lerp Mouth & Head-Nod Rig Engine
@@ -2757,10 +2743,7 @@
         }
         const rawRms = Math.sqrt(sumSq / buf.length);
         if (rawRms > 0.004) {
-          speechAnalyser.signalFrames += 1;
-          if (speechAnalyser.signalFrames >= 1) {
-            speechAnalyser.hasLiveSignal = true;
-          }
+          speechAnalyser.hasLiveSignal = true;
         }
         // Normalize typical Edge-TTS / speech RMS (0.01..0.19) to crisp 0..1 envelope
         const normalized = clamp((rawRms - 0.007) / 0.145, 0, 1);
@@ -2839,7 +2822,6 @@
       ensureSpeechAnalyserConnected();
       resumeAudioContextIfNeeded(speechAnalyser.ctx);
       speechAnalyser.hasLiveSignal = false;
-      speechAnalyser.signalFrames = 0;
       speechAnalyser.smoothedRms = 0;
 
       state.activeAudioId = audioId;
@@ -3964,6 +3946,7 @@
     const micBtn = document.getElementById("micRecordBtn");
     micBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
+      try { micBtn.setPointerCapture(e.pointerId); } catch (_) {}
       if (rec.isSubmitting) return;
       if (rec.isStarting) {
         rec.cancelPendingStart = true;
