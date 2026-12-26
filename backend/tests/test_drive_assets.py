@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
 import stat
 import struct
 import subprocess
-import sys
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -17,11 +15,12 @@ from fastapi.testclient import TestClient
 
 from app.curriculum import CurriculumStore
 from app.main import create_app
+from tests.conftest import REPO_ROOT, load_script_module
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
 MANIFEST_PATH = ASSETS_DIR / "manifest.json"
 SYNC_SCRIPT_PATH = REPO_ROOT / "scripts" / "sync_drive_assets.py"
+_SYNC_MOD = load_script_module("sync_drive_assets", SYNC_SCRIPT_PATH)
 
 EXPECTED_TEACHER_FILES = [
     "teacher/teacher_sunny_sprout.png",
@@ -45,15 +44,6 @@ EXPECTED_EXPRESSION_SPRITES = [
 ]
 
 
-def _load_sync_module() -> Any:
-    spec = importlib.util.spec_from_file_location("sync_drive_assets", SYNC_SCRIPT_PATH)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 def _expected_21_asset_paths() -> list[str]:
     store = CurriculumStore()
     card_paths = [
@@ -68,25 +58,8 @@ def _expected_21_asset_paths() -> list[str]:
 
 
 def _assert_valid_binary_header(path: Path, raw: bytes) -> None:
-    ext = path.suffix.lower()
-    if ext == ".png":
-        assert len(raw) >= 24, f"PNG too small: {path}"
-        assert raw[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG magic: {path}"
-        assert raw[12:16] == b"IHDR", f"Missing PNG IHDR: {path}"
-        width, height = struct.unpack(">II", raw[16:24])
-        assert width > 0 and height > 0, f"Invalid PNG dimensions: {path}"
-    elif ext == ".gif":
-        assert len(raw) >= 10, f"GIF too small: {path}"
-        assert raw[:6] in (b"GIF87a", b"GIF89a"), f"Invalid GIF magic: {path}"
-        width, height = struct.unpack("<HH", raw[6:10])
-        assert width > 0 and height > 0, f"Invalid GIF dimensions: {path}"
-    elif ext == ".mp3":
-        assert len(raw) > 1000, f"MP3 too small: {path}"
-        has_id3 = raw[:3] == b"ID3"
-        has_sync = raw[0] == 0xFF and (raw[1] & 0xE0) == 0xE0
-        assert has_id3 or has_sync, f"Invalid MP3 header: {path}"
-    else:
-        raise AssertionError(f"Unexpected asset extension: {path}")
+    info = _SYNC_MOD.validate_asset_bytes(path.name, raw)
+    assert info["valid"] is True, f"Invalid asset binary header for {path}: {info}"
 
 
 def test_all_21_drive_assets_and_sliced_expressions_exist_with_valid_headers() -> None:
@@ -149,7 +122,7 @@ def test_all_21_drive_assets_served_http_200_via_fastapi_assets(
 def test_sync_drive_assets_header_validator_rejects_corrupt_files(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    mod = _load_sync_module()
+    mod = load_script_module("sync_drive_assets", SYNC_SCRIPT_PATH)
     assert mod.validate_asset_bytes("bad.png", b"not-a-png")["valid"] is False
     assert mod.validate_asset_bytes("bad.gif", b"not-a-gif")["valid"] is False
     assert mod.validate_asset_bytes("bad.mp3", b"tiny")["valid"] is False
@@ -164,7 +137,7 @@ def test_sync_drive_assets_refreshes_both_token_and_access_token_keys(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    mod = _load_sync_module()
+    mod = load_script_module("sync_drive_assets", SYNC_SCRIPT_PATH)
     token_file = tmp_path / "token.json"
     token_file.write_text(
         json.dumps(
@@ -206,7 +179,7 @@ def test_sync_drive_assets_sanitizes_slashes_and_blocks_path_traversal(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    mod = _load_sync_module()
+    mod = load_script_module("sync_drive_assets", SYNC_SCRIPT_PATH)
 
     for unsafe in ("", ".", "..", "../escape.png", "../../etc/passwd", "sub/../escape.png", "\x00"):
         with pytest.raises(ValueError):

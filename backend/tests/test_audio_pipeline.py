@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-import importlib.util
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -13,20 +11,11 @@ from fastapi.testclient import TestClient
 from app.curriculum import CurriculumStore
 from app.main import create_app
 from app.models import ALL_VISEME_IDS
+from tests.conftest import REPO_ROOT, load_script_module
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 AUDIO_DIR = REPO_ROOT / "assets" / "audio"
 MANIFEST_PATH = AUDIO_DIR / "manifest.json"
 SCRIPT_PATH = REPO_ROOT / "scripts" / "generate_lesson_audio.py"
-
-
-def _load_generator_module() -> Any:
-    spec = importlib.util.spec_from_file_location("generate_lesson_audio", SCRIPT_PATH)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_offline_audio_manifest_covers_all_units_words_and_dialogues() -> None:
@@ -124,7 +113,7 @@ def test_audio_static_assets_anonymous_and_api_manifest_bearer_protected(
 
 
 def test_generate_lesson_audio_viseme_alignment_and_incremental_skip(tmp_path: Path) -> None:
-    gen = _load_generator_module()
+    gen = load_script_module("generate_lesson_audio", SCRIPT_PATH)
     valid_visemes = set(ALL_VISEME_IDS)
     word_lookup = {
         "thanks": ["TH_TONGUE", "AE_BIG_OPEN", "S_Z_TEETH"],

@@ -17,25 +17,7 @@ from app.services.dialogue import (
     build_viseme_timeline,
     enforce_child_safe_reply,
 )
-
-
-def _clear_dialogue_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in (
-        "SPROUT_GATEWAY_TOKEN",
-        "SPROUT_GCP_DAILY_CALL_LIMIT",
-        "SPROUT_MAX_AUDIO_BYTES",
-        "SPROUT_DIALOGUE_PROVIDER",
-        "GOOGLE_CLOUD_PROJECT",
-        "GOOGLE_CLOUD_LOCATION",
-        "VERTEX_ACCESS_TOKEN",
-        "GEMINI_API_KEY",
-        "SPROUT_GEMINI_MODEL",
-        "SPROUT_GEMINI_FALLBACK_MODELS",
-        "SPROUT_LLM_API_KEY",
-        "SPROUT_LLM_BASE_URL",
-        "SPROUT_LLM_MODEL",
-    ):
-        monkeypatch.delenv(key, raising=False)
+from tests.conftest import clear_sprout_env
 
 
 class _UnsafeMockLLM:
@@ -198,7 +180,7 @@ def test_gemini_dialogue_provider_vertex_and_ai_studio_routing_with_safety_guard
 
 def test_dialogue_provider_resolution_priority(monkeypatch: pytest.MonkeyPatch) -> None:
     store = CurriculumStore()
-    _clear_dialogue_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
 
     # Default with no env vars -> local curriculum engine
     service = build_dialogue_service(store)
@@ -241,10 +223,7 @@ def test_enforce_child_safe_reply_limits_length() -> None:
 
 
 def test_fastapi_endpoints_and_ipad_preview_page(monkeypatch: pytest.MonkeyPatch) -> None:
-    _clear_dialogue_env(monkeypatch)
-    monkeypatch.delenv("SPROUT_PRONUNCIATION_PROVIDER", raising=False)
-    monkeypatch.delenv("AZURE_SPEECH_KEY", raising=False)
-    monkeypatch.delenv("AZURE_SPEECH_REGION", raising=False)
+    clear_sprout_env(monkeypatch)
 
     app = create_app()
     client = TestClient(app)

@@ -12,6 +12,67 @@ from app.models import (
     WordItem,
 )
 
+# Shared child-safety harsh/negative term blocklist across pronunciation & dialogue guardrails.
+CHILD_UNSAFE_TERMS: frozenset[str] = frozenset(
+    {
+        "wrong",
+        "fail",
+        "bad",
+        "terrible",
+        "stupid",
+        "dumb",
+        "idiot",
+        "ugly",
+        "hate",
+        "kill",
+        "shut up",
+        "错了",
+        "不对",
+        "失败",
+        "太差",
+        "真差",
+        "笨",
+    }
+)
+
+# Non-overlapping Azure Speech IPA aliases not present in `phoneme_visemes.json`.
+_AZURE_IPA_ALIASES: dict[str, VisemeID] = {
+    "th": "TH_TONGUE",
+    "ɑ": "AE_BIG_OPEN",
+    "a": "AE_BIG_OPEN",
+    "i": "EE_WIDE_SMILE",
+    "ɪ": "EE_WIDE_SMILE",
+    "u": "OO_ROUND_LIPS",
+    "ʊ": "OO_ROUND_LIPS",
+    "dʒ": "SH_CH_FUNNEL",
+}
+
+
+def infer_primary_viseme(word: str, default: VisemeID = "AE_BIG_OPEN") -> VisemeID:
+    """Heuristic grapheme-to-VisemeID mapper for words outside the curated curriculum."""
+    lower = word.strip().lower()
+    if "th" in lower:
+        return "TH_TONGUE"
+    if "sh" in lower or "ch" in lower:
+        return "SH_CH_FUNNEL"
+    if "f" in lower or "v" in lower:
+        return "F_V_BITE"
+    if "ee" in lower or "ea" in lower or lower in ("me", "we", "see", "please", "sweet"):
+        return "EE_WIDE_SMILE"
+    if "oo" in lower or "ui" in lower or lower in ("you", "to", "too", "blue", "zoo"):
+        return "OO_ROUND_LIPS"
+    if "r" in lower:
+        return "R_CURL"
+    if "l" in lower:
+        return "L_TIP_UP"
+    if "s" in lower or "z" in lower:
+        return "S_Z_TEETH"
+    if any(ch in lower for ch in ("m", "b", "p")):
+        return "M_B_P_CLOSED"
+    if "a" in lower:
+        return "AE_BIG_OPEN"
+    return default
+
 
 def default_curriculum_dir() -> Path:
     return Path(__file__).resolve().parents[2] / "curriculum"
@@ -34,7 +95,7 @@ class CurriculumStore:
         self._ipa_to_viseme: dict[str, VisemeID] = {}
         for spec in self.viseme_catalog.visemes:
             for ipa_token in [spec.ipa, *spec.ipa_variants]:
-                cleaned = ipa_token.strip().strip("/")
+                cleaned = ipa_token.strip().strip("/").lower()
                 self._ipa_to_viseme[cleaned] = spec.viseme_id
 
         self._units_by_id: dict[str, LessonUnit] = {
@@ -55,34 +116,4 @@ class CurriculumStore:
 
     def map_ipa_to_viseme(self, ipa_symbol: str, default: VisemeID = "AE_BIG_OPEN") -> VisemeID:
         cleaned = ipa_symbol.strip().strip("/").lower()
-        if cleaned in self._ipa_to_viseme:
-            return self._ipa_to_viseme[cleaned]
-        # Handle common Azure IPA variations
-        fallback_map: dict[str, VisemeID] = {
-            "θ": "TH_TONGUE",
-            "ð": "TH_TONGUE",
-            "th": "TH_TONGUE",
-            "f": "F_V_BITE",
-            "v": "F_V_BITE",
-            "æ": "AE_BIG_OPEN",
-            "ɑ": "AE_BIG_OPEN",
-            "a": "AE_BIG_OPEN",
-            "i": "EE_WIDE_SMILE",
-            "iː": "EE_WIDE_SMILE",
-            "ɪ": "EE_WIDE_SMILE",
-            "u": "OO_ROUND_LIPS",
-            "uː": "OO_ROUND_LIPS",
-            "ʊ": "OO_ROUND_LIPS",
-            "r": "R_CURL",
-            "ɹ": "R_CURL",
-            "l": "L_TIP_UP",
-            "s": "S_Z_TEETH",
-            "z": "S_Z_TEETH",
-            "m": "M_B_P_CLOSED",
-            "b": "M_B_P_CLOSED",
-            "p": "M_B_P_CLOSED",
-            "ʃ": "SH_CH_FUNNEL",
-            "tʃ": "SH_CH_FUNNEL",
-            "dʒ": "SH_CH_FUNNEL",
-        }
-        return fallback_map.get(cleaned, default)
+        return self._ipa_to_viseme.get(cleaned) or _AZURE_IPA_ALIASES.get(cleaned, default)

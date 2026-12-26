@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import base64
 import json
 import logging
 
@@ -27,8 +26,7 @@ from app.services.gemini_client import (
     resolve_gemini_model_chain,
 )
 from app.services.pronunciation import GeminiAudioPronunciationAssessor
-
-SAMPLE_WAV_B64 = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00").decode("ascii")
+from tests.conftest import SAMPLE_WAV_B64, clear_sprout_env, make_pronunciation_ok_response
 
 
 def _extract_model_from_url(url: str) -> str:
@@ -37,51 +35,8 @@ def _extract_model_from_url(url: str) -> str:
     return segment.split(":", 1)[0]
 
 
-def _make_pronunciation_ok_response(recognized: str = "thanks", score: float = 90.0) -> httpx.Response:
-    gemini_json = {
-        "recognized_text": recognized,
-        "overall_score": score,
-        "stars": 3,
-        "focus_viseme_id": "TH_TONGUE",
-        "praise_zh": "太棒啦！读得又清楚又好听！",
-        "praise_en": "Awesome job! Super clear voice!",
-        "mouth_tip_zh": "小舌头轻轻探出上下牙之间！",
-        "mouth_tip_en": "Let your tongue peek gently between your teeth!",
-        "phoneme_scores": [
-            {
-                "phoneme": "/θ/",
-                "viseme_id": "TH_TONGUE",
-                "accuracy_score": score,
-                "needs_mouth_focus": False,
-            }
-        ],
-    }
-    return httpx.Response(
-        200,
-        json={"candidates": [{"content": {"parts": [{"text": json.dumps(gemini_json)}]}}]},
-    )
-
-
-def _clear_model_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in (
-        "SPROUT_GEMINI_MODEL",
-        "SPROUT_GEMINI_FALLBACK_MODELS",
-        "GOOGLE_CLOUD_PROJECT",
-        "GOOGLE_CLOUD_LOCATION",
-        "VERTEX_ACCESS_TOKEN",
-        "GEMINI_API_KEY",
-        "SPROUT_GATEWAY_TOKEN",
-        "SPROUT_PRONUNCIATION_PROVIDER",
-        "SPROUT_DIALOGUE_PROVIDER",
-        "AZURE_SPEECH_KEY",
-        "AZURE_SPEECH_REGION",
-        "SPROUT_LLM_API_KEY",
-    ):
-        monkeypatch.delenv(key, raising=False)
-
-
 def test_default_model_and_env_fallback_chain_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
 
     assert DEFAULT_GEMINI_MODEL == "gemini-3.5-flash-lite"
     assert DEFAULT_GEMINI_FALLBACK_MODELS == (
@@ -117,7 +72,7 @@ def test_503_auto_fallback_cooldown_skip_and_single_budget_deduction(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     fake_now = [1000.0]
     registry = GeminiModelCooldownRegistry(clock=lambda: fake_now[0])
     called_models: list[str] = []
@@ -129,7 +84,7 @@ def test_503_auto_fallback_cooldown_skip_and_single_budget_deduction(
         if model_name == "gemini-3.5-flash-lite":
             return httpx.Response(503, json={"error": {"message": "Overloaded"}})
         if model_name == "gemini-3-flash-preview":
-            return _make_pronunciation_ok_response(recognized="thanks", score=92.0)
+            return make_pronunciation_ok_response(recognized="thanks", score=92.0)
         return httpx.Response(500)
 
     store = CurriculumStore()
@@ -195,7 +150,7 @@ def test_503_auto_fallback_cooldown_skip_and_single_budget_deduction(
 def test_404_long_cooldown_and_timeout_short_cooldown_and_all_cooling_probe(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     fake_now = [5000.0]
     registry = GeminiModelCooldownRegistry(clock=lambda: fake_now[0])
     attempts: list[str] = []
@@ -258,7 +213,7 @@ def test_404_long_cooldown_and_timeout_short_cooldown_and_all_cooling_probe(
 def test_deep_thinking_model_timeout_and_400_thinking_config_strip_retry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     registry = GeminiModelCooldownRegistry()
     seen_payloads: list[dict[str, object]] = []
     seen_timeouts: list[object] = []
@@ -323,7 +278,7 @@ def test_deep_thinking_model_timeout_and_400_thinking_config_strip_retry(
 def test_all_cloud_models_failed_gracefully_degrades_to_local_engines(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     store = CurriculumStore()
     guard = GCPBudgetGuard(daily_call_limit=5, max_audio_bytes=512_000)
     registry = GeminiModelCooldownRegistry()
@@ -394,7 +349,7 @@ def test_all_cloud_models_failed_gracefully_degrades_to_local_engines(
 def test_health_exposes_gemini_models_chain_and_live_cooldowns_without_secrets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     secret_key = "top-secret-ai-studio-key-xyz"
     fake_now = [2000.0]
     registry = GeminiModelCooldownRegistry(clock=lambda: fake_now[0])
@@ -407,7 +362,7 @@ def test_health_exposes_gemini_models_chain_and_live_cooldowns_without_secrets(
             return httpx.Response(503)
         if model_name == "gemini-3-flash-preview":
             return httpx.Response(404)
-        return _make_pronunciation_ok_response(recognized="fish", score=89.0)
+        return make_pronunciation_ok_response(recognized="fish", score=89.0)
 
     assessor = GeminiAudioPronunciationAssessor(
         curriculum=store,
@@ -483,7 +438,7 @@ def test_health_exposes_gemini_models_chain_and_live_cooldowns_without_secrets(
 def test_vertex_adc_token_lookup_caches_and_reaps_timed_out_gcloud_process(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     clear_adc_token_cache()
 
     spawn_count = 0
@@ -612,7 +567,7 @@ def test_vertex_adc_token_lookup_caches_and_reaps_timed_out_gcloud_process(
 def test_non_thinking_http_400_does_not_poison_thinking_config_or_retry_chain(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_model_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     registry = GeminiModelCooldownRegistry()
     calls: list[tuple[str, dict[str, object]]] = []
     reject_payload = [True]

@@ -35,26 +35,16 @@ public enum SproutBundleArtwork {
         }
         cacheLock.unlock()
 
-        let candidateURLs: [URL?] = [
-            subdirectory.flatMap { bundle.url(forResource: resourceName, withExtension: "png", subdirectory: $0) },
-            subdirectory.flatMap { bundle.resourceURL?.appendingPathComponent("\($0)/\(resourceName).png") },
-            bundle.url(forResource: resourceName, withExtension: "png"),
-        ]
-
         var loadedImage: Image?
-        for candidate in candidateURLs {
-            guard let url = candidate, FileManager.default.fileExists(atPath: url.path) else {
-                continue
-            }
+        if let url = bundle.url(forResource: resourceName, withExtension: "png", subdirectory: subdirectory),
+           FileManager.default.fileExists(atPath: url.path) {
             #if canImport(UIKit)
             if let uiImage = UIImage(contentsOfFile: url.path) {
                 loadedImage = Image(uiImage: uiImage)
-                break
             }
             #elseif canImport(AppKit)
             if let nsImage = NSImage(contentsOf: url) {
                 loadedImage = Image(nsImage: nsImage)
-                break
             }
             #endif
         }

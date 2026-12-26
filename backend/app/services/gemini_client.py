@@ -102,6 +102,7 @@ class GeminiModelCooldownRegistry:
         self._lock = threading.Lock()
         self._cooldowns: dict[str, tuple[float, str]] = {}
         self._unsupported_thinking_config: set[str] = set()
+        self._last_model_used: str | None = None
 
     def _prune_expired_locked(self, now: float) -> None:
         expired = [name for name, (expires_at, _) in self._cooldowns.items() if expires_at <= now]
@@ -122,6 +123,16 @@ class GeminiModelCooldownRegistry:
     def clear_cooldown(self, model: str) -> None:
         with self._lock:
             self._cooldowns.pop(model, None)
+
+    def record_success(self, model: str) -> None:
+        with self._lock:
+            self._cooldowns.pop(model, None)
+            self._last_model_used = model
+
+    @property
+    def last_model_used(self) -> str | None:
+        with self._lock:
+            return self._last_model_used
 
     def remaining_seconds(self, model: str) -> float:
         now = self._clock()
@@ -187,11 +198,12 @@ def get_model_chain_status(
     registry = cooldown_registry or GeminiModelCooldownRegistry()
     cooldowns = registry.cooldown_snapshot(chain)
     attempt_order = registry.select_attempt_order(chain)
+    resolved_last = registry.last_model_used if last_model_used is None else last_model_used
     return {
         "chain": list(chain),
         "active_model": attempt_order[0] if attempt_order else None,
         "cooldowns": cooldowns,
-        "last_model_used": last_model_used,
+        "last_model_used": resolved_last,
     }
 
 
@@ -489,8 +501,52 @@ class GeminiRESTClient:
         return get_model_chain_status(
             fallback_models=self.fallback_models,
             cooldown_registry=self.cooldown_registry,
-            last_model_used=self.last_model_used,
+            last_model_used=self.last_model_used or self.cooldown_registry.last_model_used,
         )
+
+    async def _post_model_attempt(
+        self,
+        client: httpx.AsyncClient,
+        endpoint: str,
+        headers: dict[str, str],
+        json_payload: dict[str, Any],
+        model_name: str,
+        req_timeout: float,
+    ) -> tuple[httpx.Response | None, Exception | None]:
+        try:
+            resp = await client.post(
+                endpoint,
+                headers=headers,
+                json=json_payload,
+                timeout=req_timeout,
+            )
+            return resp, None
+        except httpx.TimeoutException as exc:
+            self.cooldown_registry.mark_cooldown(
+                model_name,
+                self.transient_cooldown_seconds,
+                reason="timeout",
+            )
+            logger.warning(
+                "Gemini model=%s timed out after %.1fs; applying %.0fs cooldown",
+                model_name,
+                req_timeout,
+                self.transient_cooldown_seconds,
+            )
+            return None, exc
+        except httpx.RequestError as exc:
+            self.cooldown_registry.mark_cooldown(
+                model_name,
+                self.transient_cooldown_seconds,
+                reason="network_error",
+            )
+            logger.warning(
+                "Gemini model=%s network error (%s); applying %.0fs cooldown",
+                model_name,
+                type(exc).__name__,
+                self.transient_cooldown_seconds,
+            )
+            return None, exc
 
     async def generate_content_with_model(
         self,
@@ -518,40 +574,11 @@ class GeminiRESTClient:
                     payload, model_name
                 )
 
-                try:
-                    resp = await client.post(
-                        endpoint,
-                        headers=headers,
-                        json=effective_payload,
-                        timeout=req_timeout,
-                    )
-                except httpx.TimeoutException as exc:
-                    last_error = exc
-                    self.cooldown_registry.mark_cooldown(
-                        model_name,
-                        self.transient_cooldown_seconds,
-                        reason="timeout",
-                    )
-                    logger.warning(
-                        "Gemini model=%s timed out after %.1fs; applying %.0fs cooldown",
-                        model_name,
-                        req_timeout,
-                        self.transient_cooldown_seconds,
-                    )
-                    continue
-                except httpx.RequestError as exc:
-                    last_error = exc
-                    self.cooldown_registry.mark_cooldown(
-                        model_name,
-                        self.transient_cooldown_seconds,
-                        reason="network_error",
-                    )
-                    logger.warning(
-                        "Gemini model=%s network error (%s); applying %.0fs cooldown",
-                        model_name,
-                        type(exc).__name__,
-                        self.transient_cooldown_seconds,
-                    )
+                resp, err = await self._post_model_attempt(
+                    client, endpoint, headers, effective_payload, model_name, req_timeout
+                )
+                if resp is None:
+                    last_error = err
                     continue
 
                 # If we auto-injected thinkingConfig and the model explicitly rejected
@@ -566,45 +593,16 @@ class GeminiRESTClient:
                         "Gemini model=%s rejected thinkingConfig with HTTP 400; retrying once without it",
                         model_name,
                     )
-                    try:
-                        resp = await client.post(
-                            endpoint,
-                            headers=headers,
-                            json=payload,
-                            timeout=req_timeout,
-                        )
-                    except httpx.TimeoutException as exc:
-                        last_error = exc
-                        self.cooldown_registry.mark_cooldown(
-                            model_name,
-                            self.transient_cooldown_seconds,
-                            reason="timeout",
-                        )
-                        logger.warning(
-                            "Gemini model=%s retry timed out after %.1fs; applying %.0fs cooldown",
-                            model_name,
-                            req_timeout,
-                            self.transient_cooldown_seconds,
-                        )
-                        continue
-                    except httpx.RequestError as exc:
-                        last_error = exc
-                        self.cooldown_registry.mark_cooldown(
-                            model_name,
-                            self.transient_cooldown_seconds,
-                            reason="network_error",
-                        )
-                        logger.warning(
-                            "Gemini model=%s retry network error (%s); applying %.0fs cooldown",
-                            model_name,
-                            type(exc).__name__,
-                            self.transient_cooldown_seconds,
-                        )
+                    resp, err = await self._post_model_attempt(
+                        client, endpoint, headers, payload, model_name, req_timeout
+                    )
+                    if resp is None:
+                        last_error = err
                         continue
 
                 if 200 <= resp.status_code < 300:
                     data = resp.json()
-                    self.cooldown_registry.clear_cooldown(model_name)
+                    self.cooldown_registry.record_success(model_name)
                     self.last_model_used = model_name
                     logger.info(
                         "Gemini generateContent succeeded: mode=%s model_used=%s attempts=%d",

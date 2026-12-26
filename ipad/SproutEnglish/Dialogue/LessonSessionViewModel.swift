@@ -206,9 +206,12 @@ public final class LessonSessionViewModel: ObservableObject {
         self.gatewayToken = store.loadGatewayToken()
         self.useRemoteBackend = store.loadUseRemoteBackend(defaultValue: true)
 
+        guard let firstUnit = unitsCatalog.units.first else {
+            preconditionFailure("Bundled curriculum units.json must contain at least one LessonUnit.")
+        }
         self.units = unitsCatalog.units
         self.visemeCatalog = visemeCatalog
-        self.currentUnit = unitsCatalog.units.first ?? CurriculumLoader.fallbackCurriculumCatalog.units[0]
+        self.currentUnit = firstUnit
         self.eyeCareLimitSeconds = max(60, unitsCatalog.eyeCareBreakMinutes * 60)
         self.localAssessor = LocalPreviewAssessor(visemeCatalog: visemeCatalog)
 
@@ -412,7 +415,7 @@ public final class LessonSessionViewModel: ObservableObject {
             teacherMood = .celebrating
             activeViseme = .eeWideSmile
             showMouthMagnifier = false
-            speakTeacherPrompt("Hooray! You earned so many stars today!", slowRate: false)
+            audioPlayer.speakWithSystemTTS("Hooray! You earned so many stars today!", slowRate: false)
         }
     }
 
@@ -561,7 +564,7 @@ public final class LessonSessionViewModel: ObservableObject {
         teacherMood = result.stars >= 3 ? .celebrating : .encouraging
         showMouthMagnifier = true
         isSlowMotionDemo = result.stars < 3
-        speakTeacherPrompt(result.praiseEn, slowRate: false)
+        audioPlayer.speakWithSystemTTS(result.praiseEn, slowRate: false)
     }
 
     private func applyDialogueResponse(_ response: DialogueTurnResponse) {
@@ -570,7 +573,7 @@ public final class LessonSessionViewModel: ObservableObject {
         activeViseme = response.focusVisemeId
         teacherMood = response.stars >= 3 ? .celebrating : .encouraging
         playVisemeTimeline(response.visemeTimeline)
-        speakTeacherPrompt(response.teacherReplyEn, slowRate: false)
+        audioPlayer.speakWithSystemTTS(response.teacherReplyEn, slowRate: false)
     }
 
     private func cancelVisemeTimeline() {
@@ -611,10 +614,6 @@ public final class LessonSessionViewModel: ObservableObject {
             fallbackText: script.teacherPromptEn,
             focusViseme: script.targetVisemeId
         )
-    }
-
-    public func speakTeacherPrompt(_ text: String, slowRate: Bool) {
-        audioPlayer.speakWithSystemTTS(text, slowRate: slowRate)
     }
 
     public func syncGatewaySettingsNow() {

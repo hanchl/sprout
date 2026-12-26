@@ -139,32 +139,6 @@ class EdgeTTSSynthesizer:
         raise RuntimeError(f"edge-tts failed after {self.max_retries} attempts for {text!r}: {last_exc}")
 
 
-class KokoroLocalSynthesizer:
-    """Extension hook for fully local offline Kokoro-82M neural TTS synthesis.
-
-    Install `kokoro` + `soundfile` + an MP3 encoder (or wire a local kokoro runner)
-    and implement `synthesize()` to generate offline audio with zero internet access.
-    """
-
-    engine_name = "kokoro"
-
-    async def synthesize(self, text: str, voice: str, rate: str) -> SynthesisResult:
-        raise NotImplementedError(
-            "Kokoro local TTS engine hook is reserved for future fully-offline synthesis. "
-            "Use `--engine edge` (default, 0 GCP cost via Microsoft edge-tts) for now, "
-            "or install `kokoro` and wire `KokoroLocalSynthesizer.synthesize()`."
-        )
-
-
-def build_synthesizer(engine: str) -> TTSSynthesizer:
-    normalized = engine.strip().lower()
-    if normalized == "edge":
-        return EdgeTTSSynthesizer()
-    if normalized == "kokoro":
-        return KokoroLocalSynthesizer()
-    raise ValueError(f"Unsupported TTS engine: {engine!r}. Choose 'edge' or 'kokoro'.")
-
-
 def compute_mp3_duration_ms(mp3_bytes: bytes) -> int:
     """Computes approximate MP3 duration in milliseconds by scanning MPEG frame headers."""
     idx = 0
@@ -549,7 +523,12 @@ async def generate_all_audio(
         except Exception:
             existing_items = {}
 
-    tts = synthesizer or build_synthesizer(engine)
+    if synthesizer is not None:
+        tts = synthesizer
+    elif engine.strip().lower() == "edge":
+        tts = EdgeTTSSynthesizer()
+    else:
+        raise ValueError(f"Unsupported TTS engine: {engine!r}. Only 'edge' is supported.")
     semaphore = asyncio.Semaphore(max(1, concurrency))
     generated_count = 0
     skipped_count = 0
@@ -658,9 +637,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--engine",
-        choices=("edge", "kokoro"),
+        choices=("edge",),
         default="edge",
-        help="TTS backend engine (default: edge via Microsoft edge-tts; kokoro hook reserved).",
+        help="TTS backend engine (default: edge via Microsoft edge-tts).",
     )
     parser.add_argument(
         "--voice",

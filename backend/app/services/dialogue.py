@@ -7,7 +7,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from app.curriculum import CurriculumStore
+from app.curriculum import CHILD_UNSAFE_TERMS, CurriculumStore, infer_primary_viseme
 from app.models import (
     DialogueTurnRequest,
     DialogueTurnResponse,
@@ -24,22 +24,11 @@ from app.services.gemini_client import (
     TokenProvider,
 )
 
-# Strictly enforced blocklist to ensure child-safe 6-year-old responses even if an external LLM is enabled.
-UNSAFE_WORDS: frozenset[str] = frozenset(
-    {
-        "stupid",
-        "dumb",
-        "idiot",
-        "hate",
-        "kill",
-        "wrong",
-        "fail",
-        "bad",
-        "terrible",
-        "ugly",
-        "shut up",
-    }
-)
+_GEMINI_DIALOGUE_AUTH_MODES: dict[str, GeminiAuthMode] = {
+    "vertex": "vertex",
+    "gemini_api": "api_key",
+    "gemini": "auto",
+}
 
 
 def build_viseme_timeline(text: str, focus_viseme: VisemeID) -> list[VisemeTimelineCue]:
@@ -56,7 +45,7 @@ def build_viseme_timeline(text: str, focus_viseme: VisemeID) -> list[VisemeTimel
     cursor_ms = 0
 
     for word in tokens[:14]:
-        viseme = _word_to_primary_viseme(word, default=focus_viseme)
+        viseme = infer_primary_viseme(word, default=focus_viseme)
         duration = max(140, min(320, 110 + len(word) * 28))
         cues.append(
             VisemeTimelineCue(
@@ -80,37 +69,13 @@ def build_viseme_timeline(text: str, focus_viseme: VisemeID) -> list[VisemeTimel
     return cues
 
 
-def _word_to_primary_viseme(word: str, default: VisemeID) -> VisemeID:
-    if "th" in word:
-        return "TH_TONGUE"
-    if "sh" in word or "ch" in word:
-        return "SH_CH_FUNNEL"
-    if word.startswith(("f", "v")) or "f" in word:
-        return "F_V_BITE"
-    if "oo" in word or "ui" in word or word in ("you", "to", "too", "blue", "zoo"):
-        return "OO_ROUND_LIPS"
-    if "ee" in word or "ea" in word or word in ("me", "we", "see", "please", "sweet"):
-        return "EE_WIDE_SMILE"
-    if word.startswith("r") or "gr" in word:
-        return "R_CURL"
-    if word.startswith("l") or "ll" in word:
-        return "L_TIP_UP"
-    if word.startswith(("m", "b", "p")):
-        return "M_B_P_CLOSED"
-    if word.startswith(("s", "z")):
-        return "S_Z_TEETH"
-    if "a" in word:
-        return "AE_BIG_OPEN"
-    return default
-
-
 def enforce_child_safe_reply(candidate_en: str, fallback_en: str) -> str:
     """Guarantees short, warm, age-appropriate English (<= 14 words, zero harsh wording)."""
     normalized = " ".join(candidate_en.strip().split())
     if not normalized:
         return fallback_en
     lower = normalized.lower()
-    if any(bad in lower for bad in UNSAFE_WORDS):
+    if any(bad in lower for bad in CHILD_UNSAFE_TERMS):
         return fallback_en
     words = normalized.split()
     if len(words) > 14:
@@ -318,7 +283,7 @@ class ChildSafeDialogueService:
     ) -> None:
         self.curriculum = curriculum
         self.external_provider = external_provider
-        self.budget_guard = budget_guard or GCPBudgetGuard.from_env()
+        self.budget_guard = budget_guard or GCPBudgetGuard()
 
     @property
     def active_provider_name(self) -> str:
@@ -417,65 +382,31 @@ def build_dialogue_service(
     5. Zero-key offline curriculum dialogue engine
     """
     explicit = os.getenv("SPROUT_DIALOGUE_PROVIDER", "").strip().lower()
-    if explicit:
-        if explicit in ("local", "curriculum", "curriculum_local"):
-            return ChildSafeDialogueService(
-                curriculum=curriculum, external_provider=None, budget_guard=budget_guard
-            )
-        if explicit in ("vertex", "gcp", "gemini_vertex", "vertex_ai"):
-            vertex_dlg = GeminiDialogueProvider(
-                auth_mode="vertex", cooldown_registry=cooldown_registry
-            )
-            return ChildSafeDialogueService(
-                curriculum=curriculum,
-                external_provider=vertex_dlg if vertex_dlg.is_configured else None,
-                budget_guard=budget_guard,
-            )
-        if explicit in ("gemini_api", "ai_studio", "aistudio"):
-            api_dlg = GeminiDialogueProvider(
-                auth_mode="api_key", cooldown_registry=cooldown_registry
-            )
-            return ChildSafeDialogueService(
-                curriculum=curriculum,
-                external_provider=api_dlg if api_dlg.is_configured else None,
-                budget_guard=budget_guard,
-            )
-        if explicit == "gemini":
-            gemini_dlg = GeminiDialogueProvider(
-                auth_mode="auto", cooldown_registry=cooldown_registry
-            )
-            return ChildSafeDialogueService(
-                curriculum=curriculum,
-                external_provider=gemini_dlg if gemini_dlg.is_configured else None,
-                budget_guard=budget_guard,
-            )
-        if explicit in ("openai", "openai_compatible", "external_llm"):
-            openai_dlg = OpenAICompatibleDialogueProvider()
-            return ChildSafeDialogueService(
-                curriculum=curriculum,
-                external_provider=openai_dlg if openai_dlg.is_configured else None,
-                budget_guard=budget_guard,
-            )
-
-    gemini_vertex = GeminiDialogueProvider(
-        auth_mode="vertex", cooldown_registry=cooldown_registry
-    )
-    if gemini_vertex.is_configured:
-        return ChildSafeDialogueService(
-            curriculum=curriculum, external_provider=gemini_vertex, budget_guard=budget_guard
+    provider: ExternalDialogueProvider | None = None
+    if explicit == "local":
+        provider = None
+    elif explicit in _GEMINI_DIALOGUE_AUTH_MODES:
+        gemini_dlg = GeminiDialogueProvider(
+            auth_mode=_GEMINI_DIALOGUE_AUTH_MODES[explicit],
+            cooldown_registry=cooldown_registry,
         )
-
-    gemini_api = GeminiDialogueProvider(
-        auth_mode="api_key", cooldown_registry=cooldown_registry
-    )
-    if gemini_api.is_configured:
-        return ChildSafeDialogueService(
-            curriculum=curriculum, external_provider=gemini_api, budget_guard=budget_guard
+        provider = gemini_dlg if gemini_dlg.is_configured else None
+    elif explicit == "openai":
+        openai_dlg = OpenAICompatibleDialogueProvider()
+        provider = openai_dlg if openai_dlg.is_configured else None
+    else:
+        gemini_auto = GeminiDialogueProvider(
+            auth_mode="auto",
+            cooldown_registry=cooldown_registry,
         )
+        if gemini_auto.is_configured:
+            provider = gemini_auto
+        else:
+            llm = OpenAICompatibleDialogueProvider()
+            provider = llm if llm.is_configured else None
 
-    llm = OpenAICompatibleDialogueProvider()
     return ChildSafeDialogueService(
         curriculum=curriculum,
-        external_provider=llm if llm.is_configured else None,
+        external_provider=provider,
         budget_guard=budget_guard,
     )

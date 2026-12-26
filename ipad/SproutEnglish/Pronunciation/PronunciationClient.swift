@@ -74,7 +74,7 @@ public struct BackendPronunciationClient: PronunciationAssessing {
             primaryVisemeId: word.primaryVisemeId,
             recognizedText: recognizedTextHint,
             audioBase64: audioWavData.flatMap { $0.isEmpty ? nil : $0.base64EncodedString() },
-            mouthMetrics: mouthSample.map { MouthMetricsPayload(sample: $0) }
+            mouthMetrics: mouthSample
         )
 
         request.httpBody = try JSONEncoder().encode(payload)
@@ -110,46 +110,13 @@ public struct BackendPronunciationClient: PronunciationAssessing {
         return try JSONDecoder().decode(DialogueTurnResponse.self, from: data)
     }
 
-    private struct MouthMetricsPayload: Encodable {
-        let jawOpen: Double
-        let tongueOut: Double
-        let mouthPucker: Double
-        let mouthFunnel: Double
-        let mouthSmile: Double
-        let mouthClose: Double
-        let mouthRollLower: Double
-        let trackingMode: String
-
-        enum CodingKeys: String, CodingKey {
-            case jawOpen
-            case tongueOut
-            case mouthPucker
-            case mouthFunnel
-            case mouthSmile
-            case mouthClose
-            case mouthRollLower
-            case trackingMode = "tracking_mode"
-        }
-
-        init(sample: MouthBlendShapeSample) {
-            self.jawOpen = sample.jawOpen
-            self.tongueOut = sample.tongueOut
-            self.mouthPucker = sample.mouthPucker
-            self.mouthFunnel = sample.mouthFunnel
-            self.mouthSmile = sample.mouthSmile
-            self.mouthClose = sample.mouthClose
-            self.mouthRollLower = sample.mouthRollLower
-            self.trackingMode = sample.trackingMode.rawValue
-        }
-    }
-
     private struct AssessRequestPayload: Encodable {
         let targetWord: String
         let unitId: String?
         let primaryVisemeId: VisemeID
         let recognizedText: String?
         let audioBase64: String?
-        let mouthMetrics: MouthMetricsPayload?
+        let mouthMetrics: MouthBlendShapeSample?
 
         enum CodingKeys: String, CodingKey {
             case targetWord = "target_word"

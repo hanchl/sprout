@@ -404,11 +404,9 @@ public final class LessonAudioPlayer: ObservableObject {
     // MARK: - Bundle & Disk Cache Resolution
 
     private func loadLocalManifest() {
-        // 1. Check App Bundle (`assets/audio/manifest.json`, `audio/manifest.json`, or root `manifest.json`)
+        // Check App Bundle (`audio/manifest.json` packaged by XcodeGen) or local disk cache
         let candidateURLs: [URL?] = [
             bundle.url(forResource: "manifest", withExtension: "json", subdirectory: "audio"),
-            bundle.url(forResource: "manifest", withExtension: "json", subdirectory: "assets/audio"),
-            bundle.url(forResource: "manifest", withExtension: "json"),
             cacheDirectory.appendingPathComponent("manifest.json"),
         ]
         for candidate in candidateURLs.compactMap({ $0 }) {
@@ -442,24 +440,17 @@ public final class LessonAudioPlayer: ObservableObject {
     }
 
     private func resolveAudioData(for item: AudioManifestItem) async -> Data? {
-        // 1. Check App Bundle
+        // 1. Check App Bundle (`audio/<subDir>` folder reference packaged by XcodeGen)
         let parsed = Self.splitRelativeResourcePath(item.relativePath)
-        let fileName = parsed.fileName
-        let fileExt = parsed.fileExt
-        let subDir = parsed.subDir
-        let audioSubdir = subDir.isEmpty ? "audio" : "audio/\(subDir)"
-        let assetsAudioSubdir = subDir.isEmpty ? "assets/audio" : "assets/audio/\(subDir)"
-
-        let bundleCandidates: [URL?] = [
-            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: audioSubdir),
-            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: assetsAudioSubdir),
-            bundle.url(forResource: fileName, withExtension: fileExt, subdirectory: subDir.isEmpty ? nil : subDir),
-            bundle.url(forResource: fileName, withExtension: fileExt),
-        ]
-        for url in bundleCandidates.compactMap({ $0 }) {
-            if let data = try? Data(contentsOf: url), !data.isEmpty {
-                return data
-            }
+        let audioSubdir = parsed.subDir.isEmpty ? "audio" : "audio/\(parsed.subDir)"
+        if let url = bundle.url(
+            forResource: parsed.fileName,
+            withExtension: parsed.fileExt,
+            subdirectory: audioSubdir
+        ),
+           let data = try? Data(contentsOf: url),
+           !data.isEmpty {
+            return data
         }
 
         // 2. Check Local Disk Cache

@@ -16,25 +16,7 @@ from app.services.pronunciation import (
     build_pronunciation_assessor,
     evaluate_mouth_metrics,
 )
-
-SAMPLE_WAV_B64 = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00").decode("ascii")
-
-
-def _clear_provider_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in (
-        "SPROUT_GCP_DAILY_CALL_LIMIT",
-        "SPROUT_MAX_AUDIO_BYTES",
-        "SPROUT_PRONUNCIATION_PROVIDER",
-        "GOOGLE_CLOUD_PROJECT",
-        "GOOGLE_CLOUD_LOCATION",
-        "VERTEX_ACCESS_TOKEN",
-        "GEMINI_API_KEY",
-        "SPROUT_GEMINI_MODEL",
-        "SPROUT_GEMINI_FALLBACK_MODELS",
-        "AZURE_SPEECH_KEY",
-        "AZURE_SPEECH_REGION",
-    ):
-        monkeypatch.delenv(key, raising=False)
+from tests.conftest import SAMPLE_WAV_B64, clear_sprout_env
 
 
 def test_mouth_geometry_evaluator_rewards_target_and_relaxes_vision_2d() -> None:
@@ -55,6 +37,12 @@ def test_mouth_geometry_evaluator_rewards_target_and_relaxes_vision_2d() -> None
     small_ae = MouthMetricsInput(jawOpen=0.10, mouthSmile=0.10, tracking_mode="arkit_truedepth")
     assert evaluate_mouth_metrics(ideal_ae, ae_spec) == 1.0
     assert evaluate_mouth_metrics(small_ae, ae_spec) < 0.5
+
+    # Swift MouthBlendShapeSample direct Codable payload compatibility (extra timestamp ignored cleanly)
+    swift_sample = MouthMetricsInput.model_validate(
+        {"jawOpen": 0.25, "tongueOut": 0.65, "tracking_mode": "arkit_truedepth", "timestamp": 12.34}
+    )
+    assert "timestamp" not in swift_sample.model_dump()
 
 
 def test_heuristic_assessor_gives_three_stars_on_clear_pronunciation() -> None:
@@ -282,35 +270,35 @@ def test_gemini_assessor_graceful_fallback_on_missing_creds_audio_or_errors() ->
     assert res_no_creds.provider == "heuristic_local"
     assert res_no_creds.stars == 3
 
-    # 2. Configured, but no audio -> HeuristicLocalAssessor
-    configured_no_call = GeminiAudioPronunciationAssessor(
+    # 2-4. Configured transport tracks real upstream calls so preflight validation is truly verified
+    upstream_calls = 0
+
+    def fail_503(request: httpx.Request) -> httpx.Response:
+        nonlocal upstream_calls
+        upstream_calls += 1
+        return httpx.Response(503)
+
+    configured = GeminiAudioPronunciationAssessor(
         curriculum=store,
         project_id="",
         api_key="mock-key",
-        transport=httpx.MockTransport(lambda _: httpx.Response(500)),
+        transport=httpx.MockTransport(fail_503),
     )
-    res_no_audio = asyncio.run(
-        configured_no_call.assess(
-            PronunciationAssessRequest(target_word="apple", recognized_text="apple", audio_base64=None)
-        )
-    )
-    assert res_no_audio.provider == "heuristic_local"
-
-    # 3. Configured, invalid base64 -> HeuristicLocalAssessor
-    res_bad_b64 = asyncio.run(
-        configured_no_call.assess(
-            PronunciationAssessRequest(
-                target_word="apple",
-                recognized_text="apple",
-                audio_base64="!!!not-valid-base64!!!",
+    for bad_audio in (None, "!!!not-valid-base64!!!"):
+        res_preflight = asyncio.run(
+            configured.assess(
+                PronunciationAssessRequest(
+                    target_word="apple",
+                    recognized_text="apple",
+                    audio_base64=bad_audio,
+                )
             )
         )
-    )
-    assert res_bad_b64.provider == "heuristic_local"
+        assert res_preflight.provider == "heuristic_local"
+        assert upstream_calls == 0
 
-    # 4. Configured, HTTP 503 error -> HeuristicLocalAssessor
     res_http_err = asyncio.run(
-        configured_no_call.assess(
+        configured.assess(
             PronunciationAssessRequest(
                 target_word="apple",
                 recognized_text="apple",
@@ -319,6 +307,7 @@ def test_gemini_assessor_graceful_fallback_on_missing_creds_audio_or_errors() ->
         )
     )
     assert res_http_err.provider == "heuristic_local"
+    assert upstream_calls > 0
 
     # 5. Configured, malformed non-JSON model text -> HeuristicLocalAssessor
     malformed = GeminiAudioPronunciationAssessor(
@@ -346,7 +335,7 @@ def test_gemini_assessor_graceful_fallback_on_missing_creds_audio_or_errors() ->
 
 def test_pronunciation_provider_resolution_priority(monkeypatch: pytest.MonkeyPatch) -> None:
     store = CurriculumStore()
-    _clear_provider_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
 
     # Default with no env vars -> offline HeuristicLocalAssessor
     assert isinstance(build_pronunciation_assessor(store), HeuristicLocalAssessor)

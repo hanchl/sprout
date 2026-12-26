@@ -117,9 +117,6 @@ class MouthMetricsInput(BaseModel):
     mouthRollLower: float = Field(default=0.0, ge=0.0, le=1.0)
     tracking_mode: Literal["arkit_truedepth", "vision_2d_fallback", "simulated"] = "arkit_truedepth"
 
-    def get_feature(self, key: str) -> float | None:
-        return getattr(self, key, None)
-
 
 class PronunciationAssessRequest(BaseModel):
     target_word: str = Field(min_length=1, max_length=64)

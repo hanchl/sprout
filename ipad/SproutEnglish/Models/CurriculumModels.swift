@@ -171,136 +171,23 @@ public struct CurriculumCatalog: Codable, Equatable, Sendable {
     }
 }
 
-/// Loads bundled curriculum JSON resources (packaged by XcodeGen from `../curriculum/`),
-/// falling back to a minimal embedded preview dataset if invoked outside an app bundle.
+/// Loads bundled curriculum JSON resources packaged by XcodeGen from `../curriculum/`.
 public enum CurriculumLoader {
     public static func loadVisemes(from bundle: Bundle = .main) -> PhonemeVisemeCatalog {
-        if let url = bundle.url(forResource: "phoneme_visemes", withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode(PhonemeVisemeCatalog.self, from: data) {
-            return decoded
+        guard let url = bundle.url(forResource: "phoneme_visemes", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode(PhonemeVisemeCatalog.self, from: data) else {
+            preconditionFailure("Missing or invalid bundled curriculum resource: phoneme_visemes.json")
         }
-        return fallbackVisemeCatalog
+        return decoded
     }
 
     public static func loadUnits(from bundle: Bundle = .main) -> CurriculumCatalog {
-        if let url = bundle.url(forResource: "units", withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode(CurriculumCatalog.self, from: data) {
-            return decoded
+        guard let url = bundle.url(forResource: "units", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode(CurriculumCatalog.self, from: data) else {
+            preconditionFailure("Missing or invalid bundled curriculum resource: units.json")
         }
-        return fallbackCurriculumCatalog
+        return decoded
     }
-
-    public static let fallbackVisemeCatalog = PhonemeVisemeCatalog(
-        schemaVersion: "1.0.0-fallback",
-        visemes: [
-            PhonemeVisemeSpec(
-                visemeId: .thTongue,
-                ipa: "/θ/",
-                ipaVariants: ["/θ/", "/ð/"],
-                displayNameEn: "Tiny Tongue Tip",
-                displayNameZh: "轻咬舌尖音",
-                exampleWords: ["thanks", "three"],
-                kidCueZh: "小舌头轻轻探出门，牙齿轻轻碰一碰",
-                kidCueEn: "Show a tiny tongue tip gently between your teeth!",
-                commonCnPitfallZh: "容易用 /s/ 替代，忘记把舌尖探出。",
-                visualFocus: "tongue_between_teeth",
-                blendshapeTargets: [
-                    "tongueOut": BlendShapeTargetRange(min: 0.35, max: 1.0, weight: 0.65),
-                    "jawOpen": BlendShapeTargetRange(min: 0.12, max: 0.42, weight: 0.35),
-                ]
-            ),
-            PhonemeVisemeSpec(
-                visemeId: .aeBigOpen,
-                ipa: "/æ/",
-                ipaVariants: ["/æ/"],
-                displayNameEn: "Big Apple Bite",
-                displayNameZh: "大口吃苹果音",
-                exampleWords: ["apple", "happy"],
-                kidCueZh: "张大嘴巴，像咬一口大红苹果",
-                kidCueEn: "Open wide like biting a big crunchy apple!",
-                commonCnPitfallZh: "下巴张开幅度不够。",
-                visualFocus: "wide_open_jaw",
-                blendshapeTargets: [
-                    "jawOpen": BlendShapeTargetRange(min: 0.55, max: 1.0, weight: 0.7),
-                    "mouthSmile": BlendShapeTargetRange(min: 0.25, max: 0.85, weight: 0.3),
-                ]
-            ),
-            PhonemeVisemeSpec(
-                visemeId: .fVBite,
-                ipa: "/f/",
-                ipaVariants: ["/f/", "/v/"],
-                displayNameEn: "Bunny Teeth Lip",
-                displayNameZh: "上齿轻碰下唇音",
-                exampleWords: ["fine", "fish"],
-                kidCueZh: "小白兔门牙，轻轻咬住下嘴唇吹风",
-                kidCueEn: "Bunny teeth gently touch your bottom lip and blow!",
-                commonCnPitfallZh: "上牙未轻搭下唇。",
-                visualFocus: "upper_teeth_lower_lip",
-                blendshapeTargets: [
-                    "mouthRollLower": BlendShapeTargetRange(min: 0.3, max: 0.9, weight: 0.65),
-                    "jawOpen": BlendShapeTargetRange(min: 0.05, max: 0.28, weight: 0.35),
-                ]
-            ),
-        ]
-    )
-
-    public static let fallbackCurriculumCatalog = CurriculumCatalog(
-        schemaVersion: "1.0.0-fallback",
-        targetAge: 6,
-        recommendedSessionMinutes: 6,
-        eyeCareBreakMinutes: 10,
-        units: [
-            LessonUnit(
-                unitId: "unit_1_hello_feelings",
-                unitNumber: 1,
-                titleEn: "Hello & Feelings",
-                titleZh: "你好与心情",
-                themeColorHex: "#FFB703",
-                iconEmoji: "👋",
-                summaryZh: "学会微笑打招呼与表达心情。",
-                words: [
-                    WordItem(
-                        wordId: "u1_thanks",
-                        word: "thanks",
-                        zhMeaning: "谢谢",
-                        emoji: "🙏",
-                        ipa: "/θæŋks/",
-                        phonicsChunks: ["th", "a", "nk", "s"],
-                        primaryVisemeId: .thTongue,
-                        visemeSequence: [.thTongue, .aeBigOpen, .sZTeeth],
-                        exampleSentence: "Thanks, my friend!",
-                        exampleSentenceZh: "谢谢你，我的朋友！"
-                    ),
-                    WordItem(
-                        wordId: "u1_happy",
-                        word: "happy",
-                        zhMeaning: "开心的",
-                        emoji: "😄",
-                        ipa: "/ˈhæpi/",
-                        phonicsChunks: ["h", "a", "pp", "y"],
-                        primaryVisemeId: .aeBigOpen,
-                        visemeSequence: [.aeBigOpen, .mBPClosed, .eeWideSmile],
-                        exampleSentence: "I am happy today!",
-                        exampleSentenceZh: "我今天很开心！"
-                    ),
-                ],
-                dialogueTurns: [
-                    DialogueTurnScript(
-                        turnIndex: 1,
-                        teacherPromptEn: "Hello, little star! Are you happy today?",
-                        teacherPromptZh: "你好呀小星星！你今天开心吗？",
-                        expectedKeywords: ["happy", "hello"],
-                        targetVisemeId: .aeBigOpen,
-                        sampleChildReplies: ["I am happy!"],
-                        gentleRecastEn: "Yay! Open wide and say happy!",
-                        gentleRecastZh: "太棒啦！张大嘴巴说 happy！",
-                        praiseEn: "Super bright smile!",
-                        praiseZh: "笑容超级灿烂！"
-                    ),
-                ]
-            ),
-        ]
-    )
 }

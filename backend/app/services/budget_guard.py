@@ -55,10 +55,6 @@ class GCPBudgetGuard:
         self._current_date: str = self._today_str()
         self._calls_used_today: int = 0
 
-    @classmethod
-    def from_env(cls, clock: Callable[[], datetime] | None = None) -> GCPBudgetGuard:
-        return cls(clock=clock)
-
     def _today_str(self) -> str:
         now = self._clock()
         if now.tzinfo is None:

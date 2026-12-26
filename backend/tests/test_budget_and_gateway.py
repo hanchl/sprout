@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import json
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -22,38 +21,16 @@ from app.services.budget_guard import (
 )
 from app.services.dialogue import ChildSafeDialogueService, GeminiDialogueProvider
 from app.services.pronunciation import GeminiAudioPronunciationAssessor
-
-SMALL_WAV_B64 = base64.b64encode(b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00").decode("ascii")
-
-
-def _clear_gateway_and_provider_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in (
-        "SPROUT_GATEWAY_TOKEN",
-        "SPROUT_GCP_DAILY_CALL_LIMIT",
-        "SPROUT_MAX_AUDIO_BYTES",
-        "SPROUT_ASSETS_DIR",
-        "SPROUT_PRONUNCIATION_PROVIDER",
-        "SPROUT_DIALOGUE_PROVIDER",
-        "GOOGLE_CLOUD_PROJECT",
-        "GOOGLE_CLOUD_LOCATION",
-        "VERTEX_ACCESS_TOKEN",
-        "GEMINI_API_KEY",
-        "SPROUT_GEMINI_MODEL",
-        "SPROUT_GEMINI_FALLBACK_MODELS",
-        "AZURE_SPEECH_KEY",
-        "AZURE_SPEECH_REGION",
-        "SPROUT_LLM_API_KEY",
-    ):
-        monkeypatch.delenv(key, raising=False)
+from tests.conftest import SAMPLE_WAV_B64, clear_sprout_env, make_pronunciation_ok_response
 
 
 def test_budget_guard_env_defaults_and_shanghai_daily_rollover(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _clear_gateway_and_provider_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
 
     # Defaults when env vars are unset
-    default_guard = GCPBudgetGuard.from_env()
+    default_guard = GCPBudgetGuard()
     snap = default_guard.snapshot()
     assert snap["timezone"] == BUDGET_TIMEZONE_NAME == "Asia/Shanghai"
     assert snap["daily_call_limit"] == DEFAULT_GCP_DAILY_CALL_LIMIT == 60
@@ -68,7 +45,7 @@ def test_budget_guard_env_defaults_and_shanghai_daily_rollover(
     shanghai = ZoneInfo("Asia/Shanghai")
     # 2026-12-24 23:59:30 Asia/Shanghai
     fake_now = [datetime(2026, 12, 24, 23, 59, 30, tzinfo=shanghai)]
-    guard = GCPBudgetGuard.from_env(clock=lambda: fake_now[0])
+    guard = GCPBudgetGuard(clock=lambda: fake_now[0])
 
     assert guard.is_audio_within_limit(1024) is True
     assert guard.is_audio_within_limit(1025) is False
@@ -101,28 +78,7 @@ def test_pronunciation_budget_guard_audio_cap_and_daily_limit_fallback() -> None
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal cloud_calls
         cloud_calls += 1
-        gemini_json = {
-            "recognized_text": "thanks",
-            "overall_score": 91.0,
-            "stars": 3,
-            "focus_viseme_id": "TH_TONGUE",
-            "praise_zh": "太棒啦！读得又清楚又好听！",
-            "praise_en": "Awesome job! Super clear voice!",
-            "mouth_tip_zh": "小舌头轻轻探出上下牙之间！",
-            "mouth_tip_en": "Let your tongue peek gently between your teeth!",
-            "phoneme_scores": [
-                {
-                    "phoneme": "/θ/",
-                    "viseme_id": "TH_TONGUE",
-                    "accuracy_score": 91.0,
-                    "needs_mouth_focus": False,
-                }
-            ],
-        }
-        return httpx.Response(
-            200,
-            json={"candidates": [{"content": {"parts": [{"text": json.dumps(gemini_json)}]}}]},
-        )
+        return make_pronunciation_ok_response(score=91.0)
 
     guard = GCPBudgetGuard(daily_call_limit=1, max_audio_bytes=64)
     assessor = GeminiAudioPronunciationAssessor(
@@ -159,7 +115,7 @@ def test_pronunciation_budget_guard_audio_cap_and_daily_limit_fallback() -> None
             PronunciationAssessRequest(
                 target_word="thanks",
                 recognized_text="thanks",
-                audio_base64=SMALL_WAV_B64,
+                audio_base64=SAMPLE_WAV_B64,
                 mouth_metrics=MouthMetricsInput(jawOpen=0.25, tongueOut=0.65),
             )
         )
@@ -175,7 +131,7 @@ def test_pronunciation_budget_guard_audio_cap_and_daily_limit_fallback() -> None
             PronunciationAssessRequest(
                 target_word="thanks",
                 recognized_text="sanks",
-                audio_base64=SMALL_WAV_B64,
+                audio_base64=SAMPLE_WAV_B64,
                 mouth_metrics=MouthMetricsInput(jawOpen=0.20, tongueOut=0.05),
             )
         )
@@ -252,14 +208,14 @@ def test_gateway_bearer_auth_and_health_and_assets_serving(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    _clear_gateway_and_provider_env(monkeypatch)
+    clear_sprout_env(monkeypatch)
     secret_token = "sg-relay-super-secret-token"
     monkeypatch.setenv("SPROUT_GATEWAY_TOKEN", secret_token)
     monkeypatch.setenv("SPROUT_GCP_DAILY_CALL_LIMIT", "15")
     monkeypatch.setenv("SPROUT_MAX_AUDIO_BYTES", "256000")
 
     store = CurriculumStore()
-    guard = GCPBudgetGuard.from_env()
+    guard = GCPBudgetGuard()
 
     def gemini_handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
